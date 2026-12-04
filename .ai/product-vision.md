@@ -262,6 +262,7 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-09-28 | Aider abandonné (échecs répétés à appliquer les modifications, puis un commit ayant écrasé plusieurs fichiers `.scss` de production) ; remplacé par Continue (déjà installé, Qwen3-Coder 30B via Ollama) ; fichiers `.aider*` supprimés du repo |
 | 2026-09-28 | Continue abandonné à son tour (mêmes échecs d'application) ; remplacé par **Claude Code** (extension VS Code, Ollama via shim API Anthropic, `qwen3-coder:14b`) ; `CLAUDE.md` ajouté en miroir de `AGENTS.md` |
 | 2026-09-28 | Tâche `lot0-01-tokens-styles-scss` validée : tokens de design posés dans `src/styles.scss`, conformes à la spec |
+| 2026-10-19 | Librairie i18n retenue : Transloco 8.4.0, runtime, mise en place dans le PR #14 |
 | 2026-10-22 | Catégorie ou sous-catégorie portant des transactions : suppression bloquée, remplacée par un archivage (`archived`), jamais de suppression silencieuse de l'historique |
 | 2026-10-22 | Bouton d'ajout dans la topbar : affiché pour Catégories (pas de sélecteur de mois sur cette page) ; reste hors topbar pour Transactions (sélecteur de mois déjà présent dans l'espace disponible) |
 | 2026-10-22 | Budget Mensuel : le prévu reste saisi au niveau catégorie uniquement ; les sous-catégories n'apparaissent qu'en lecture seule, pour la ventilation du réel |
@@ -285,6 +286,7 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-11-18 | Transactions : la date par défaut du formulaire est toujours la date du jour, en heure locale, quel que soit le mois sélectionné |
 | 2026-11-18 | Transactions : la suppression demande une confirmation et reste annulable (undo) |
 | 2026-11-18 | Transactions : après un ajout, le mois affiché bascule automatiquement sur le mois de la transaction ajoutée |
+| 2026-12-02 | Organisation PM (Claude Web, Opus) / Dev (Claude Code, Sonnet) ; revue PM sur la branche ; clôture par l'IA dev après validation |
 
 ## 14. Évolutions envisagées (hors périmètre v3)
 
@@ -333,5 +335,4 @@ Variante écartée mais séduisante : dériver la composition du fond du mois co
 - Notifications (dépassement de budget, échéance récurrente) : dans le périmètre v3 ou après ?
 - Onboarding d'un nouvel utilisateur : catégories par défaut proposées, ou table rase ?
 - Gestion de l'épargne : simple catégorie de dépense, ou notion dédiée (objectifs, enveloppes) ?
-- Librairie i18n : Transloco ou ngx-translate ?
 - **Nom et logo** : aucun choix arrêté à ce jour. Chantier à planifier — la couleur de marque est posée, l'identité visuelle reste à construire dessus.

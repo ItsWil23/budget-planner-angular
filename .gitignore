@@ -45,3 +45,6 @@ Thumbs.db
 
 .claude/settings.local.json
 
+
+# Playwright MCP logs and snapshots
+/.playwright-mcp/

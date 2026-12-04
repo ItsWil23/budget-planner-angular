@@ -1,9 +1,9 @@
 # Roadmap — Budget Planner v3
 
-> Plan de livraison. Chaque lot se découpe en tâches assez petites pour un modèle local 7B (voir `AGENTS.md` § before
-> you start) : une tâche = un composant, un service, ou une correction ciblée, jamais un lot entier d'un coup.
+> Plan de livraison. Chaque lot se découpe en tâches assez petites pour être relues en une revue : une tâche = un
+> composant, un service ou une correction ciblée, jamais un lot entier d'un coup.
 > Chaque tâche se termine par une Pull Request relue avant fusion.
-> Dernière mise à jour : 2026-11-23
+> Dernière mise à jour : 2026-12-04
 
 ## 1. Pourquoi cet ordre
 
@@ -221,7 +221,7 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 
 Fonctionnellement déjà faits en phase A. Restent : adaptation au nouveau design system, i18n des textes en dur,
 et pour la landing — pattern hero + aperçu produit (amélioration déjà notée comme différée dans le journal
-`.ai/refonte-angular.md`, à reprendre maintenant que le Dashboard va exister).
+`.ai/archive/refonte-angular.md`, à reprendre maintenant que le Dashboard va exister).
 
 Écarts relevés en revue de code du 2026-10-22, à corriger dans ce lot :
 
@@ -267,14 +267,9 @@ Multi-comptes, mode avancé, import CSV, agrégation bancaire, budget partagé, 
 constructeur de graphiques sur mesure, navigation personnalisable. Détail et justification :
 `.ai/product-vision.md` § 6 et § 14.
 
-## 13. État des lieux au 2026-09-23
+## 13. État des lieux au 2026-12-04
 
-- Fait (phase A, style ancien à reprendre) : landing, layout + navigation, auth, catégories (CRUD hiérarchique),
-  sidebar responsive.
-- En cours : Transactions (liste + modal + formulaire d'ajout fonctionnels ; édition/suppression, styling,
-  récurrences restants).
-- Pas commencé : Budget Mensuel, Dashboard, Paramètres, PWA.
-- Infrastructure IA dev : Aider puis Continue abandonnés après échecs répétés (voir `.ai/workflow.md` § 1) ;
-  Claude Code (extension VS Code + Ollama, `qwen3-coder:14b`) utilisé depuis le 2026-09-28, première tâche
-  réussie du premier coup. Fichiers `PRD.md` / `ARCHITECTURE.md` / `DESIGN_SYSTEM.md` / `AGENTS.md` / `CLAUDE.md`
-  en place.
+- Lots 0, 1 et 2 terminés (fondations, Budget Mensuel, Transactions).
+- Lots 3 à 7 à faire : Dashboard, Catégories (reprise), Paramètres, Auth & Landing (restyle), PWA & transverse.
+- Outillage IA actuel : PM sur Claude Web (Opus), IA dev sur Claude Code (Sonnet) — voir `.ai/workflow.md` § 1.
+- Documents de contrat à la racine : `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `AGENTS.md`, `CLAUDE.md`.
