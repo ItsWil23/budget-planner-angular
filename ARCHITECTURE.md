@@ -37,6 +37,7 @@ phase B, seul l'intérieur du service change ; aucun composant ne doit être mod
 | Gestionnaire de paquets | npm |
 | Backend (phase B) | Non démarré. Développé par un tiers ; le contrat de données est `.ai/domain-model.md` |
 | CI | GitHub Actions — tests et build sur chaque PR |
+| Dépendances | Dependabot mensuel (npm, GitHub Actions), mises à jour majeures d'Angular via `ng update` |
 | Déploiement | Non défini à ce jour (v1 est sur Vercel, à titre de référence) |
 | PWA | Pas encore configurée — à ajouter (manifest, service worker, icônes) |
 
