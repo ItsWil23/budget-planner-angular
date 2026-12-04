@@ -1,6 +1,23 @@
 ## Tâche : intégration continue (CI) sur GitHub Actions
 Lot : transverse (outillage, hors lots produit)
 Branche : `chore/ci-github-actions`
+Statut : implémentée et validée le 2026-12-04 (PR #76, fusion par l'utilisateur à venir)
+
+### Suivi de livraison — 2026-12-04
+- Commit applicatif : `4bb20b7` (`chore: add GitHub Actions CI and PR title rule (TASK-032)`).
+- PR #76 ; job `build-and-test` vert sur la PR (40 s). Node 24 (Angular 22 : `^22.22.3 || ^24.15.0 || ^26.0.0`,
+  angular.dev/reference/versions) ; `actions/checkout@v7` et `actions/setup-node@v7`. Aucune dépendance npm ajoutée,
+  aucun secret, `angular.json` inchangé.
+- Validations locales : `npm run build` réussi (avertissements de budgets existants inchangés) ; `git diff --check`
+  propre.
+- Tests en échec en local sur le poste Windows : 40 fichiers sur 40, « Vitest failed to find the runner », y compris sur
+  la branche sans les changements de cette tâche et après suppression de `node_modules` puis `npm ci`
+  (`package-lock.json` inchangé). Cause en cours de diagnostic (pistes : `package.json` et `node_modules` parasites dans
+  `C:\Users\WHo`, Node 24.18.0 sous Windows). Hors de cette tâche, qui ne touche ni code ni tests.
+- Tests en CI : 707/707 sous Linux (Node 22 et Node 24, même lockfile, exécutés par le PM) ; la CI fait foi pour
+  cette PR.
+- À faire par l'utilisateur après la fusion : ruleset de `main` avec `build-and-test` comme status check obligatoire
+  (voir « Après la fusion »).
 
 ### Contexte
 Aucun contrôle automatique n'existe aujourd'hui : tests et build reposent sur l'exécution locale par l'IA dev. Cette
