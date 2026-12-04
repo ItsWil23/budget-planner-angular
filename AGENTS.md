@@ -65,13 +65,12 @@ npm install       # installer les dépendances
 npm start         # ng serve — serveur de développement
 npm run build     # build de production
 npm test          # ng test (Vitest), mode interactif
+npm run lint      # angular-eslint, utilisée en fin de tâche
 npx ng test --no-watch   # validation non interactive, utilisée en fin de tâche
 ```
 
-La CI (GitHub Actions) exécute `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne se présente pas
-comme prête si la CI est rouge.
-
-Pas de commande de lint à ce jour (non configuré) — ne pas en inventer une ni en supposer une.
+La CI (GitHub Actions) exécute `npm run lint`, `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne
+se présente pas comme prête si la CI est rouge.
 
 ## Plans et plugins
 
