@@ -166,13 +166,21 @@ Chaque commit compile et passe les tests. Push à la fin pour la revue.
 - **Échap en édition de sous-catégorie** : mesuré, non corrigé. Sera traité au lot 4, avec l'alignement sur la
   convention d'édition en ligne de TASK-013 (Entrée enregistre ; Échap ou sortie du champ annulent).
 
-## 8. Mesures avant correction (Chromium, 1280 px)
+## 8. Mesures avant et après correction (Chromium) — à reprendre dans la PR
 
-| Geste sur une sous-catégorie | Résultat |
-|---|---|
-| Ouverture de l'édition à la souris, premier affichage | le champ a le focus |
-| Ouverture au clavier (Entrée), premier affichage | le champ a le focus |
-| Deuxième ouverture sans rechargement | **pas de focus** (reste sur `body`) |
-| Saisie puis **Échap** | **la saisie est enregistrée** (bug confirmé) |
-| Saisie puis Entrée | enregistrée |
-| Saisie puis clic à l'extérieur | enregistrée |
+| Geste sur une sous-catégorie (1280 px) | Avant | Après |
+|---|---|---|
+| Première ouverture de l'édition (souris ou Entrée) | le champ a le focus | le champ a le focus |
+| Ouvertures suivantes sans rechargement | **pas de focus** (reste sur `body`) | le champ a le focus |
+| Saisie puis **Échap** | **la saisie est enregistrée** | inchangé (bug confirmé, lot 4) |
+| Saisie puis Entrée | enregistrée | inchangé |
+| Saisie puis clic à l'extérieur | enregistrée | inchangé |
+
+- **Clavier** (Entrée et Espace) : fermeture du menu latéral, menu de ligne, dialogue, liste déroulante, dépliage d'une
+  transaction (nom annoncé : son libellé) et édition en ligne fonctionnent. Aucune erreur en console.
+- **Menu latéral** : après ouverture, le focus reste sur le bouton hamburger masqué ; il faut 8 Maj+Tab pour atteindre
+  le bouton de fermeture. Aucun code touchant au focus n'a été modifié par cette tâche.
+- **Menu de ligne** : un clic dans sa marge intérieure donne désormais le focus au panneau (`tabindex="-1"`) ; le menu
+  reste ouvert et les flèches fonctionnent.
+- **Aspect** : 38 captures avant/après (clair et sombre ; 375, 900 et 1280 px) ; 36 identiques, 2 avec quelques pixels
+  d'écart d'un niveau sur 255 (rendu).
