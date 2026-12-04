@@ -1,3 +1,5 @@
+> **ARCHIVÉ le 2026-12-04** — journal de la période mentor (juillet–septembre 2026), conservé pour l'historique ; les routes, la cartographie et la stratégie backend qu'il décrit ne sont plus à jour.
+
 # Journal de refonte Angular — budget-planner
 
 ## Phase actuelle

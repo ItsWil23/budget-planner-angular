@@ -434,7 +434,7 @@ Traits fins (style *line icons*, ex. Lucide/Feather), `stroke-width` cohérent, 
 - Palette catégorielle complète (8–10 teintes) — à produire avant la reprise de l'écran Catégories.
 - Composants avancés du Dashboard v3.1 (catalogue de widgets, drag & drop) — hors périmètre tant que le Dashboard
   fixe n'est pas livré.
-- Design de la landing page (hors application connectée) — patterns déjà actés dans le journal `refonte-angular.md`
+- Design de la landing page (hors application connectée) — patterns déjà actés dans le journal `.ai/archive/refonte-angular.md`
   (bandes pleine largeur + `.container` 72rem + paragraphes 65ch), à harmoniser avec ce design system.
 
 > Contexte produit complet : [`.ai/product-vision.md`](./.ai/product-vision.md) · Modèle de données : [`.ai/domain-model.md`](./.ai/domain-model.md)

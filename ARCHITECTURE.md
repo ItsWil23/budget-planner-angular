@@ -2,7 +2,7 @@
 
 > Contexte technique complet pour l'agent de développement. Décisions produit : [`PRD.md`](./PRD.md).
 > Règles visuelles : [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md). Modèle de données : [`.ai/domain-model.md`](./.ai/domain-model.md).
-> Dernière mise à jour : 2026-09-23
+> Dernière mise à jour : 2026-12-04
 
 ## System overview
 
@@ -11,8 +11,9 @@ Utilisateur
    ↓
 Angular 22 (standalone components, signals) — phase A
    ↓
-Services Angular typés (CategoryService, TransactionService, BudgetService,
-RecurringRuleService, MonthContextService, SettingsService, ThemeService)
+Services Angular typés (BudgetService, CategoryService, TransactionService,
+RecurringRuleService, MonthContextService, SettingsService, Theme, MoneyService,
+UserService, FeatureService, Background, TopbarActionService)
    ↓
 Phase A : mocks en mémoire (src/app/mocks/)
 Phase B : backend HTTP (développé par un tiers, non démarré à ce jour)
@@ -29,9 +30,10 @@ phase B, seul l'intérieur du service change ; aucun composant ne doit être mod
 | État | Signals natifs (`signal`, `computed`, `effect`) — pas de NgRx, pas de store externe |
 | Formulaires | Reactive Forms typés (`FormBuilder.nonNullable`) |
 | Style | SCSS pur, variables CSS (tokens `DESIGN_SYSTEM.md`) — **pas de Tailwind** |
-| i18n | Runtime, bibliothèque à choisir (Transloco pressenti) — pas l'i18n natif Angular (compile un bundle par langue, incompatible avec un sélecteur dans les paramètres) |
+| i18n | Transloco 8.4.0, runtime ; fichiers `public/i18n/fr.json` et `en.json` — pas l'i18n natif Angular (compile un bundle par langue, incompatible avec un sélecteur dans les paramètres) |
 | Tests | Vitest (déjà configuré, `npm test`) |
 | Lint | **Non configuré à ce jour** — dette technique, ne pas inventer de commande |
+| Dette connue | Budgets de build dépassés (bundle initial et plusieurs SCSS de composants) — à traiter au lot 7 |
 | Gestionnaire de paquets | npm |
 | Backend (phase B) | Non démarré. Développé par un tiers ; le contrat de données est `.ai/domain-model.md` |
 | Déploiement | Non défini à ce jour (v1 est sur Vercel, à titre de référence) |
@@ -43,7 +45,7 @@ phase B, seul l'intérieur du service change ; aucun composant ne doit être mod
 src/app/
   app.routes.ts       # Route racine (landing, auth) + route pathless MainLayout (children)
   components/
-    layout/           # MainLayout, Sidebar (navigation)
+    layout/           # MainLayout, Sidebar, Topbar, BottomNav
     ui/                # Composants réutilisables génériques (Modal, ThemeSwitch, Card, etc.)
   pages/               # Écrans routés : auth, dashboard, budget-mensuel, categories, transactions, settings, landing
   models/              # Interfaces TypeScript — source de vérité du typage (voir .ai/domain-model.md)

@@ -17,7 +17,8 @@ Tu démarres une tâche du projet Budget Planner v3.
    - Valeurs de design via les tokens de `DESIGN_SYSTEM.md` ; mobile-first ; aucune ombre portée ; aucune dépense en rouge par défaut.
    - Pas de `innerHTML`, pas de `bypassSecurityTrust*`, pas de `console.log` de données financières.
    - Pas de nouvelle dépendance npm sans la signaler.
-   - Ne commite pas et ne crée pas de branche : le commit n'est fait qu'après autorisation explicite du PM.
+   - Ne crée pas de branche : elle est créée par l'utilisateur. Commits de travail et push sur la branche de la tâche seulement selon l'étape 6 de `.ai/workflow.md` § 2 ; jamais de commit ni de push sur `main`. La clôture (archivage de la spec et du plan, statut dans `roadmap.md`, PR) n'est faite qu'après validation explicite de l'utilisateur.
+   - Si tu écris un plan d'implémentation, enregistre-le à côté de la spec : `.ai/tasks/active/TASK-XXX-<nom>-plan.md` (jamais dans `docs/`). Quand une spec existe, pas de brainstorming Superpowers : pars de la spec.
    - Le lint n'est pas configuré : ne l'exécute pas et ne le présente pas comme validé.
 5. Résume la tâche et ton plan en quelques lignes, puis implémente.
 6. À la fin, lance `npx ng test --no-watch`, `npm run build` et `git diff --check`, puis `git status`. Liste les fichiers modifiés et tout écart avec la spec.

@@ -1,68 +1,62 @@
 # Workflow — Budget Planner v3
 
 > Comment le travail circule entre les trois rôles, du choix d'une tâche jusqu'à la fusion dans `main`.
-> Dernière mise à jour : 2026-10-22
+> Dernière mise à jour : 2026-12-04
 
 ## 1. Les trois rôles
 
 | Rôle | Porte | Ne fait pas |
 |---|---|---|
-| **Toi** | Usage, rendu visuel, ressenti, arbitrages produit quand je te les soumets | N'écrit pas le code de l'application |
-| **Moi (PM/architecte, VS Code AI Chat avec GitHub Copilot)** | Specs, architecture, cohérence avec les documents de référence, revue technique et préparation de la PR après autorisation explicite | N'écrit pas le code de l'application ; édite uniquement la documentation et les fichiers de tâche |
-| **IA dev (principalement Claude Code avec un modèle local Ollama)** | Implémentation et tests à partir d'une spec ; relais possible dans VS Code Agents avec GitHub Copilot pour les tâches plus larges, complexes ou dépassant le modèle local | Ne décide pas du produit ni de l'architecture ; s'arrête et demande si une info manque (`AGENTS.md`) |
+| **Toi** | Usage, rendu visuel, arbitrages produit, validation finale, fusion des PR | N'écrit pas le code de l'application |
+| **PM** (Claude Web, Opus, Projet « Budget Planner ») | Vision, décisions produit, specs, cohérence des documents de référence, **revue technique de la branche** (lecture seule du dépôt) | N'écrit pas de code, ne commite pas |
+| **IA dev** (Claude Code, Sonnet, VS Code) | Implémentation et tests à partir d'une spec, corrections issues des revues, puis, après validation de l'utilisateur, commit final, archivage et PR | Ne décide pas du produit ni de l'architecture ; s'arrête et demande si une info manque (`AGENTS.md`) |
 
-Aucun code applicatif n'est écrit par toi ou par moi. Tout code vient de l'IA dev, sur la base d'une spec, et n'est
+Aucun code applicatif n'est écrit par toi ou par le PM. Tout code vient de l'IA dev, sur la base d'une spec, et n'est
 fusionné qu'après relecture humaine.
 
-**GitHub Copilot code review**, une fois configuré, sera le reviewer automatisé des pull requests ; il ne
-remplace ni la revue du PM ni celle de l'utilisateur.
+### Plugins
 
-### Plugins et choix de l'agent
-
-**Superpowers** et **Frontend Design** sont installés dans Claude Code et dans VS Code Agents / Copilot.
+**Superpowers** et **Frontend Design** sont installés dans Claude Code.
 
 - **Superpowers** : uniquement pour les tâches complexes, refontes, migrations ou tâches nécessitant un plan
-  structuré. Ne pas l'utiliser pour une tâche simple.
+  structuré. Ne pas l'utiliser pour une tâche simple. Quand une spec existe, Superpowers ne refait pas le
+  brainstorming : il part de la spec pour écrire le plan puis l'exécuter. Le plan est enregistré à côté de la spec :
+  `.ai/tasks/active/TASK-XXX-<nom>-plan.md`, puis archivé avec elle dans `.ai/tasks/done/` ; jamais dans `docs/`.
 - **Frontend Design** : à utiliser pour créer ou refondre des écrans, composants ou parcours UI importants,
   dans le respect de `DESIGN_SYSTEM.md`, de l'accessibilité et du mobile-first.
 
 | Complexité | Agent et plugin |
 |---|---|
-| Tâche simple | Claude Code local, sans Superpowers |
-| Tâche UI importante | Claude Code local ou VS Code Agents avec GitHub Copilot, avec Frontend Design |
-| Tâche complexe, refonte ou migration | VS Code Agents avec GitHub Copilot et Superpowers, ou Claude Code avec Superpowers si le contexte reste maîtrisé ; ajouter Frontend Design si l'UI est concernée |
+| Tâche simple | Claude Code, sans Superpowers |
+| Tâche UI importante | Claude Code avec Frontend Design |
+| Tâche complexe, refonte ou migration | Claude Code avec Superpowers ; ajouter Frontend Design si l'UI est concernée |
 
 Ne pas créer de skill maison dupliquant `workflow.md` ou `AGENTS.md`.
-
-> **Historique** : Aider + Qwen2.5-Coder (7B puis 14B) a été utilisé du 2026-09-23 au 2026-09-25, abandonné après
-> des échecs répétés (modifications non appliquées, puis un commit ayant écrasé plusieurs fichiers `.scss` de
-> production avec un simple commentaire). Remplacé par Continue (Qwen3-Coder 30B) le 2026-09-25, qui a subi le
-> même sort (modifications non appliquées). Remplacé à son tour par **Claude Code** (extension VS Code, pointant
-> vers Ollama via un shim compatible API Anthropic, `qwen3-coder:14b`) le 2026-09-28 — première tâche réussie
-> (`lot0-01-tokens-styles-scss`) dès le premier essai, y compris exécution autonome de `npm start` pour vérifier.
-> Les règles ci-dessous restent valables quel que soit l'outil ; seules les commandes d'interaction changent.
 
 ## 2. Cycle de vie d'une tâche
 
 ```
-1. Choisir la tâche      → dans .ai/roadmap.md, une tâche = un point d'un lot (jamais un lot entier)
-2. Spec                  → le PM crée une tâche courte dans .ai/tasks/active/TASK-XXX-nom.md (format § 3)
-3. Branche               → toi crées feat/<nom> depuis main à jour
-4. Implémentation        → l'IA dev travaille à partir du fichier de tâche, avec l'agent adapté (§ 1),
-                             et ajoute les tests nécessaires
-5. Vérification locale   → l'IA dev exécute npx ng lint, npx ng test et npx ng build (réserve lint : § 5),
-                             puis les contrôles de sécurité et de dépendances applicables (§ 5)
-6. Revue usage           → toi : la fonctionnalité rendue correspond-elle à l'intention, sur mobile et desktop,
-                             dans au moins un thème clair et un thème sombre ?
-7. Revue PM              → le PM relit le diff réel, vérifie les critères d'acceptation et la conformité aux
-                             documents de référence, puis relance les validations (§ 5)
-8. Itération             → corrections sur la même branche, puis nouvelles validations et revues si nécessaire
-9. Autorisation          → le PM demande l'autorisation explicite de l'utilisateur avant tout commit
-10. Clôture et PR         → après validation, le PM commit, déplace le fichier de .ai/tasks/active/ vers .ai/tasks/done/,
-                             commit ce déplacement sur la même branche, puis crée la pull request
-11. Merge                → l'utilisateur effectue le squash & merge dans main, puis supprime la branche
-12. Mise à jour           → je mets à jour .ai/roadmap.md (statut) et .ai/product-vision.md si une décision a été
-                             prise en cours de route
+1.  Choisir la tâche      → dans .ai/roadmap.md, une tâche = un point d'un lot (jamais un lot entier)
+2.  Spec                  → rédigée par le PM ; l'IA dev l'enregistre dans .ai/tasks/active/TASK-XXX-nom.md
+                             sur la branche (format § 3)
+3.  Branche               → toi crées feat/…, fix/… ou chore/… depuis main à jour
+4.  Implémentation        → l'IA dev travaille à partir de la spec (/lancer-tache) et ajoute les tests nécessaires
+5.  Vérification locale   → npx ng test --no-watch, npm run build, git diff --check, puis les contrôles de
+                             sécurité et de dépendances applicables (§ 5)
+6.  Commits et push       → commits de travail sur la branche et push, pour que le PM puisse relire la branche
+                             (décision du 2026-12-04) ; jamais de commit ni de push sur main
+7.  Revue usage           → toi : la fonctionnalité rendue correspond-elle à l'intention, sur mobile et desktop,
+                             dans un thème clair et un thème sombre ?
+8.  Revue PM              → le PM relit la branche (diff contre main, critères d'acceptation, documents de
+                             référence) ; corrections par l'IA dev sur la même branche, puis nouvelle revue si
+                             nécessaire
+9.  Validation            → validation explicite de l'utilisateur
+10. Clôture               → par l'IA dev : archivage de la spec (et du plan) dans .ai/tasks/done/ avec le suivi de
+                             livraison, statut dans roadmap.md, commit, PR (via gh si installé, sinon l'utilisateur
+                             la crée)
+11. Merge                 → squash & merge et suppression de la branche par toi
+12. Mise à jour           → le PM met à jour product-vision.md si une décision a été prise en cours de route
+                             (l'IA dev l'applique sur demande)
 ```
 
 Une session peut couvrir plusieurs tâches, mais **une tâche à la fois en revue** — ne pas ouvrir une seconde
@@ -116,21 +110,18 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
   diff avant de commiter (`git diff`) plutôt que de faire confiance à un commit automatique.
 - **Pull Request** : une par tâche. Description = la spec d'origine + ce qui a effectivement changé. Toute
   dépendance ajoutée ou décision prise en cours de route y est mentionnée explicitement (`AGENTS.md` § boundaries).
-- **Autorisation, archivage et merge** : suivre le § 2, étapes 9 à 11 ; aucun commit avant autorisation explicite,
-  fichier de tâche archivé inclus dans la branche avant la PR, squash & merge et suppression de branche par toi.
+- **Commits, clôture et merge** : suivre le § 2, étapes 6 et 9 à 11 ; commits de travail et push sur la branche de
+  la tâche (jamais sur `main`), clôture et PR par l'IA dev seulement après validation explicite de l'utilisateur,
+  squash & merge et suppression de branche par toi.
 
 ## 5. Portes de qualité avant Pull Request
 
-- [ ] L'IA dev a exécuté `npx ng lint`, `npx ng test` et `npx ng build` ; le PM les a relancés et a vérifié les résultats
-- [ ] Les contrôles de sécurité et de dépendances applicables ci-dessous ont été effectués
+- [ ] Tests et build passants (`npx ng test --no-watch`, `npm run build`)
+- [ ] `git diff --check` propre
 - [ ] Vérifié en thème sombre **et** clair
 - [ ] Vérifié en largeur mobile **et** desktop
-- [ ] Diff réel relu, critères d'acceptation satisfaits et règles d'`AGENTS.md` respectées
-
-**Réserve lint** : `npx ng lint` est la validation cible, mais le lint est indiqué non configuré dans `AGENTS.md`
-et `ARCHITECTURE.md`. Tant que c'est le cas, signaler ce blocage à l'utilisateur pour arbitrage avant la PR ;
-ne jamais le présenter comme une validation réussie ni ajouter une configuration hors périmètre.
-Les tests et le build doivent passer.
+- [ ] Revue PM faite
+- [ ] Règles d'`AGENTS.md` respectées
 
 ### Sécurité et dépendances
 
@@ -138,7 +129,6 @@ Les tests et le build doivent passer.
   appels API, exécuter `/security-review`.
 - Pour un audit global, utiliser le plugin officiel **claude-security**.
 - Après tout ajout ou mise à jour de dépendance, exécuter `npm audit` et consigner les résultats dans la PR.
-  S'appuyer sur **Dependabot** pour le suivi continu.
 
 ## 6. Quand ça bloque
 

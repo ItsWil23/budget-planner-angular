@@ -32,8 +32,8 @@ dis-le explicitement et propose de la découper, plutôt que de deviner un déco
   la plus importante du projet — elle seule garantit que le futur backend ne cassera aucun composant.
 - **Montants en entiers, en centimes.** Jamais de nombre à virgule pour un montant. Conversion euros ↔ centimes
   dans les services, jamais dans un composant.
-- **Aucune chaîne de texte visible en dur** dans un template. Même si la bibliothèque d'i18n n'est pas encore
-  branchée, structure le texte pour qu'il soit externalisable facilement (pas de concaténation de chaînes en dur).
+- **Aucune chaîne de texte visible en dur** dans un template : tout texte visible passe par Transloco, avec les clés
+  ajoutées dans `public/i18n/fr.json` et `public/i18n/en.json`.
 - **Mobile-first réel** : écrire les styles pour mobile d'abord, ajouter les media queries `min-width` ensuite —
   jamais l'inverse. Aucune fonctionnalité ne doit dépendre exclusivement du survol (`:hover`) ; le survol enrichit,
   il ne conditionne jamais l'accès.
@@ -64,21 +64,35 @@ dis-le explicitement et propose de la découper, plutôt que de deviner un déco
 npm install       # installer les dépendances
 npm start         # ng serve — serveur de développement
 npm run build     # build de production
-npm test          # ng test (Vitest)
+npm test          # ng test (Vitest), mode interactif
+npx ng test --no-watch   # validation non interactive, utilisée en fin de tâche
 ```
 
 Pas de commande de lint à ce jour (non configuré) — ne pas en inventer une ni en supposer une.
 
+## Plans et plugins
+
+- Un plan d'implémentation (Superpowers ou autre) est enregistré à côté de sa spec :
+  `.ai/tasks/active/TASK-XXX-<nom>-plan.md`, puis archivé avec elle dans `.ai/tasks/done/` ; jamais dans `docs/`.
+- Quand une spec existe, Superpowers ne refait pas le brainstorming : il part de la spec pour écrire le plan puis
+  l'exécuter.
+
 ## Boundaries — ne jamais faire sans validation humaine explicite
 
 - Ne modifie pas les fichiers `.ai/*.md`, `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` — ce sont des documents de
-  décision produit/archi, pas du code.
+  décision produit/archi, pas du code — sauf, quand la spec ou l'humain le demande : création de la spec dans
+  `.ai/tasks/active/`, archivage de la spec et de son plan dans `.ai/tasks/done/`, mise à jour du statut de la tâche
+  dans `.ai/roadmap.md`.
 - N'ajoute pas de nouvelle dépendance npm sans le signaler clairement dans la description de la Pull Request.
 - Ne touche pas au routage global ni à la structure de dossiers au-delà de ce que demande la tâche.
 - N'écris pas de code backend/API — hors périmètre tant que la phase B n'a pas démarré.
 - **Un commit = un état cohérent qui compile**, une unité logique. Messages en anglais, Conventional Commits
   (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`, `docs:`).
-- **Une branche `feat/<nom>` par tâche**, jamais de commit direct sur `main`. Le travail se termine par une Pull
-  Request, jamais par une fusion automatique.
+- **Une branche par tâche** (`feat/…`, `fix/…` ou `chore/…`), créée par l'humain depuis `main` à jour : l'agent ne
+  crée pas de branche. Commits de travail et push sur cette branche pour permettre la revue du PM ; **jamais de commit
+  ni de push sur `main`**.
+- **Clôture** (archivage de la spec et du plan dans `.ai/tasks/done/`, statut dans `.ai/roadmap.md`, commit, Pull
+  Request) uniquement après validation explicite de l'humain, jamais par une fusion automatique. Voir
+  `.ai/workflow.md` § 2.
 - Si les fichiers de contexte se contredisent, ou qu'une information nécessaire est absente, demande avant de
   supposer.
