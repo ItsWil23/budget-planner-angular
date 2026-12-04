@@ -2,6 +2,30 @@
 Lot : transverse (outillage et sécurité, hors lots produit)
 Branche : `chore/deps-security`
 Plan : non requis
+Statut : implémentée et validée le 2026-12-04 par l'utilisateur et le PM (fusion par l'utilisateur à venir)
+
+### Suivi de livraison — 2026-12-04
+- Commits : `58057d4` (spec), `f562dc9` (`chore(deps): fix npm audit vulnerabilities and align Angular 22.3`),
+  `e8eaf89` (`chore: configure monthly Dependabot updates (TASK-033)`), `9a7d67e` (correction issue de la revue PM).
+- `npm audit` : 41 alertes avant (4 critiques, 16 hautes, 20 modérées, 1 faible), 0 après.
+- Versions : framework et `compiler-cli` en 22.3.2, `build` et `cli` en 22.3.0. Critère d'alignement précisé par le PM :
+  framework aligné entre lui, outillage aligné entre lui, même version mineure (les correctifs sont publiés
+  séparément).
+- Méthode : `npm audit fix` plante avec npm 11.3.0 (`Cannot read properties of null (reading 'edgesOut')`) ; npm
+  11.21.3 utilisé ponctuellement via `npx`, `packageManager` inchangé. `npm audit fix` seul laissait 7 alertes (dont
+  1 haute) : les 10 paquets `@angular/*` ont été désinstallés puis réinstallés. Lockfile écrit par npm, sans `--force`
+  ni `--legacy-peer-deps`.
+- Dépendances indirectes : `vite` 7 → 8 et `@babel/*` 7 → 8, exigés par `@angular/build` 22.3.0. Aucune version majeure
+  changée dans `package.json`, aucune dépendance ajoutée ni retirée.
+- Validations locales (npm 11.3.0) : `npm ci` réussi, 707/707 tests, `npm run build` réussi (avertissements de budgets
+  existants), `git diff --check` propre. Budget Mensuel et Transactions vérifiés en thèmes clair et sombre, sans erreur
+  en console.
+- Revue PM : conforme, avec une correction (Dependabot ignore aussi les mineures de `typescript`, mises à jour avec
+  Angular via `ng update`). Pas de règle pour Transloco : la mention « figée volontairement » de la spec était une
+  erreur du PM ; ses mises à jour passent par Dependabot et la CI.
+- Hors lot : `roadmap.md` non modifié, comme pour TASK-031 et TASK-032.
+- À faire par l'utilisateur après la fusion : vérifier que Insights → Dependency graph → Dependabot ne signale pas
+  d'erreur de configuration, et que les Dependabot security updates sont activées (voir « Après la fusion »).
 
 ### Contexte
 `npm audit` sur `main` (`b4bbc01`, 2026-12-04) signale 41 vulnérabilités : 4 critiques, 16 hautes, 20 modérées,
