@@ -103,7 +103,7 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
 
 ## 4. Git
 
-- **GitHub Flow** : `main` toujours stable et déployable en l'état, une branche `feat/<nom>` par tâche.
+- **GitHub Flow** : `main` toujours stable et déployable en l'état, une branche par tâche (`feat/…`, `fix/…` ou `chore/…`).
 - **Nommage de branche** : `feat/<lot>-<nom-court>` (ex. `feat/budget-mensuel-tables`), `fix/...` pour une
   correction, `chore/...` pour de l'outillage.
 - **Commits** : Conventional Commits, messages en anglais, un commit = un état cohérent qui compile. Vérifier le
@@ -132,9 +132,10 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
 
 ## 6. Quand ça bloque
 
-- **L'IA dev dévie du scope ou modifie trop de fichiers d'un coup** : annuler (`git checkout -- <fichier>` ou
-  `git reset --hard <dernier commit sain>` si déjà commité et non poussé), reformuler une tâche plus petite plutôt
-  que de laisser filer.
+- **L'IA dev dévie du scope ou modifie trop de fichiers d'un coup** : annuler (`git checkout -- <fichier>` pour
+  des modifications non commitées ; `git reset --hard <dernier commit sain>` seulement pour des commits non
+  poussés). Sur une branche déjà poussée, annuler par `git revert` ou par un commit correctif, jamais par un force
+  push. Reformuler ensuite une tâche plus petite plutôt que de laisser filer.
 - **Une modification est appliquée sans que le résultat corresponde à la spec** : ne jamais commiter avant d'avoir
   relu le fichier réel sur le disque (voir le piège du § 3 — un fichier peut être silencieusement vidé ou
   tronqué).

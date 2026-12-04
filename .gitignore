@@ -46,8 +46,5 @@ Thumbs.db
 .claude/settings.local.json
 
 
-# Local design explorations (kept on disk, not synced)
-/.ai/design/
-
 # Playwright MCP logs and snapshots
 /.playwright-mcp/
