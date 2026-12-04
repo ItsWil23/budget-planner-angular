@@ -132,6 +132,8 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
   appels API, exécuter `/security-review`.
 - Pour un audit global, utiliser le plugin officiel **claude-security**.
 - Après tout ajout ou mise à jour de dépendance, exécuter `npm audit` et consigner les résultats dans la PR.
+- PR Dependabot : vérifier que la CI est verte, lire les notes de version pour les mises à jour non triviales, puis
+  squash & merge par toi. Une mise à jour majeure d'Angular passe par une spec dédiée avec `ng update`.
 
 ## 6. Quand ça bloque
 
