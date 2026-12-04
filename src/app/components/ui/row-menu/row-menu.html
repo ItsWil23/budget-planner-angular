@@ -22,6 +22,7 @@
       class="row-menu-panel"
       [class.row-menu-panel-above]="placement() === 'above'"
       role="menu"
+      tabindex="-1"
       [attr.aria-label]="label()"
       (keydown)="onMenuKeydown($event)"
       (click)="onMenuClick($event)"

@@ -91,6 +91,19 @@ describe('SelectField', () => {
     expect(document.activeElement).toBe(trigger());
   });
 
+  for (const key of ['Enter', ' ']) {
+    it(`chooses the focused option exactly once with "${key}"`, async () => {
+      const onChange = vi.fn();
+      fixture.componentInstance.registerOnChange(onChange);
+      await open();
+
+      keydown(options()[2], key);
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    });
+  }
+
   it('closes on Escape without emitting a value and restores focus', async () => {
     const onChange = vi.fn();
     fixture.componentInstance.registerOnChange(onChange);

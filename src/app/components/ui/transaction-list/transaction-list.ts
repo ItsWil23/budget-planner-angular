@@ -72,10 +72,6 @@ export class TransactionList implements OnChanges {
     return `transaction-details-${transactionId}`;
   }
 
-  protected labelId(transactionId: string): string {
-    return `transaction-label-${transactionId}`;
-  }
-
   protected getCategoryById(categoryId: string): Category {
     const foundCategory: Category | undefined = this.categories.find(
       (category: Category) => category.id === categoryId,

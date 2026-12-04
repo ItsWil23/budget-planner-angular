@@ -325,11 +325,7 @@ describe('TransactionList', () => {
     });
 
     it('nomme le déclencheur par le libellé de la transaction', () => {
-      const labelledBy: string | null = toggleFor('tx-income').getAttribute('aria-labelledby');
-      expect(labelledBy).toBeTruthy();
-      expect(document.getElementById(labelledBy as string)?.textContent?.trim()).toBe(
-        TEST_TRANSACTIONS[0].label,
-      );
+      expect(toggleFor('tx-income').getAttribute('aria-label')).toBe(TEST_TRANSACTIONS[0].label);
     });
 
     it('ne déplie pas la ligne au clic sur le menu', () => {

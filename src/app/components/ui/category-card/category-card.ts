@@ -1,4 +1,15 @@
-import { Component, Input, Output, EventEmitter, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Injector,
+  Input,
+  Output,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Category, Subcategory } from '../../../models/category';
 
@@ -17,6 +28,9 @@ export class CategoryCard {
   @Output() addSubcategory = new EventEmitter<{ categoryId: string; label: string }>();
   @Output() editSubcategory = new EventEmitter<{ id: string; label: string }>();
   @Output() deleteSubcategory = new EventEmitter<string>();
+
+  private readonly injector = inject(Injector);
+  private readonly subcategoryInput = viewChild<ElementRef<HTMLInputElement>>('subcategoryInput');
 
   protected readonly isEditingCategory = signal(false);
   protected readonly editingSubcategoryId = signal<string | null>(null);
@@ -56,6 +70,7 @@ export class CategoryCard {
 
   protected startEditingSubcategory(id: string) {
     this.editingSubcategoryId.set(id);
+    afterNextRender(() => this.subcategoryInput()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected saveSubcategory(id: string, newLabel: string) {

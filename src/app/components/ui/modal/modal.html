@@ -1,11 +1,11 @@
-<div class="overlay" (click)="onOverlayClick($event)">
+<!-- Voile : le clic hors panneau est un raccourci à la souris ; au clavier : Échap ou le bouton Fermer. -->
+<div class="overlay" role="presentation" (click)="onOverlayClick($event)">
   <div
     class="panel"
     role="dialog"
     aria-modal="true"
     tabindex="-1"
     [attr.aria-labelledby]="title() ? titleId : null"
-    (click)="$event.stopPropagation()"
   >
     <header class="modal-header">
       @if (title(); as modalTitle) {

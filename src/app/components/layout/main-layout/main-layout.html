@@ -1,5 +1,6 @@
 @if (sidebar().isOpen()) {
-  <div class="backdrop" (click)="sidebar().closeSidebar()"></div>
+  <!-- Voile : le clic est un raccourci à la souris ; au clavier, le menu se ferme avec son bouton de fermeture. -->
+  <div class="backdrop" role="presentation" (click)="sidebar().closeSidebar()"></div>
 }
 <app-sidebar />
 <app-bottom-nav />

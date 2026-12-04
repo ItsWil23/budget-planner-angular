@@ -128,6 +128,13 @@ export class SelectField implements ControlValueAccessor {
     this.close(true);
   }
 
+  // Arrête la propagation : sinon le panneau traiterait aussi la touche (Espace lancerait la recherche par frappe).
+  protected chooseFromKeyboard(event: Event, index: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.choose(index);
+  }
+
   writeValue(value: string | null): void {
     this.selectedValue.set(value ?? '');
   }
