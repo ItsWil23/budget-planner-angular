@@ -2,6 +2,16 @@
 Lot : transverse (outillage et documentation, hors lots produit)
 Branche : `chore/docs-alignement`
 
+Statut : implémentée et validée par l'utilisateur et le PM le 2026-12-04 (PR vers `main` à fusionner)
+
+### Suivi de livraison — 2026-12-04
+- Commits : `05e3db6` (`docs: align documentation with current workflow (TASK-031)`), `6064e62` (`chore: stop syncing .ai/design and Playwright MCP logs`), `e20e9df` (`docs: apply PM review fixes (TASK-031)`). Le commit `6064e62` est annulé en partie par `e20e9df` : `.ai/design/` est de nouveau suivi, seul `/.playwright-mcp/` reste ignoré.
+- Revue PM de la branche : 4 corrections appliquées dans `e20e9df` — retour de `.ai/design/` dans l'index et retrait de `/.ai/design/` du `.gitignore` ; ligne « 2026-10-19 » de `product-vision.md` § 13 remise à sa place chronologique ; puce GitHub Flow de `workflow.md` § 4 (`feat/…`, `fix/…` ou `chore/…`) ; première puce de `workflow.md` § 6 (`git revert` ou commit correctif sur une branche poussée, jamais de force push ; `git reset --hard` seulement pour des commits non poussés).
+- Validations (relevées après `05e3db6`, avant les deux commits suivants qui ne touchent que `.gitignore`, `product-vision.md` et `workflow.md`) : `npx ng test --no-watch` — 707 tests sur 40 fichiers ; `npm run build` réussi ; `git diff --check` propre. Aucun fichier sous `src/` ou `public/`, aucune configuration, aucune dépendance ajoutée. Lint non configuré, non exécuté.
+- Avertissements de build (dette consignée dans `ARCHITECTURE.md`) : bundle initial à 548,16 kB pour un budget de 500 kB ; dépassements SCSS sur `date-picker`, `transaction-list`, `recurring-rule-manager`, `category-card` et `budget-mensuel`.
+- Vérification du chargement : faite par l'utilisateur avec `/context` — `CLAUDE.md` et `AGENTS.md` sont chargés.
+- Écarts connus, non traités (hors liste de la spec) : la ligne « Ne modifie ni `.ai/*.md`… » de `.claude/commands/lancer-tache.md` reste en tension avec l'exception de `AGENTS.md` § Boundaries ; `.ai/archive/mentor-angular.agent.md` cite encore `.ai/refonte-angular.md` en texte (lignes 25 et 35, historique). `roadmap.md` non mis à jour : tâche hors lot.
+
 ### Contexte
 L'audit du 2026-11-30 a relevé que plusieurs documents décrivent encore l'ancien outillage (PM sur GitHub Copilot, dev sur
 Ollama, lint exigé alors qu'il n'existe pas) et que `CLAUDE.md` ne charge pas `AGENTS.md` : quand un `CLAUDE.md` existe,
