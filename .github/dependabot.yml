@@ -19,6 +19,7 @@ updates:
           - minor
           - patch
     # Major Angular and TypeScript upgrades need a dedicated task using `ng update` (runs migrations).
+    # TypeScript minors can break Angular compatibility; they are updated with Angular via ng update.
     ignore:
       - dependency-name: '@angular/*'
         update-types:
@@ -26,6 +27,7 @@ updates:
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
+          - version-update:semver-minor
 
   - package-ecosystem: github-actions
     directory: /
