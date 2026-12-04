@@ -44,7 +44,7 @@ export class TransactionForm implements OnInit, OnChanges {
 
   @Output() transactionSubmit = new EventEmitter<TransactionInput>();
   @Output() draftChange = new EventEmitter<void>();
-  @Output() cancel = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly moneyService = inject(MoneyService);

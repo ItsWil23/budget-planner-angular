@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RowMenu } from './row-menu';
 
 @Component({
-  selector: 'test-row-menu-host',
+  selector: 'app-test-row-menu-host',
   imports: [RowMenu],
   template: `
     <button id="outside" type="button">Outside</button>

@@ -59,6 +59,16 @@ describe('TransactionForm', () => {
     vi.useRealTimers();
   });
 
+  it('émet cancelled au clic sur Annuler', () => {
+    const cancelled = vi.fn();
+    component.cancelled.subscribe(cancelled);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('.form-action-buttons button[type="button"]').click();
+
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
+
   it('pré-remplit la date avec la date locale du jour, même tôt le matin', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 18, 0, 30));

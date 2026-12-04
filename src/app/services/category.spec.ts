@@ -29,14 +29,12 @@ describe('CategoryService', () => {
 
   describe('Category mutations', () => {
     it('should update a category name and type', () => {
-      const initialName = service.categories()[0].name;
       service.updateCategory('cat-1', { name: 'Revenus corrigé', type: 'income' });
       expect(service.categories()[0].name).toBe('Revenus corrigé');
     });
 
     it('should delete a category and its subcategories', () => {
       const initialCategoriesCount = service.categories().length;
-      const initialSubcategoriesCount = service.subcategories().length;
 
       service.deleteCategory('cat-2');
 

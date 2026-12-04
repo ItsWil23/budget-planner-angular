@@ -161,8 +161,8 @@ export class DatePicker implements ControlValueAccessor {
   protected readonly viewYear = signal(new Date().getFullYear());
   protected readonly viewMonth = signal(new Date().getMonth() + 1);
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
   /** Vrai entre un changement de vue et le retour du focus : le focusout du re-rendu ne doit pas fermer le panneau. */
   private restoringFocus = false;
 

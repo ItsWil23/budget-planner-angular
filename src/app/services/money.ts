@@ -14,7 +14,9 @@ import type { UserSettings } from '../models/user-settings';
  * Intl.NumberFormat accepte une chaîne décimale exacte depuis ES2023 ; la lib ES2022 du projet ne
  * déclare pas cette signature, d'où ce type local (sans cast).
  */
-type ExactDecimalFormatter = { format(value: number | bigint | string): string };
+interface ExactDecimalFormatter {
+  format(value: number | bigint | string): string;
+}
 
 /** Erreur de saisie d'un montant en euros : format invalide, ou centimes hors des entiers sûrs. */
 export type EurosInputError = 'invalid' | 'tooLarge';

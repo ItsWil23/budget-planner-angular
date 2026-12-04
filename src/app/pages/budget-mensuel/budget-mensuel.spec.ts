@@ -488,9 +488,9 @@ describe('BudgetMensuel', () => {
             this.callback([{ contentRect: { width } }]);
           }
 
-          unobserve(): void {}
+          unobserve = (): void => undefined;
 
-          disconnect(): void {}
+          disconnect = (): void => undefined;
         },
       );
     }
@@ -557,7 +557,10 @@ describe('BudgetMensuel', () => {
     }
 
     describe('column packing', () => {
-      type Item = { id: string; rowCount: number };
+      interface Item {
+        id: string;
+        rowCount: number;
+      }
 
       function itemsOf(...rows: number[]): Item[] {
         return rows.map((rowCount, index) => ({ id: `item-${index}`, rowCount }));
