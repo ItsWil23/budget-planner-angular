@@ -36,6 +36,7 @@ phase B, seul l'intérieur du service change ; aucun composant ne doit être mod
 | Dette connue | Budgets de build dépassés (bundle initial et plusieurs SCSS de composants) — à traiter au lot 7 |
 | Gestionnaire de paquets | npm |
 | Backend (phase B) | Non démarré. Développé par un tiers ; le contrat de données est `.ai/domain-model.md` |
+| CI | GitHub Actions — tests et build sur chaque PR |
 | Déploiement | Non défini à ce jour (v1 est sur Vercel, à titre de référence) |
 | PWA | Pas encore configurée — à ajouter (manifest, service worker, icônes) |
 

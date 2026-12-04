@@ -110,6 +110,8 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
   diff avant de commiter (`git diff`) plutôt que de faire confiance à un commit automatique.
 - **Pull Request** : une par tâche. Description = la spec d'origine + ce qui a effectivement changé. Toute
   dépendance ajoutée ou décision prise en cours de route y est mentionnée explicitement (`AGENTS.md` § boundaries).
+  Le titre de la PR suit le format Conventional Commits, en anglais (ex. `feat: add monthly budget table
+  (TASK-011)`), car il devient le message du commit de fusion. La description de la PR est rédigée en anglais.
 - **Commits, clôture et merge** : suivre le § 2, étapes 6 et 9 à 11 ; commits de travail et push sur la branche de
   la tâche (jamais sur `main`), clôture et PR par l'IA dev seulement après validation explicite de l'utilisateur,
   squash & merge et suppression de branche par toi.
@@ -122,6 +124,7 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
 - [ ] Vérifié en largeur mobile **et** desktop
 - [ ] Revue PM faite
 - [ ] Règles d'`AGENTS.md` respectées
+- [ ] CI verte sur la PR (`build-and-test`)
 
 ### Sécurité et dépendances
 
