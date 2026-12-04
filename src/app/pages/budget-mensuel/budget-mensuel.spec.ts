@@ -6,7 +6,6 @@ import { CategoryType } from '../../models/category';
 import { RecurringRule } from '../../models/recurring-rule';
 import { BudgetService } from '../../services/budget';
 import { CategoryService } from '../../services/category';
-import { MoneyService } from '../../services/money';
 import { MonthContextService } from '../../services/month-context';
 import { RecurringRuleService } from '../../services/recurring-rule';
 import { SettingsService } from '../../services/settings';
@@ -184,7 +183,7 @@ describe('BudgetMensuel', () => {
     }).compileComponents();
 
     TestBed.inject(MonthContextService).setMonth(TEST_MONTH);
-    pipe = new MoneyPipe(TestBed.inject(MoneyService));
+    pipe = TestBed.runInInjectionContext(() => new MoneyPipe());
 
     fixture = TestBed.createComponent(BudgetMensuel);
     component = fixture.componentInstance;

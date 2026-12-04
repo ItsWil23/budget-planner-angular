@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import {
   RecurringRule,
   RecurringRuleInput,
@@ -12,10 +12,10 @@ import { MonthContextService } from './month-context';
   providedIn: 'root',
 })
 export class RecurringRuleService {
+  private readonly monthContext = inject(MonthContextService);
+
   private readonly _rules = signal<RecurringRule[]>(MOCK_RECURRING_RULES);
   readonly rules = this._rules.asReadonly();
-
-  constructor(private readonly monthContext: MonthContextService) {}
 
   createRule(input: RecurringRuleInput): RecurringRule {
     this.assertValidAmount(input.amountCents);

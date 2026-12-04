@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal, inject } from '@angular/core';
 import { BudgetLine } from '../models/budget-line';
 import { BudgetMonth, OpenMonthResult } from '../models/budget-month';
 import { CategoryType } from '../models/category';
@@ -205,6 +205,11 @@ function netByMonthKey(transactions: readonly TransactionFootprint[]): Map<strin
   providedIn: 'root',
 })
 export class BudgetService {
+  private readonly categoryService = inject(CategoryService);
+  private readonly recurringRuleService = inject(RecurringRuleService);
+  private readonly transactionService = inject(TransactionService);
+  private readonly monthContextService = inject(MonthContextService);
+
   private readonly _lines = signal<BudgetLine[]>([]);
   private readonly _months = signal<BudgetMonth[]>([]);
   private readonly _recurringRuleSuppressions = signal<RecurringRuleSuppression[]>([]);
@@ -325,13 +330,6 @@ export class BudgetService {
       ),
     };
   });
-
-  constructor(
-    private readonly categoryService: CategoryService,
-    private readonly recurringRuleService: RecurringRuleService,
-    private readonly transactionService: TransactionService,
-    private readonly monthContextService: MonthContextService,
-  ) {}
 
   /**
    * Enregistre le prévu d'une sous-catégorie en centimes entiers sûrs. Zéro supprime la ligne.

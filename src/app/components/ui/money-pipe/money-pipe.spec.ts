@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MoneyService } from '../../../services/money';
 import { MoneyPipe } from './money-pipe';
 
 describe('MoneyPipe', () => {
@@ -8,7 +7,7 @@ describe('MoneyPipe', () => {
   const enSettings = { currency: 'USD', locale: 'en-US' };
 
   beforeEach(() => {
-    pipe = new MoneyPipe(TestBed.inject(MoneyService));
+    pipe = TestBed.runInInjectionContext(() => new MoneyPipe());
   });
 
   it('should prefix an income with a plus sign in EUR fr-FR with two decimals', () => {

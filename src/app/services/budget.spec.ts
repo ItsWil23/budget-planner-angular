@@ -1,10 +1,10 @@
+import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetMonth } from '../models/budget-month';
 import { RecurringRule } from '../models/recurring-rule';
 import { BudgetCategorySummary, BudgetMonthSummary, BudgetSubcategorySummary } from '../models/budget-summary';
 import { BudgetService, PlannedAggregateOverflowError, TransactionAggregateOverflowError } from './budget';
 import { CategoryService } from './category';
-import { MoneyService } from './money';
 import { MonthContextService } from './month-context';
 import { RecurringRuleService } from './recurring-rule';
 import { TransactionService } from './transaction';
@@ -18,16 +18,11 @@ describe('Budget Service', () => {
   let monthContext: MonthContextService;
 
   beforeEach(() => {
-    categoryService = new CategoryService();
-    transactionService = new TransactionService(new MoneyService(), categoryService);
-    monthContext = new MonthContextService();
-    recurringRuleService = new RecurringRuleService(monthContext);
-    service = new BudgetService(
-      categoryService,
-      recurringRuleService,
-      transactionService,
-      monthContext,
-    );
+    categoryService = TestBed.inject(CategoryService);
+    transactionService = TestBed.inject(TransactionService);
+    monthContext = TestBed.inject(MonthContextService);
+    recurringRuleService = TestBed.inject(RecurringRuleService);
+    service = TestBed.inject(BudgetService);
   });
 
   it('démarre avec un état vide', () => {

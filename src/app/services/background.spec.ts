@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { Background } from './background';
 import { SettingsService } from './settings';
 
@@ -5,7 +6,10 @@ describe('Background', () => {
   const createBackground = (seed: number): Background => {
     const settings = new SettingsService();
     settings.updateSettings({ backgroundSeed: seed });
-    return new Background(settings);
+    // Une instance neuve par graine : le module de test est reconstruit à chaque appel.
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: SettingsService, useValue: settings }] });
+    return TestBed.inject(Background);
   };
 
   it('should be created', () => {

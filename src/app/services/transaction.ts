@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal, inject } from '@angular/core';
 import { CategoryType } from '../models/category';
 import {
   RemovedTransaction,
@@ -68,10 +68,8 @@ export function resolveTransactionType(
   providedIn: 'root',
 })
 export class TransactionService {
-  constructor(
-    private readonly moneyService: MoneyService,
-    private readonly categoryService: CategoryService,
-  ) {}
+  private readonly moneyService = inject(MoneyService);
+  private readonly categoryService = inject(CategoryService);
 
   // === ÉTAT INITIAL (signaux en lecture seule exposés) ===
   private readonly _transactions = signal<Transaction[]>(MOCK_TRANSACTIONS);

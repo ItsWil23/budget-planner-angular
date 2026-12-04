@@ -1,8 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { TransactionInput } from '../models/transactions';
 import { MOCK_TRANSACTIONS } from '../mocks/mock-transactions';
-import { CategoryService } from './category';
-import { MoneyService } from './money';
 import { TransactionService, todayLocalIsoDate } from './transaction';
 
 describe('TransactionService', () => {
@@ -14,7 +13,7 @@ describe('TransactionService', () => {
   });
 
   beforeEach(() => {
-    service = new TransactionService(new MoneyService(), new CategoryService());
+    service = TestBed.inject(TransactionService);
 
     // Préparer une nouvelle transaction pour les tests d'ajout
     addedTransaction = {

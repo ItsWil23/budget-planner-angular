@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { CategoryType } from '../../../models/category';
 import { UserSettings } from '../../../models/user-settings';
 import { MoneyService } from '../../../services/money';
@@ -9,7 +9,7 @@ const MINUS_SIGN = '\u2212';
   name: 'money',
 })
 export class MoneyPipe implements PipeTransform {
-  constructor(private readonly moneyService: MoneyService) {}
+  private readonly moneyService = inject(MoneyService);
 
   transform(
     amountCents: number,

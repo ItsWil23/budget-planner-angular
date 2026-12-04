@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MeshBlob } from '../models/meshblob';
 import { SettingsService } from './settings';
 
@@ -10,7 +10,9 @@ export class Background {
   readonly blobs: MeshBlob[];
   readonly background: string;
 
-  constructor(settingsService: SettingsService) {
+  constructor() {
+    const settingsService = inject(SettingsService);
+
     const seed = settingsService.settings().backgroundSeed;
     this.seed = seed;
     this.blobs = this.generateBlobs(seed);

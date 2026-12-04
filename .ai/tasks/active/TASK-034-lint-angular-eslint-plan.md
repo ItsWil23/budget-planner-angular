@@ -1,6 +1,6 @@
-# TASK-034 : plan des corrections de lint (à valider par le PM)
+# TASK-034 : plan des corrections de lint (approuvé par le PM)
 
-Spec : `TASK-034-lint-angular-eslint.md`. Aucune correction de code n'est faite à ce stade.
+Spec : `TASK-034-lint-angular-eslint.md`. Décisions du PM intégrées (§ 7) avant la première correction.
 
 ## 1. État après installation (commit `chore: add angular-eslint`)
 
@@ -37,14 +37,13 @@ Chemins relatifs à `src/app/` (sauf `i18n.spec.ts`, situé dans `src/app/`).
 | 8 | `components/ui/transaction-list/transaction-list.html:19` | `elements-content` | F |
 | 9 | `components/ui/category-card/category-card.html:102` | `no-autofocus` | G |
 
-- **A, voile du menu latéral** (768 à 1023 px) : le `<div class="backdrop">` devient
-  `<button type="button" class="backdrop">` avec `aria-label` = `sidebar.closeMenu` (clé existante). SCSS : remise à
-  zéro (bordure, marge interne, curseur par défaut), largeur et hauteur à 100 % (un bouton ne s'étire pas avec
-  `inset: 0` seul), anneau `:focus-visible` intérieur avec les tokens. Conséquence : un arrêt de tabulation de plus
-  quand le menu est ouvert, placé avant le menu (accessible par Maj+Tab depuis celui-ci).
+- **A, voile du menu latéral** (768 à 1023 px) : `role="presentation"` sur le `div`, avec un commentaire (décision PM,
+  pas de `<button>`). Le chemin clavier est le bouton de fermeture du menu (`sidebar.closeMenu`). Aucun changement de
+  SCSS, aucun arrêt de tabulation ajouté.
 - **B, voile du dialogue** : le voile contient le panneau, il ne peut pas être un `<button>`. Ajout de
   `role="presentation"` avec un commentaire : le clic hors panneau est un raccourci à la souris, dont les équivalents
-  clavier existent déjà (Échap et bouton Fermer). Aucun changement visuel. Voir question Q1.
+  clavier existent déjà (Échap et bouton Fermer). Aucun changement visuel. Si `role="presentation"` ne suffisait pas
+  aux deux règles (A ou B), arrêt et signalement, sans dérogation.
 - **C, panneau du dialogue** : suppression de `(click)="$event.stopPropagation()"`, redondant car `onOverlayClick`
   vérifie déjà `target === currentTarget`. J'ai cherché les écouteurs `click` en amont : seul `row-menu` en a un, en
   phase de capture, donc non concerné. Le test « panel click » existant couvre le comportement.
@@ -55,9 +54,10 @@ Chemins relatifs à `src/app/` (sauf `i18n.spec.ts`, situé dans `src/app/`).
   `choose(index)`. La gestion sur le `<ul>` reste pour le cas où il a lui-même le focus.
 - **F, bouton de dépliage** (mobile) : il a déjà un nom accessible via `aria-labelledby`, que la règle ne reconnaît
   pas. Remplacement par `[attr.aria-label]="tx.label"` (même nom annoncé) ; le test qui lit `aria-labelledby`
-  (`transaction-list.spec.ts`, vers la ligne 328) est adapté, et `labelId` est retiré s'il devient inutile. Voir Q2.
+  (`transaction-list.spec.ts`, vers la ligne 328) est adapté, et `labelId` est retiré s'il devient inutile.
 - **G, édition en ligne d'une sous-catégorie** : la mise au point est voulue. Suppression de `autofocus` et focus
-  programmé dans `startEditingSubcategory` avec `afterNextRender` (convention de `budget-mensuel.ts`). Voir Q3.
+  programmé dans `startEditingSubcategory` avec `afterNextRender` (convention de `budget-mensuel.ts`). Le comportement
+  mesuré avant et après est noté dans la PR (§ 8).
 
 ### 2.2 `prefer-inject` (9)
 
@@ -70,7 +70,8 @@ Chemins relatifs à `src/app/` (sauf `i18n.spec.ts`, situé dans `src/app/`).
 | 17-18 | `services/transaction.ts:72-73` | `MoneyService`, `CategoryService` |
 
 Correction : `npx ng generate @angular/core:inject --path src/app`, puis relecture du diff (périmètre limité à ces
-5 classes, aucune reformulation parasite).
+5 classes, aucune reformulation parasite). La migration lance Prettier sur les fichiers qu'elle modifie : elle est
+exécutée avec un `.prettierignore` temporaire (`src/**`, supprimé ensuite), le formatage relevant de TASK-035.
 
 **Impact non prévu par la spec** : 6 fichiers de test instancient ces classes avec `new X(dépendances)` et ne
 compileraient plus. Ils passent par `TestBed`, sans changer les assertions :
@@ -129,7 +130,7 @@ Les corrections sont faites à la main ou par la migration, sans `ng lint --fix`
 
 ## 4. Fichiers touchés au-delà de ceux cités par le lint
 
-`main-layout.scss` (A), `category-card.ts` (G), `select-field.ts` (E), `transaction-form.html` et
+`category-card.ts` (G), `select-field.ts` (E), `transaction-form.html` et
 `transactions.html` (renommage), les specs du § 2.2, et les specs complétées au § 6.
 
 ## 5. Découpage en commits
@@ -146,7 +147,7 @@ Chaque commit compile et passe les tests. Push à la fin pour la revue.
 
 - **Avant toute correction** : captures de référence (voile du menu, dialogue, menu de ligne, liste déroulante,
   lignes de transaction, édition de sous-catégorie) et mesure du comportement actuel du cas G.
-- **Tests ajoutés** : le voile du menu est un bouton nommé qui ferme le menu ; Entrée et Espace sur une option la
+- **Tests ajoutés** : Entrée et Espace sur une option la
   choisissent une seule fois ; le champ d'édition de sous-catégorie reçoit le focus ; `cancelled` ferme le
   formulaire.
 - **Fin de tâche** : `npm run lint` (0 erreur, 0 avertissement), `npx ng test --no-watch`, `npm run build`,
@@ -156,17 +157,22 @@ Chaque commit compile et passe les tests. Push à la fin pour la revue.
   vérifications est arrêté aussitôt après, et jamais actif pendant une installation.
 - **Revue d'usage** : utilisabilité au clavier à confirmer par l'utilisateur.
 
-## 7. Points à trancher par le PM
+## 7. Décisions du PM
 
-- **Q1 (voile du dialogue)** : `role="presentation"` (recommandé : aucun changement de structure ni de style) ou un
-  `<button tabindex="-1" aria-hidden="true">` frère du panneau (élément natif, mais structure, style et un test à
-  modifier, sans gain pour le clavier) ?
-- **Q2 (bouton de dépliage)** : `aria-label` à la place d'`aria-labelledby` (recommandé), ou conserver
-  `aria-labelledby` avec un `eslint-disable` justifié (dérogation non prévue par la spec) ?
-- **Q3 (`autofocus`)** : sur un élément inséré après le chargement, le navigateur ignore souvent `autofocus`. S'il
-  s'avère sans effet aujourd'hui, le focus programmé change un comportement visible : le champ prend le focus, et
-  cliquer ailleurs enregistre (`blur`). Recommandé : l'appliquer quand même, c'est l'intention du balisage. Je
-  signalerai le résultat de la mesure.
-- **Constat hors périmètre, à vérifier** : dans cette même édition en ligne, retirer le champ après Échap peut
-  déclencher `blur`, donc enregistrer la saisie qu'on voulait annuler. Je propose de le mesurer et, s'il est
-  confirmé, d'en faire une tâche séparée plutôt que de le corriger ici.
+- **A** : `role="presentation"`, pas de `<button>`, aucun changement de SCSS.
+- **Q1** : `role="presentation"` sur le voile du dialogue.
+- **Q2** : `aria-label`.
+- **Q3** : focus programmé avec `afterNextRender` ; comportement avant et après noté dans la PR.
+- **Échap en édition de sous-catégorie** : mesuré, non corrigé. Sera traité au lot 4, avec l'alignement sur la
+  convention d'édition en ligne de TASK-013 (Entrée enregistre ; Échap ou sortie du champ annulent).
+
+## 8. Mesures avant correction (Chromium, 1280 px)
+
+| Geste sur une sous-catégorie | Résultat |
+|---|---|
+| Ouverture de l'édition à la souris, premier affichage | le champ a le focus |
+| Ouverture au clavier (Entrée), premier affichage | le champ a le focus |
+| Deuxième ouverture sans rechargement | **pas de focus** (reste sur `body`) |
+| Saisie puis **Échap** | **la saisie est enregistrée** (bug confirmé) |
+| Saisie puis Entrée | enregistrée |
+| Saisie puis clic à l'extérieur | enregistrée |
