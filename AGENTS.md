@@ -68,6 +68,9 @@ npm test          # ng test (Vitest), mode interactif
 npx ng test --no-watch   # validation non interactive, utilisée en fin de tâche
 ```
 
+La CI (GitHub Actions) exécute `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne se présente pas
+comme prête si la CI est rouge.
+
 Pas de commande de lint à ce jour (non configuré) — ne pas en inventer une ni en supposer une.
 
 ## Plans et plugins
@@ -87,7 +90,9 @@ Pas de commande de lint à ce jour (non configuré) — ne pas en inventer une n
 - Ne touche pas au routage global ni à la structure de dossiers au-delà de ce que demande la tâche.
 - N'écris pas de code backend/API — hors périmètre tant que la phase B n'a pas démarré.
 - **Un commit = un état cohérent qui compile**, une unité logique. Messages en anglais, Conventional Commits
-  (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`, `docs:`).
+  (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`, `docs:`). Le titre de la PR suit le même format, en anglais
+  (ex. `feat: add monthly budget table (TASK-011)`), car il devient le message du commit de fusion. La description de
+  la PR est rédigée en anglais.
 - **Une branche par tâche** (`feat/…`, `fix/…` ou `chore/…`), créée par l'humain depuis `main` à jour : l'agent ne
   crée pas de branche. Commits de travail et push sur cette branche pour permettre la revue du PM ; **jamais de commit
   ni de push sur `main`**.

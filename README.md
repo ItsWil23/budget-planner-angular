@@ -56,6 +56,8 @@ change.
 | `npm test` | Runs unit tests with Vitest. |
 | `npm run watch` | Continuously rebuilds using the development configuration. |
 
+A GitHub Actions workflow runs the unit tests and the production build on every pull request and on `main`.
+
 No end-to-end test or lint script is currently configured.
 
 ## Main routes
