@@ -68,6 +68,12 @@ request and on `main`.
 
 No end-to-end test script is currently configured.
 
+To make your local `git blame` skip formatting-only commits (listed in `.git-blame-ignore-revs`), run once:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## Main routes
 
 | URL | Screen |
