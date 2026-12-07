@@ -5,7 +5,9 @@ Plan : non requis
 
 ### Suivi de livraison — 2026-12-07
 - Commits : `2656b33` (spec), `1d0e5f7` (permissions et hook), `07264f4` (`.git-blame-ignore-revs`, `README.md`),
-  `242d82a` (`/cloturer-tache`, `AGENTS.md`, `workflow.md`), `17e4784` (corrections de la revue PM).
+  `242d82a` (`/cloturer-tache`, `AGENTS.md`, `workflow.md`), `17e4784` (corrections de la revue PM), `ac48d66` (suivi de
+  livraison).
+- Validation de l'utilisateur : « TASK-037 validée », le 2026-12-07.
 - Revue PM : conforme. Corrections : `deny` étendu à `gh * merge *`, `git push * --force*` et `git push * -f*` (Bash et
   PowerShell) ; étape 2 de `/cloturer-tache` en `git diff --check main...HEAD`.
 - Écarts acceptés : hook lancé par `node` sans shell (`command` et `args`, `${CLAUDE_PROJECT_DIR}`) ; fichiers hors du
@@ -25,8 +27,11 @@ Plan : non requis
 - **Garde-fou principal : le ruleset de `main`** (lu le 2026-12-07) : PR obligatoire, contrôle `build-and-test` requis,
   push forcé et suppression interdits, historique linéaire. Aucune approbation n'est requise : il n'empêche pas à lui
   seul la fusion d'une PR dont la CI est verte. Les branches de tâche n'ont pas été vérifiées.
-- CI : pas encore exécutée (aucune PR à ce stade).
-- À constater à la clôture : affichage des règles par `/permissions` dans une nouvelle session (utilisateur).
+- Clôture : premier usage réel de `/cloturer-tache`, lancée par l'IA dev après la validation. Contrôles préalables
+  réussis (branche `chore/claude-settings`, arbre propre, `npm run format:check`, `git diff --check main...HEAD`).
+- CI : pas encore exécutée au moment de l'archivage (la PR est créée ensuite).
+- Affichage des règles par `/permissions` dans une nouvelle session : résultat non communiqué par l'utilisateur.
+- Hors lot : `roadmap.md` non modifié.
 
 ### Contexte
 Dernière tâche d'outillage de l'audit du 2026-11-30. Aujourd'hui, les règles « jamais sans validation » ne sont
