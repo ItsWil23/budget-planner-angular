@@ -3,6 +3,31 @@ Lot : transverse (outillage, hors lots produit)
 Branche : `chore/claude-settings`
 Plan : non requis
 
+### Suivi de livraison — 2026-12-07
+- Commits : `2656b33` (spec), `1d0e5f7` (permissions et hook), `07264f4` (`.git-blame-ignore-revs`, `README.md`),
+  `242d82a` (`/cloturer-tache`, `AGENTS.md`, `workflow.md`), `17e4784` (corrections de la revue PM).
+- Revue PM : conforme. Corrections : `deny` étendu à `gh * merge *`, `git push * --force*` et `git push * -f*` (Bash et
+  PowerShell) ; étape 2 de `/cloturer-tache` en `git diff --check main...HEAD`.
+- Écarts acceptés : hook lancé par `node` sans shell (`command` et `args`, `${CLAUDE_PROJECT_DIR}`) ; fichiers hors du
+  projet ignorés par le hook.
+- Refus constatés, en Bash et PowerShell, sans exécution : `gh pr merge 999`,
+  `gh -R ItsWil23/budget-planner-angular pr merge 999`, `git push origin chore/claude-settings --force` et `-f`.
+- Restent autorisés : `git push` et `git push --follow-tags`.
+- Autres vérifications, avant la revue : hook (`.ts` reformaté, `.md` intact, modifications de test annulées) ;
+  `git blame` de `sidebar.ts` ligne 21 attribuée à `033815e8` au lieu de `ebc68648` ; `npm run lint`,
+  `npm run format:check`, 711/711 tests et `npm run build` réussis.
+- Contournements encore possibles (déduits de la syntaxe des règles, non essayés) :
+  - option globale avant la sous-commande (`git -C . push --force`, `git -c clé=valeur push -f`) ;
+  - API GitHub (`gh api` ou autre client HTTP sur l'URL de fusion d'une PR) ;
+  - options courtes groupées (`git push -uf …`, `git push -fu …`) et refspec forcée (`git push origin +branche`).
+- Effet de bord de `gh * merge *` : toute commande `gh` contenant le mot isolé `merge` est refusée, y compris dans un
+  titre de PR passé en argument.
+- **Garde-fou principal : le ruleset de `main`** (lu le 2026-12-07) : PR obligatoire, contrôle `build-and-test` requis,
+  push forcé et suppression interdits, historique linéaire. Aucune approbation n'est requise : il n'empêche pas à lui
+  seul la fusion d'une PR dont la CI est verte. Les branches de tâche n'ont pas été vérifiées.
+- CI : pas encore exécutée (aucune PR à ce stade).
+- À constater à la clôture : affichage des règles par `/permissions` dans une nouvelle session (utilisateur).
+
 ### Contexte
 Dernière tâche d'outillage de l'audit du 2026-11-30. Aujourd'hui, les règles « jamais sans validation » ne sont
 appliquées que par le texte d'`AGENTS.md`, et le seul fichier de permissions est `.claude/settings.local.json`
