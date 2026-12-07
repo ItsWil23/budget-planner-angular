@@ -14,6 +14,8 @@
 Aucun code applicatif n'est écrit par toi ou par le PM. Tout code vient de l'IA dev, sur la base d'une spec, et n'est
 fusionné qu'après relecture humaine.
 
+Un hook Prettier (`.claude/settings.json`) formate automatiquement chaque fichier que Claude Code modifie ou crée.
+
 ### Plugins
 
 **Superpowers** et **Frontend Design** sont installés dans Claude Code.
@@ -51,9 +53,9 @@ Ne pas créer de skill maison dupliquant `workflow.md` ou `AGENTS.md`.
                              référence) ; corrections par l'IA dev sur la même branche, puis nouvelle revue si
                              nécessaire
 9.  Validation            → validation explicite de l'utilisateur
-10. Clôture               → par l'IA dev : archivage de la spec (et du plan) dans .ai/tasks/done/ avec le suivi de
-                             livraison, statut dans roadmap.md, commit, PR (via gh si installé, sinon l'utilisateur
-                             la crée)
+10. Clôture               → par l'IA dev, avec /cloturer-tache TASK-XXX : archivage de la spec (et du plan) dans
+                             .ai/tasks/done/ avec le suivi de livraison, statut dans roadmap.md, commit, PR (via gh
+                             si installé, sinon l'utilisateur la crée)
 11. Merge                 → squash & merge et suppression de la branche par toi
 12. Mise à jour           → le PM met à jour product-vision.md si une décision a été prise en cours de route
                              (l'IA dev l'applique sur demande)
