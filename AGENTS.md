@@ -73,8 +73,8 @@ npx ng test --no-watch   # validation non interactive, utilisée en fin de tâch
 
 Avant chaque commit, l'agent lance `npm run format` (la CI rejette tout fichier non formaté).
 
-La CI (GitHub Actions) exécute `npm run lint`, `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne
-se présente pas comme prête si la CI est rouge.
+La CI (GitHub Actions) exécute `npm run lint`, `npm run format:check`, `npx ng test --no-watch` et `npm run build`
+sur chaque PR : une PR ne se présente pas comme prête si la CI est rouge.
 
 ## Exécution des commandes
 
