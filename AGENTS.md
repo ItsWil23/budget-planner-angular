@@ -69,6 +69,7 @@ npm run lint      # angular-eslint, utilisée en fin de tâche
 npm run format    # Prettier, réécrit les fichiers
 npm run format:check     # vérification du formatage, utilisée en fin de tâche
 npx ng test --no-watch   # validation non interactive, utilisée en fin de tâche
+/cloturer-tache TASK-XXX # commande Claude Code : clôture d'une tâche validée (archivage, PR)
 ```
 
 Avant chaque commit, l'agent lance `npm run format` (la CI rejette tout fichier non formaté).
@@ -95,6 +96,7 @@ sur chaque PR : une PR ne se présente pas comme prête si la CI est rouge.
 
 ## Boundaries — ne jamais faire sans validation humaine explicite
 
+- Voir `.claude/settings.json` : les interdictions et demandes de confirmation y sont appliquées par l'outil.
 - Ne modifie pas les fichiers `.ai/*.md`, `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` — ce sont des documents de
   décision produit/archi, pas du code — sauf, quand la spec ou l'humain le demande : création de la spec dans
   `.ai/tasks/active/`, archivage de la spec et de son plan dans `.ai/tasks/done/`, mise à jour du statut de la tâche

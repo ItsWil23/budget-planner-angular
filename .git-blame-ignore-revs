@@ -1,0 +1,3 @@
+# Formatting-only commits that `git blame` should skip.
+# style: apply Prettier formatting and check it in CI (TASK-035) (#96)
+ebc686483f0db89d00bea527d4196701a6b1aac2
