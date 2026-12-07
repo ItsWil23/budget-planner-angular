@@ -3,6 +3,28 @@ Lot : transverse (outillage et qualité, hors lots produit)
 Branche : `chore/lint-angular-eslint`
 Plan : requis — mode Plan, plan enregistré dans `.ai/tasks/active/TASK-034-lint-angular-eslint-plan.md`, commité,
 poussé et transmis au PM **avant** toute correction de code
+Statut : implémentée et validée le 2026-12-07 par l'utilisateur et le PM (fusion par l'utilisateur à venir)
+
+### Suivi de livraison — 2026-12-07
+- Commits : `0ca857b` (spec), `2843e78` (installation), `7f39e4b` (plan), `74d7f45` (`inject()`), `8d28c69`
+  (accessibilité clavier), `cd1ac83` (autres erreurs), `52eed24` (étape lint en CI), `4e75c38` (documentation),
+  `0989c5b` (mesures de vérification).
+- Lint : 33 erreurs avant (0 avertissement, 5 corrigeables, conforme à la mesure PM), 0 après. Aucune dérogation : ni
+  `eslint-disable`, ni configuration propre aux `*.spec.ts`.
+- Dépendances de développement ajoutées : `angular-eslint` 22.8.0, `eslint` ^10.14.0, `@eslint/js` ^10.0.1,
+  `typescript-eslint` ^8.74.0 (passé de 8.72.2, épinglé par le schematic : 7 alertes modérées, `minimatch`).
+- `angular.json` : réglages du schematic conservés en plus de la cible `lint` (`cli.schematicCollections`, tableau
+  `styles` sur une ligne), décision du PM.
+- Lockfile écrit avec `npx npm@11.21.3` (npm 11.3.0 supprimait les champs `libc`), `packageManager` inchangé ; aucune
+  version existante modifiée.
+- Écarts avec la spec : 6 fichiers de test adaptés à `inject()` ; migration lancée sans son formatage Prettier
+  (TASK-035) ; décisions A, Q1, Q2 et Q3 du PM (plan § 7).
+- Validations locales (npm 11.3.0) : `npm ci` réussi, `npm audit` à 0, `npm run lint` sans erreur, 711/711 tests,
+  `npm run build` réussi (avertissements de budgets existants), `git diff --check` propre. Parcours clavier et
+  comparaison visuelle (plan § 8).
+- Défauts reportés, non corrigés : Échap enregistre la saisie en édition en ligne d'une sous-catégorie (lot 4) ; à
+  l'ouverture du menu latéral, le focus reste sur le bouton hamburger masqué (8 Maj+Tab jusqu'au bouton de fermeture).
+- Hors lot : `roadmap.md` non modifié.
 
 ### Contexte
 Le lint n'est pas configuré : `AGENTS.md`, `/lancer-tache` et `ARCHITECTURE.md` le signalent comme dette. Le PM a
