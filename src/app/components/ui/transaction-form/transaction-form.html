@@ -60,6 +60,6 @@
 
   <div class="form-action-buttons">
     <button type="submit">{{ (transaction ? 'transactionForm.save' : 'transactionForm.submit') | transloco }}</button>
-    <button type="button" (click)="cancel.emit()">{{ 'transactionForm.cancel' | transloco }}</button>
+    <button type="button" (click)="cancelled.emit()">{{ 'transactionForm.cancel' | transloco }}</button>
   </div>
 </form>

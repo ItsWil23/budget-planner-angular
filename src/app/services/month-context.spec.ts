@@ -71,6 +71,7 @@ describe('MonthContextService', () => {
       service.monthKey.set('2026-05');
     };
 
+    expect(attemptWrite).toBeTypeOf('function');
     expect('set' in service.monthKey).toBe(false);
   });
 

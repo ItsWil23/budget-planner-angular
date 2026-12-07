@@ -54,11 +54,12 @@ change.
 | `npm start` | Starts the Angular development server. |
 | `npm run build` | Builds the application. Build artifacts are generated in `dist/`. |
 | `npm test` | Runs unit tests with Vitest. |
+| `npm run lint` | Lints TypeScript and templates with angular-eslint. |
 | `npm run watch` | Continuously rebuilds using the development configuration. |
 
-A GitHub Actions workflow runs the unit tests and the production build on every pull request and on `main`.
+A GitHub Actions workflow runs the linter, the unit tests and the production build on every pull request and on `main`.
 
-No end-to-end test or lint script is currently configured.
+No end-to-end test script is currently configured.
 
 ## Main routes
 

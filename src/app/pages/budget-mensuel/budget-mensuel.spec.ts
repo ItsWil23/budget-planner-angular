@@ -6,7 +6,6 @@ import { CategoryType } from '../../models/category';
 import { RecurringRule } from '../../models/recurring-rule';
 import { BudgetService } from '../../services/budget';
 import { CategoryService } from '../../services/category';
-import { MoneyService } from '../../services/money';
 import { MonthContextService } from '../../services/month-context';
 import { RecurringRuleService } from '../../services/recurring-rule';
 import { SettingsService } from '../../services/settings';
@@ -184,7 +183,7 @@ describe('BudgetMensuel', () => {
     }).compileComponents();
 
     TestBed.inject(MonthContextService).setMonth(TEST_MONTH);
-    pipe = new MoneyPipe(TestBed.inject(MoneyService));
+    pipe = TestBed.runInInjectionContext(() => new MoneyPipe());
 
     fixture = TestBed.createComponent(BudgetMensuel);
     component = fixture.componentInstance;
@@ -489,9 +488,9 @@ describe('BudgetMensuel', () => {
             this.callback([{ contentRect: { width } }]);
           }
 
-          unobserve(): void {}
+          unobserve = (): void => undefined;
 
-          disconnect(): void {}
+          disconnect = (): void => undefined;
         },
       );
     }
@@ -558,7 +557,10 @@ describe('BudgetMensuel', () => {
     }
 
     describe('column packing', () => {
-      type Item = { id: string; rowCount: number };
+      interface Item {
+        id: string;
+        rowCount: number;
+      }
 
       function itemsOf(...rows: number[]): Item[] {
         return rows.map((rowCount, index) => ({ id: `item-${index}`, rowCount }));

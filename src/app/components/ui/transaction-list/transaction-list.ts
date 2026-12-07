@@ -18,7 +18,7 @@ import { RowMenu } from '../row-menu/row-menu';
 
 /* Coupe après un séparateur de groupe (espace fine, espace insécable, virgule ou point) suivi d'un groupe de 3 chiffres.
  * Les centimes (2 chiffres) et les chiffres eux-mêmes ne sont jamais coupés. */
-const AMOUNT_GROUP_BREAK: RegExp = /(?<=\d[\s,.])(?=\d{3}(?!\d))/;
+const AMOUNT_GROUP_BREAK = /(?<=\d[\s,.])(?=\d{3}(?!\d))/;
 
 export function splitAmountGroups(formatted: string): string[] {
   return formatted.split(AMOUNT_GROUP_BREAK);
@@ -70,10 +70,6 @@ export class TransactionList implements OnChanges {
 
   protected detailsId(transactionId: string): string {
     return `transaction-details-${transactionId}`;
-  }
-
-  protected labelId(transactionId: string): string {
-    return `transaction-label-${transactionId}`;
   }
 
   protected getCategoryById(categoryId: string): Category {

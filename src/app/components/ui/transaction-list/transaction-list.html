@@ -21,7 +21,7 @@
             class="row-toggle"
             [attr.aria-expanded]="isExpanded(tx.id)"
             [attr.aria-controls]="detailsId(tx.id)"
-            [attr.aria-labelledby]="labelId(tx.id)"
+            [attr.aria-label]="tx.label"
             (click)="toggleDetails(tx.id)"
           ></button>
           <div class="label-body">
@@ -38,7 +38,7 @@
               <path d="m6 9 6 6 6-6" />
             </svg>
             <div class="label-text">
-              <span class="label" [id]="labelId(tx.id)">{{ tx.label }}</span>
+              <span class="label">{{ tx.label }}</span>
               <div class="row-details" [id]="detailsId(tx.id)">
                 @if (isExpanded(tx.id)) {
                   <span class="detail-category">{{ getCategoryById(tx.categoryId).name }}</span>

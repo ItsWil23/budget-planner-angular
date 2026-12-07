@@ -40,4 +40,22 @@ describe('CategoryCard', () => {
     const emptyState: HTMLElement = fixture.nativeElement.querySelector('.empty-state');
     expect(emptyState.textContent?.trim()).toBe('Aucune sous-catégorie');
   });
+
+  it('should focus the subcategory input every time inline editing starts', async () => {
+    fixture.componentRef.setInput('subcategories', [{ id: 'sub-1', categoryId: '1', name: 'Courses', icon: '' }]);
+    fixture.detectChanges();
+    const editButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.subcategory-item .btn-icon-sm');
+    const input = (): HTMLInputElement => fixture.nativeElement.querySelector('.subcategory-item input');
+
+    for (let opening = 0; opening < 2; opening++) {
+      editButton().click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(input());
+
+      input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+  });
 });

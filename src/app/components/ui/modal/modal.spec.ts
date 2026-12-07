@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import { Modal } from './modal';
 
 @Component({
-  selector: 'test-modal-host',
+  selector: 'app-test-modal-host',
   imports: [Modal],
   template: `
     @if (open) {
@@ -131,7 +131,7 @@ describe('Modal', () => {
     body.style.position = 'relative';
     body.style.top = '12px';
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 120 });
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     try {
       await createFixture();

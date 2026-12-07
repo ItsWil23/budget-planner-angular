@@ -99,7 +99,7 @@
                 (keydown.enter)="saveSubcategory(sub.id, $any($event.target).value)"
                 (keydown.escape)="editingSubcategoryId.set(null)"
                 class="input input-sm"
-                autofocus
+                #subcategoryInput
               />
             } @else {
               <!-- Mode affichage -->

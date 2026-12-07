@@ -1,6 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { MOCK_RECURRING_RULES } from '../mocks/mock-recurring-rules';
-import { MonthContextService } from './month-context';
 import { RecurringRuleService } from './recurring-rule';
 
 describe('RecurringRuleService', () => {
@@ -9,7 +9,7 @@ describe('RecurringRuleService', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 16));
-    service = new RecurringRuleService(new MonthContextService());
+    service = TestBed.inject(RecurringRuleService);
   });
 
   afterEach(() => vi.useRealTimers());

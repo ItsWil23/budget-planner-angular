@@ -38,6 +38,8 @@
         [attr.aria-selected]="option.value === selectedValue()"
         [attr.aria-disabled]="option.disabled ? 'true' : null"
         (click)="choose(index)"
+        (keydown.enter)="chooseFromKeyboard($event, index)"
+        (keydown.space)="chooseFromKeyboard($event, index)"
       >
         {{ option.label }}
       </li>

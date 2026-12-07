@@ -12,7 +12,9 @@ const TEMPLATE_FILES = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
 
-type Translations = { [key: string]: Translations | string };
+interface Translations {
+  [key: string]: Translations | string;
+}
 
 function loadLocale(name: 'fr' | 'en'): Translations {
   const entry = Object.entries(LOCALE_FILES).find(([path]) => path.endsWith(`/${name}.json`));

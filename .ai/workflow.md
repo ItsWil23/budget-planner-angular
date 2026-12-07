@@ -41,8 +41,8 @@ Ne pas créer de skill maison dupliquant `workflow.md` ou `AGENTS.md`.
                              sur la branche (format § 3)
 3.  Branche               → toi crées feat/…, fix/… ou chore/… depuis main à jour
 4.  Implémentation        → l'IA dev travaille à partir de la spec (/lancer-tache) et ajoute les tests nécessaires
-5.  Vérification locale   → npx ng test --no-watch, npm run build, git diff --check, puis les contrôles de
-                             sécurité et de dépendances applicables (§ 5)
+5.  Vérification locale   → npm run lint, npx ng test --no-watch, npm run build, git diff --check, puis les
+                             contrôles de sécurité et de dépendances applicables (§ 5)
 6.  Commits et push       → commits de travail sur la branche et push, pour que le PM puisse relire la branche
                              (décision du 2026-12-04) ; jamais de commit ni de push sur main
 7.  Revue usage           → toi : la fonctionnalité rendue correspond-elle à l'intention, sur mobile et desktop,
@@ -67,6 +67,7 @@ branche avant que la première soit fusionnée ou explicitement mise en pause.
 ```markdown
 ## Tâche : <nom court>
 Lot : <n° du lot dans roadmap.md>
+Plan : <non requis | requis — …>
 
 ### Contexte
 <1-2 phrases : pourquoi cette tâche, ce sur quoi elle s'appuie>
@@ -86,6 +87,9 @@ Lot : <n° du lot dans roadmap.md>
 ### Références
 <sections précises de PRD.md / ARCHITECTURE.md / DESIGN_SYSTEM.md / domain-model.md concernées>
 ```
+
+La ligne `Plan :` (décision du 2026-12-04) : le PM indique dans chaque spec si un plan d'implémentation est attendu et
+s'il doit lui être transmis avant l'implémentation.
 
 Cette spec courte est conservée dans `.ai/tasks/active/TASK-XXX-nom.md` et transmise à l'IA dev avec les fichiers
 concernés. Le fichier de tâche reste la référence jusqu'à son archivage selon le § 2.
@@ -118,7 +122,7 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
 
 ## 5. Portes de qualité avant Pull Request
 
-- [ ] Tests et build passants (`npx ng test --no-watch`, `npm run build`)
+- [ ] Lint, tests et build passants (`npm run lint`, `npx ng test --no-watch`, `npm run build`)
 - [ ] `git diff --check` propre
 - [ ] Vérifié en thème sombre **et** clair
 - [ ] Vérifié en largeur mobile **et** desktop
