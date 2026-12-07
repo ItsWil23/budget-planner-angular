@@ -2,6 +2,31 @@
 Lot : transverse (outillage et qualité, hors lots produit)
 Branche : `chore/prettier-format`
 Plan : non requis
+Statut : implémentée et validée le 2026-12-07 par l'utilisateur et le PM (fusion par l'utilisateur à venir)
+
+### Suivi de livraison — 2026-12-07
+- Commits : `5644886` (spec), `f6708e1` (`.prettierignore` et scripts), `d80634a` (reformatage), `f372370` (CI et
+  documentation), `fe785f9` et `1dc4c98` (descriptions de la CI).
+- Reformatage : 87 fichiers (56 `.ts`, 17 `.html`, 12 `.scss`, 2 `.json`), identiques à la sortie de Prettier sur les
+  originaux ; aucun `.md` ni fichier de `.ai/` ; `.prettierrc` inchangé ; aucune règle de lint en conflit.
+- Validations locales (npm 11.21.3, Node 24.18.0, Prettier 3.10.2) : `npm run lint`, `npm run format:check`, 711/711
+  tests et `npm run build` réussis (avertissements de budgets de taille déjà connus), `git diff --check` propre.
+- Comparaison visuelle : 16 captures de la spec (Budget Mensuel, Transactions avec et sans dialogue, Catégories ;
+  clair et sombre ; 375 et 1280 px) et 8 ajoutées (dialogues Récurrences et Suppression), identiques avant et après.
+  Serveurs arrêtés.
+- Écarts avec la spec, acceptés par le PM :
+  1. 15 nœuds texte de templates gagnent un espace en début et en fin (`{{ … }}` passé à la ligne), dans des `<h2>`,
+     `<h3>`, `<p>` et `<button>` ; aucun style relevé ne rend ces espaces visibles. Tous les états concernés n'ont pas
+     été capturés (messages d'erreur notamment).
+  2. Autre différence relevée dans la sortie compilée : un `calc()` replié dans `transaction-list.scss`, calcul
+     inchangé ; bundle initial de 561,28 à 561,38 kB.
+  3. Le lockfile impose Prettier 3.10.2 (la spec cite 3.9.6) ; `node_modules` du poste resynchronisé par `npm ci`.
+  4. `budget.spec.ts` n'est stable qu'après une seconde passe de `npm run format` ; les deux passes sont dans le commit
+     de reformatage, sans retouche manuelle.
+  5. Commit supplémentaire pour la spec.
+- Décisions du PM en revue : les phrases décrivant la CI (`AGENTS.md`, `README.md`, `ARCHITECTURE.md`) mentionnent le
+  contrôle de format, et le lint dans `ARCHITECTURE.md` ; `/security-review` non requis (formatage uniquement).
+- Hors lot : aucun statut ajouté dans `roadmap.md`.
 
 ### Contexte
 Prettier 3.9.6 est installé et configuré (`.prettierrc` : `printWidth` 100, guillemets simples, parser `angular` pour
