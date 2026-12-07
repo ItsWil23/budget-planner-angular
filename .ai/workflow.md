@@ -41,8 +41,8 @@ Ne pas créer de skill maison dupliquant `workflow.md` ou `AGENTS.md`.
                              sur la branche (format § 3)
 3.  Branche               → toi crées feat/…, fix/… ou chore/… depuis main à jour
 4.  Implémentation        → l'IA dev travaille à partir de la spec (/lancer-tache) et ajoute les tests nécessaires
-5.  Vérification locale   → npm run lint, npx ng test --no-watch, npm run build, git diff --check, puis les
-                             contrôles de sécurité et de dépendances applicables (§ 5)
+5.  Vérification locale   → npm run lint, npm run format:check, npx ng test --no-watch, npm run build,
+                             git diff --check, puis les contrôles de sécurité et de dépendances applicables (§ 5)
 6.  Commits et push       → commits de travail sur la branche et push, pour que le PM puisse relire la branche
                              (décision du 2026-12-04) ; jamais de commit ni de push sur main
 7.  Revue usage           → toi : la fonctionnalité rendue correspond-elle à l'intention, sur mobile et desktop,
@@ -122,7 +122,8 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
 
 ## 5. Portes de qualité avant Pull Request
 
-- [ ] Lint, tests et build passants (`npm run lint`, `npx ng test --no-watch`, `npm run build`)
+- [ ] Lint, format, tests et build passants (`npm run lint`, `npm run format:check`, `npx ng test --no-watch`,
+      `npm run build`)
 - [ ] `git diff --check` propre
 - [ ] Vérifié en thème sombre **et** clair
 - [ ] Vérifié en largeur mobile **et** desktop

@@ -21,4 +21,4 @@ Tu démarres une tâche du projet Budget Planner v3.
    - Si tu écris un plan d'implémentation, enregistre-le à côté de la spec : `.ai/tasks/active/TASK-XXX-<nom>-plan.md` (jamais dans `docs/`). Quand une spec existe, pas de brainstorming Superpowers : pars de la spec.
    - Le titre de la PR suit le format Conventional Commits, en anglais (ex. `feat: add monthly budget table (TASK-011)`), car il devient le message du commit de fusion ; la description de la PR est en anglais.
 5. Résume la tâche et ton plan en quelques lignes, puis implémente.
-6. À la fin, lance `npm run lint`, `npx ng test --no-watch`, `npm run build` et `git diff --check`, puis `git status`. Liste les fichiers modifiés et tout écart avec la spec.
+6. À la fin, lance `npm run lint`, `npm run format:check`, `npx ng test --no-watch`, `npm run build` et `git diff --check`, puis `git status`. Liste les fichiers modifiés et tout écart avec la spec.

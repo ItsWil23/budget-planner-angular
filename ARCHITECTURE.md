@@ -33,6 +33,7 @@ phase B, seul l'intérieur du service change ; aucun composant ne doit être mod
 | i18n | Transloco 8.4.0, runtime ; fichiers `public/i18n/fr.json` et `en.json` — pas l'i18n natif Angular (compile un bundle par langue, incompatible avec un sélecteur dans les paramètres) |
 | Tests | Vitest (déjà configuré, `npm test`) |
 | Lint | angular-eslint (`npm run lint`), vérifié en CI |
+| Formatage | Prettier (`npm run format`), vérifié en CI |
 | Dette connue | Budgets de build dépassés (bundle initial et plusieurs SCSS de composants) — à traiter au lot 7 |
 | Gestionnaire de paquets | npm |
 | Backend (phase B) | Non démarré. Développé par un tiers ; le contrat de données est `.ai/domain-model.md` |
