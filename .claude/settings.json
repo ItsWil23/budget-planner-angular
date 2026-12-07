@@ -3,12 +3,18 @@
     "deny": [
       "Bash(gh pr merge *)",
       "PowerShell(gh pr merge *)",
+      "Bash(gh * merge *)",
+      "PowerShell(gh * merge *)",
       "Bash(git push --force *)",
       "PowerShell(git push --force *)",
       "Bash(git push -f *)",
       "PowerShell(git push -f *)",
       "Bash(git push --force-with-lease *)",
       "PowerShell(git push --force-with-lease *)",
+      "Bash(git push * --force*)",
+      "PowerShell(git push * --force*)",
+      "Bash(git push * -f*)",
+      "PowerShell(git push * -f*)",
       "Bash(npm audit fix --force *)",
       "PowerShell(npm audit fix --force *)"
     ],

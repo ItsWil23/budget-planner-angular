@@ -15,7 +15,7 @@ Pendant toute la clôture, respecte `AGENTS.md` § Exécution des commandes : un
    - `git branch --show-current` : jamais `main`.
    - `git status --porcelain` : l'arbre doit être propre.
    - `npm run format:check`.
-   - `git diff --check`.
+   - `git diff --check main...HEAD`.
 3. **Suivi de livraison.** Dans la spec `.ai/tasks/active/TASK-XXX-<nom>.md`, ajoute une section
    `### Suivi de livraison — AAAA-MM-JJ` (date du jour), placée comme dans les specs de `.ai/tasks/done/`, avec :
    - les commits de la tâche (`git log --oneline main..HEAD`) ;
