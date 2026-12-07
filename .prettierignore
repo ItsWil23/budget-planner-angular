@@ -1,0 +1,7 @@
+dist/
+.angular/
+coverage/
+package-lock.json
+*.md
+.ai/
+.tmp-*.log
