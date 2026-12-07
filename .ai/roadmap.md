@@ -201,6 +201,8 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 - Remplacement des `$any($event.target)` du template par un typage explicite (`HTMLInputElement` /
   `HTMLSelectElement`).
 - Token CSS manquant `--color-accent-surface` (anneau de focus invisible) à définir ou remplacer avant le restyle.
+- Édition en ligne d'une sous-catégorie à aligner sur la convention de TASK-013 : Entrée enregistre ; Échap et sortie
+  du champ annulent (aujourd'hui, Échap et la sortie du champ enregistrent ; constaté en TASK-034).
 
 ## 8. Lot 5 — Paramètres
 
@@ -235,6 +237,8 @@ et pour la landing — pattern hero + aperçu produit (amélioration déjà not�
 - Lazy loading des routes (`loadComponent`).
 - Vérification accessibilité : contrastes, focus visible, cibles tactiles ≥ 44px, `prefers-reduced-motion`.
 - Vérification mobile-first sur tous les écrans (aucune fonction dépendante du survol seul).
+- Menu latéral (768 à 1023 px) : focus déplacé dans le menu à l'ouverture, rendu au bouton hamburger à la fermeture,
+  fermeture par Échap (constaté en TASK-034).
 
 ## 11. Backlog de parité v2 → v3
 
@@ -267,9 +271,10 @@ Multi-comptes, mode avancé, import CSV, agrégation bancaire, budget partagé, 
 constructeur de graphiques sur mesure, navigation personnalisable. Détail et justification :
 `.ai/product-vision.md` § 6 et § 14.
 
-## 13. État des lieux au 2026-12-04
+## 13. État des lieux au 2026-12-07
 
 - Lots 0, 1 et 2 terminés (fondations, Budget Mensuel, Transactions).
 - Lots 3 à 7 à faire : Dashboard, Catégories (reprise), Paramètres, Auth & Landing (restyle), PWA & transverse.
+- Outillage transverse : CI, Dependabot et lint en place ; Prettier à venir (TASK-035).
 - Outillage IA actuel : PM sur Claude Web (Opus), IA dev sur Claude Code (Sonnet) — voir `.ai/workflow.md` § 1.
 - Documents de contrat à la racine : `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `AGENTS.md`, `CLAUDE.md`.
