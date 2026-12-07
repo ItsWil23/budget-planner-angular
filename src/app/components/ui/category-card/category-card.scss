@@ -96,11 +96,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: linear-gradient(
-    to right,
-    var(--color-surface-secondary),
-    transparent
-  );
+  background: linear-gradient(to right, var(--color-surface-secondary), transparent);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   transition: background-color 0.2s ease;
@@ -147,7 +143,9 @@
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
 
   &:active {
     transform: scale(0.98);
@@ -195,7 +193,9 @@
   background-color: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 
   &:hover {
     background-color: var(--color-surface-secondary);
@@ -251,7 +251,9 @@
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:focus {
     outline: none;
@@ -283,7 +285,9 @@
   border-radius: var(--radius-md);
   appearance: none;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:focus {
     outline: none;

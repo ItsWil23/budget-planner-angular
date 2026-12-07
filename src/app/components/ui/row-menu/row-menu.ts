@@ -1,5 +1,15 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, DestroyRef, ElementRef, Injector, inject, input, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 const CLIPPING_OVERFLOW = new Set(['auto', 'scroll', 'hidden', 'clip']);
 
@@ -52,7 +62,8 @@ export class RowMenu {
   }
 
   protected onMenuClick(event: Event): void {
-    if (event.target instanceof Element && event.target.closest('[role="menuitem"]')) this.opened.set(false);
+    if (event.target instanceof Element && event.target.closest('[role="menuitem"]'))
+      this.opened.set(false);
   }
 
   protected onMenuKeydown(event: KeyboardEvent): void {
@@ -111,6 +122,8 @@ export class RowMenu {
   }
 
   private items(): HTMLButtonElement[] {
-    return Array.from(this.menu()?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    return Array.from(
+      this.menu()?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+    );
   }
 }

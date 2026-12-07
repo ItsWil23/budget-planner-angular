@@ -18,7 +18,7 @@ export class Sidebar {
   readonly SIDEBAR_ITEMS = NAV_ITEMS;
 
   toggleSidebar(): void {
-    this.isOpen.update(isOpen => !isOpen);
+    this.isOpen.update((isOpen) => !isOpen);
   }
 
   closeSidebar(): void {

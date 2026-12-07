@@ -3,7 +3,9 @@
     <div class="rule-manager">
       @if (syncChoice()) {
         <section class="sync-choice" aria-labelledby="recurring-rule-sync-title">
-          <h3 id="recurring-rule-sync-title">{{ 'budgetMensuel.recurringRules.syncTitle' | transloco }}</h3>
+          <h3 id="recurring-rule-sync-title">
+            {{ 'budgetMensuel.recurringRules.syncTitle' | transloco }}
+          </h3>
           @if (errorKey(); as error) {
             <p id="recurring-rule-error" role="alert">{{ error | transloco }}</p>
           }
@@ -12,7 +14,10 @@
               {{ 'budgetMensuel.recurringRules.sync' | transloco }}
             </button>
             <button type="button" data-action="future-only" (click)="applyPendingChange(false)">
-              {{ 'budgetMensuel.recurringRules.futureOnly' | transloco: { month: effectiveMonthLabel() } }}
+              {{
+                'budgetMensuel.recurringRules.futureOnly'
+                  | transloco: { month: effectiveMonthLabel() }
+              }}
             </button>
             <button type="button" data-action="cancel-sync" (click)="cancelSyncChoice()">
               {{ 'budgetMensuel.recurringRules.cancel' | transloco }}
@@ -21,19 +26,41 @@
         </section>
       } @else {
         <form class="rule-create" [formGroup]="form" (ngSubmit)="saveRule()">
-          <h3>{{ (editingRuleId() ? 'budgetMensuel.recurringRules.editTitle' : 'budgetMensuel.recurringRules.createTitle') | transloco }}</h3>
+          <h3>
+            {{
+              (editingRuleId()
+                ? 'budgetMensuel.recurringRules.editTitle'
+                : 'budgetMensuel.recurringRules.createTitle'
+              ) | transloco
+            }}
+          </h3>
           <p class="effective-date">
             {{ 'budgetMensuel.recurringRules.effectiveDateBefore' | transloco }}
             @if (endMonthDraft(); as endMonth) {
-              <strong class="effective-date-highlight">{{ 'budgetMensuel.recurringRules.effectiveDateFrom' | transloco: { month: effectiveMonthLabel() } }}</strong><span class="effective-date-range"> {{ 'budgetMensuel.recurringRules.effectiveDateTo' | transloco: { month: displayMonth(endMonth) } }}.</span>
+              <strong class="effective-date-highlight">{{
+                'budgetMensuel.recurringRules.effectiveDateFrom'
+                  | transloco: { month: effectiveMonthLabel() }
+              }}</strong><span class="effective-date-range">
+                {{
+                  'budgetMensuel.recurringRules.effectiveDateTo'
+                    | transloco: { month: displayMonth(endMonth) }
+                }}.</span
+              >
             } @else {
-              <strong class="effective-date-highlight">{{ 'budgetMensuel.recurringRules.effectiveDateFrom' | transloco: { month: effectiveMonthLabel() } }}.</strong>
+              <strong class="effective-date-highlight"
+                >{{
+                  'budgetMensuel.recurringRules.effectiveDateFrom'
+                    | transloco: { month: effectiveMonthLabel() }
+                }}.</strong
+              >
             }
           </p>
 
           <div class="rule-form-grid">
             <div class="form-field">
-              <label for="recurring-rule-category">{{ 'budgetMensuel.recurringRules.category' | transloco }}</label>
+              <label for="recurring-rule-category">{{
+                'budgetMensuel.recurringRules.category' | transloco
+              }}</label>
               <app-select-field
                 inputId="recurring-rule-category"
                 [formControl]="form.controls.categoryId"
@@ -43,7 +70,9 @@
               />
             </div>
             <div class="form-field">
-              <label for="recurring-rule-subcategory">{{ 'budgetMensuel.recurringRules.subcategory' | transloco }}</label>
+              <label for="recurring-rule-subcategory">{{
+                'budgetMensuel.recurringRules.subcategory' | transloco
+              }}</label>
               <app-select-field
                 inputId="recurring-rule-subcategory"
                 [formControl]="form.controls.subcategoryId"
@@ -53,11 +82,20 @@
               />
             </div>
             <div class="form-field">
-              <label for="recurring-rule-label">{{ 'budgetMensuel.recurringRules.label' | transloco }}</label>
-              <input id="recurring-rule-label" type="text" autocomplete="off" [formControl]="form.controls.label" />
+              <label for="recurring-rule-label">{{
+                'budgetMensuel.recurringRules.label' | transloco
+              }}</label>
+              <input
+                id="recurring-rule-label"
+                type="text"
+                autocomplete="off"
+                [formControl]="form.controls.label"
+              />
             </div>
             <div class="form-field">
-              <label for="recurring-rule-amount">{{ 'budgetMensuel.recurringRules.amount' | transloco }}</label>
+              <label for="recurring-rule-amount">{{
+                'budgetMensuel.recurringRules.amount' | transloco
+              }}</label>
               <input
                 id="recurring-rule-amount"
                 type="text"
@@ -72,7 +110,9 @@
               }
             </div>
             <div class="form-field form-field-day">
-              <label for="recurring-rule-day">{{ 'budgetMensuel.recurringRules.dayOfMonth' | transloco }}</label>
+              <label for="recurring-rule-day">{{
+                'budgetMensuel.recurringRules.dayOfMonth' | transloco
+              }}</label>
               <input
                 id="recurring-rule-day"
                 type="text"
@@ -87,7 +127,9 @@
               }
             </div>
             <div class="form-field form-field-end-month">
-              <label for="recurring-rule-end-month">{{ 'budgetMensuel.recurringRules.endMonth' | transloco }}</label>
+              <label for="recurring-rule-end-month">{{
+                'budgetMensuel.recurringRules.endMonth' | transloco
+              }}</label>
               <app-month-picker
                 fieldId="recurring-rule-end-month"
                 [value]="endMonthDraft()"
@@ -100,7 +142,9 @@
                 (valueChange)="onEndMonthInput($event)"
               />
               @if (endMonthErrorKey(); as error) {
-                <p id="recurring-rule-end-month-error" role="alert">{{ error | transloco: { month: effectiveMonthLabel() } }}</p>
+                <p id="recurring-rule-end-month-error" role="alert">
+                  {{ error | transloco: { month: effectiveMonthLabel() } }}
+                </p>
               }
             </div>
           </div>
@@ -110,7 +154,12 @@
           }
           <div class="form-actions">
             <button type="submit" data-action="save-rule">
-              {{ (editingRuleId() ? 'budgetMensuel.recurringRules.save' : 'budgetMensuel.recurringRules.add') | transloco }}
+              {{
+                (editingRuleId()
+                  ? 'budgetMensuel.recurringRules.save'
+                  : 'budgetMensuel.recurringRules.add'
+                ) | transloco
+              }}
             </button>
             @if (editingRuleId()) {
               <button type="button" data-action="cancel-edit" (click)="cancelEdit()">
@@ -120,8 +169,13 @@
           </div>
         </form>
 
-        <h3 class="existing-rules-title">{{ 'budgetMensuel.recurringRules.existingRules' | transloco }}</h3>
-        <ul class="rule-list" [attr.aria-label]="'budgetMensuel.recurringRules.listLabel' | transloco">
+        <h3 class="existing-rules-title">
+          {{ 'budgetMensuel.recurringRules.existingRules' | transloco }}
+        </h3>
+        <ul
+          class="rule-list"
+          [attr.aria-label]="'budgetMensuel.recurringRules.listLabel' | transloco"
+        >
           @for (group of ruleGroups(); track group.seriesId) {
             <li
               class="rule-series"
@@ -145,7 +199,9 @@
                   </div>
                 }
                 <app-row-menu
-                  [label]="'budgetMensuel.recurringRules.actions' | transloco: { name: group.latest.label }"
+                  [label]="
+                    'budgetMensuel.recurringRules.actions' | transloco: { name: group.latest.label }
+                  "
                   [menuKey]="group.seriesId"
                   [triggerAction]="'row-actions-' + group.seriesId"
                 >
@@ -162,24 +218,40 @@
                   <button
                     type="button"
                     role="menuitem"
-                    [attr.data-action]="(shouldActivate(group.latest) ? 'activate-' : 'deactivate-') + group.seriesId"
+                    [attr.data-action]="
+                      (shouldActivate(group.latest) ? 'activate-' : 'deactivate-') + group.seriesId
+                    "
                     (click)="setRuleActiveFromMenu(group, shouldActivate(group.latest))"
                   >
-                    {{ (shouldActivate(group.latest) ? 'budgetMensuel.recurringRules.activate' : 'budgetMensuel.recurringRules.deactivate') | transloco }}
+                    {{
+                      (shouldActivate(group.latest)
+                        ? 'budgetMensuel.recurringRules.activate'
+                        : 'budgetMensuel.recurringRules.deactivate'
+                      ) | transloco
+                    }}
                   </button>
                 </app-row-menu>
               </div>
               @if (expandedSeriesId() === group.seriesId && group.versions.length > 1) {
                 <div class="rule-expanded-content">
-                  <ol class="rule-history" [attr.aria-label]="'budgetMensuel.recurringRules.history' | transloco">
+                  <ol
+                    class="rule-history"
+                    [attr.aria-label]="'budgetMensuel.recurringRules.history' | transloco"
+                  >
                     @for (version of group.versions; track version.id) {
                       @if (version.id !== group.latest.id) {
                         <li>
                           <span>{{ version.label }}</span>
                           <span>{{ version.amountCents | money: settings() }}</span>
-                          <span>{{ periodStartKey(version) | transloco: { month: displayMonth(version.startMonth) } }}</span>
+                          <span>{{
+                            periodStartKey(version)
+                              | transloco: { month: displayMonth(version.startMonth) }
+                          }}</span>
                           @if (version.endMonth) {
-                            <span class="rule-period-end">{{ 'budgetMensuel.recurringRules.toMonth' | transloco: { month: displayMonth(version.endMonth) } }}</span>
+                            <span class="rule-period-end">{{
+                              'budgetMensuel.recurringRules.toMonth'
+                                | transloco: { month: displayMonth(version.endMonth) }
+                            }}</span>
                           }
                         </li>
                       }
@@ -200,11 +272,19 @@
             </span>
           </span>
           <span class="rule-summary-secondary">
-            <span class="rule-category">{{ group.categoryName }} / {{ group.subcategoryName }}</span>
+            <span class="rule-category"
+              >{{ group.categoryName }} / {{ group.subcategoryName }}</span
+            >
             <span class="rule-period">
-              {{ periodStartKey(group.latest) | transloco: { month: displayMonth(group.latest.startMonth) } }}
+              {{
+                periodStartKey(group.latest)
+                  | transloco: { month: displayMonth(group.latest.startMonth) }
+              }}
               @if (group.latest.endMonth) {
-                <span class="rule-period-end">{{ 'budgetMensuel.recurringRules.toMonth' | transloco: { month: displayMonth(group.latest.endMonth) } }}</span>
+                <span class="rule-period-end">{{
+                  'budgetMensuel.recurringRules.toMonth'
+                    | transloco: { month: displayMonth(group.latest.endMonth) }
+                }}</span>
               }
             </span>
           </span>

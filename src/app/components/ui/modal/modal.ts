@@ -1,7 +1,15 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, Output, inject, input } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  OnDestroy,
+  Output,
+  inject,
+  input,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-
 
 @Component({
   selector: 'app-modal',
@@ -78,7 +86,8 @@ export class Modal implements OnDestroy {
   private focusInitial(): void {
     const body = this.host.nativeElement.querySelector('.modal-body');
     const firstContentControl = body?.querySelector<HTMLElement>(this.focusableSelector);
-    const target = firstContentControl ?? this.host.nativeElement.querySelector<HTMLElement>('.close-btn');
+    const target =
+      firstContentControl ?? this.host.nativeElement.querySelector<HTMLElement>('.close-btn');
     target?.focus();
   }
 
@@ -108,9 +117,9 @@ export class Modal implements OnDestroy {
   }
 
   private focusableElements(): HTMLElement[] {
-    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(this.focusableSelector)).filter(
-      element => !element.hasAttribute('disabled') && element.tabIndex >= 0,
-    );
+    return Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLElement>(this.focusableSelector),
+    ).filter((element) => !element.hasAttribute('disabled') && element.tabIndex >= 0);
   }
 
   private readonly focusableSelector =

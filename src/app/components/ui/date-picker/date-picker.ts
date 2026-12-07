@@ -86,7 +86,18 @@ type LocaleWithWeekInfo = Intl.Locale & {
 };
 
 /** Régions dont la semaine commence le dimanche, utilisées seulement si l'API Intl ne fournit pas l'information. */
-const SUNDAY_FIRST_REGIONS: ReadonlySet<string> = new Set(['US', 'CA', 'JP', 'KR', 'TW', 'IL', 'BR', 'MX', 'PH', 'IN']);
+const SUNDAY_FIRST_REGIONS: ReadonlySet<string> = new Set([
+  'US',
+  'CA',
+  'JP',
+  'KR',
+  'TW',
+  'IL',
+  'BR',
+  'MX',
+  'PH',
+  'IN',
+]);
 
 /**
  * Premier jour de la semaine (0 = dimanche) selon la locale.
@@ -110,7 +121,12 @@ interface VisibleBounds {
 
 /** Zone visible du plus proche ancêtre rognant (ex. la modale), bornée par la fenêtre. */
 function visibleBounds(element: HTMLElement): VisibleBounds {
-  let bounds: VisibleBounds = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  let bounds: VisibleBounds = {
+    left: 0,
+    top: 0,
+    right: window.innerWidth,
+    bottom: window.innerHeight,
+  };
   for (let node = element.parentElement; node; node = node.parentElement) {
     const style = getComputedStyle(node);
     if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
@@ -134,7 +150,9 @@ function visibleBounds(element: HTMLElement): VisibleBounds {
   imports: [TranslocoPipe],
   templateUrl: './date-picker.html',
   styleUrl: './date-picker.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DatePicker), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DatePicker), multi: true },
+  ],
 })
 export class DatePicker implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -175,7 +193,9 @@ export class DatePicker implements ControlValueAccessor {
       new Date(parts.year, parts.month - 1, parts.day),
     );
   });
-  protected readonly yearStart = computed(() => Math.floor(this.viewYear() / YEARS_PER_PAGE) * YEARS_PER_PAGE);
+  protected readonly yearStart = computed(
+    () => Math.floor(this.viewYear() / YEARS_PER_PAGE) * YEARS_PER_PAGE,
+  );
 
   protected readonly weekdayLabels = computed<string[]>(() => {
     const start = firstWeekday(this.locale());
@@ -207,7 +227,9 @@ export class DatePicker implements ControlValueAccessor {
 
   /** Nombre de semaines (4 à 6) nécessaires au mois affiché. */
   protected readonly weekRows = computed(() =>
-    Math.ceil((this.leadingDays() + daysInMonth(this.viewYear(), this.viewMonth())) / DAYS_PER_WEEK),
+    Math.ceil(
+      (this.leadingDays() + daysInMonth(this.viewYear(), this.viewMonth())) / DAYS_PER_WEEK,
+    ),
   );
 
   protected readonly dayCells = computed<DayCell[]>(() => {
@@ -252,7 +274,12 @@ export class DatePicker implements ControlValueAccessor {
     const selectedYear = this.selected().slice(0, 4);
     return Array.from({ length: YEARS_PER_PAGE }, (_, index) => {
       const year = String(this.yearStart() + index);
-      return { key: year, label: year, selected: year === selectedYear, active: Number(year) === this.viewYear() };
+      return {
+        key: year,
+        label: year,
+        selected: year === selectedYear,
+        active: Number(year) === this.viewYear(),
+      };
     });
   });
 
@@ -328,10 +355,10 @@ export class DatePicker implements ControlValueAccessor {
         this.shiftMonth(direction);
         break;
       case 'months':
-        this.viewYear.update(year => year + direction);
+        this.viewYear.update((year) => year + direction);
         break;
       case 'years':
-        this.viewYear.update(year => year + direction * YEARS_PER_PAGE);
+        this.viewYear.update((year) => year + direction * YEARS_PER_PAGE);
         break;
     }
   }
@@ -351,10 +378,10 @@ export class DatePicker implements ControlValueAccessor {
         break;
       }
       case 'months':
-        this.viewMonth.update(month => Math.min(MONTHS_PER_YEAR, Math.max(1, month + delta)));
+        this.viewMonth.update((month) => Math.min(MONTHS_PER_YEAR, Math.max(1, month + delta)));
         break;
       case 'years':
-        this.viewYear.update(year => year + delta);
+        this.viewYear.update((year) => year + delta);
         break;
     }
     this.focusActiveCell();
@@ -416,9 +443,15 @@ export class DatePicker implements ControlValueAccessor {
     // Largeur fractionnaire : offsetWidth/clientWidth sont arrondis et sous-estiment la barre d'un pixel.
     const panelWidth = panel.getBoundingClientRect().width;
     const style = getComputedStyle(panel);
-    const frame = ['border-left-width', 'border-right-width', 'padding-left', 'padding-right']
-      .reduce((sum, property) => sum + (parseFloat(style.getPropertyValue(property)) || 0), 0);
-    const contentWidth = panel.querySelector<HTMLElement>('.picker-header')?.getBoundingClientRect().width ?? panel.clientWidth;
+    const frame = [
+      'border-left-width',
+      'border-right-width',
+      'padding-left',
+      'padding-right',
+    ].reduce((sum, property) => sum + (parseFloat(style.getPropertyValue(property)) || 0), 0);
+    const contentWidth =
+      panel.querySelector<HTMLElement>('.picker-header')?.getBoundingClientRect().width ??
+      panel.clientWidth;
     const scrollbar = Math.max(0, panelWidth - frame - contentWidth);
     const appliedScrollbar = parseFloat(panel.style.getPropertyValue('--picker-scrollbar')) || 0;
     const width = panelWidth - appliedScrollbar + scrollbar;
@@ -435,7 +468,9 @@ export class DatePicker implements ControlValueAccessor {
     const fitsAbove = height <= spaceAbove;
     const above = !fitsBelow && (fitsAbove || spaceAbove > spaceBelow);
     this.placeAbove.set(above);
-    this.panelMaxBlock.set(fitsBelow || fitsAbove ? null : Math.max(0, above ? spaceAbove : spaceBelow));
+    this.panelMaxBlock.set(
+      fitsBelow || fitsAbove ? null : Math.max(0, above ? spaceAbove : spaceBelow),
+    );
   }
 
   private focusActiveCell(): void {

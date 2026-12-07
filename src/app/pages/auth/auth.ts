@@ -3,10 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-auth',
-  imports: [
-    RouterLink,
-    TranslocoPipe,
-  ],
+  imports: [RouterLink, TranslocoPipe],
   templateUrl: './auth.html',
   styleUrl: './auth.scss',
 })

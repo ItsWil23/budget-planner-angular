@@ -38,7 +38,9 @@ export class UndoToast implements OnInit, OnDestroy {
     }, this.durationMs());
 
     if (this.actionLabel() !== null) {
-      afterNextRender(() => this.actionButton()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => this.actionButton()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
     }
   }
 

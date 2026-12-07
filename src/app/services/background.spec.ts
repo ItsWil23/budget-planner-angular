@@ -8,7 +8,9 @@ describe('Background', () => {
     settings.updateSettings({ backgroundSeed: seed });
     // Une instance neuve par graine : le module de test est reconstruit à chaque appel.
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [{ provide: SettingsService, useValue: settings }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: SettingsService, useValue: settings }],
+    });
     return TestBed.inject(Background);
   };
 

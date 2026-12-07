@@ -12,7 +12,7 @@ describe('FeatureService', () => {
     const features = service.features();
 
     expect(features.length).toBe(3);
-    expect(features.map(feature => feature.titleKey)).toEqual([
+    expect(features.map((feature) => feature.titleKey)).toEqual([
       'landing.features.planning.title',
       'landing.features.tracking.title',
       'landing.features.summary.title',

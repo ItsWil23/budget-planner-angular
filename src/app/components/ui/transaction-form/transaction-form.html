@@ -30,7 +30,7 @@
 
   <div class="form-group form-group--wide">
     <label for="transactionLabel">{{ 'transactionForm.label' | transloco }}</label>
-    <input id="transactionLabel" formControlName="label" type="text"/>
+    <input id="transactionLabel" formControlName="label" type="text" />
   </div>
 
   <div class="form-group">
@@ -50,7 +50,9 @@
   </div>
 
   @if (aggregateOverflow) {
-    <p [id]="aggregateErrorId" role="alert" class="form-summary-error">{{ 'transactionForm.aggregateOverflow' | transloco }}</p>
+    <p [id]="aggregateErrorId" role="alert" class="form-summary-error">
+      {{ 'transactionForm.aggregateOverflow' | transloco }}
+    </p>
   }
 
   <div class="form-group">
@@ -59,7 +61,11 @@
   </div>
 
   <div class="form-action-buttons">
-    <button type="submit">{{ (transaction ? 'transactionForm.save' : 'transactionForm.submit') | transloco }}</button>
-    <button type="button" (click)="cancelled.emit()">{{ 'transactionForm.cancel' | transloco }}</button>
+    <button type="submit">
+      {{ (transaction ? 'transactionForm.save' : 'transactionForm.submit') | transloco }}
+    </button>
+    <button type="button" (click)="cancelled.emit()">
+      {{ 'transactionForm.cancel' | transloco }}
+    </button>
   </div>
 </form>

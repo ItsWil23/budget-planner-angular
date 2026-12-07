@@ -10,7 +10,9 @@ describe('MonthSelector', () => {
   let transloco: TranslocoService;
 
   const label = (): string =>
-    (fixture.nativeElement as HTMLElement).querySelector('.month-label-value')?.textContent?.trim() ?? '';
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('.month-label-value')
+      ?.textContent?.trim() ?? '';
   const button = (selector: string): HTMLButtonElement | null =>
     fixture.nativeElement.querySelector(selector);
 
@@ -21,7 +23,11 @@ describe('MonthSelector', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
-              monthSelector: { previous: 'Mois précédent', next: 'Mois suivant', today: "Aujourd'hui" },
+              monthSelector: {
+                previous: 'Mois précédent',
+                next: 'Mois suivant',
+                today: "Aujourd'hui",
+              },
             },
             en: {
               monthSelector: { previous: 'Previous month', next: 'Next month', today: 'Today' },
@@ -68,8 +74,8 @@ describe('MonthSelector', () => {
       fixture.nativeElement.querySelectorAll('.month-label-reserve'),
     );
     expect(reserved.length).toBe(12);
-    expect(reserved.every(element => element.getAttribute('aria-hidden') === 'true')).toBe(true);
-    expect(reserved.map(element => element.textContent?.trim())).toEqual(
+    expect(reserved.every((element) => element.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(reserved.map((element) => element.textContent?.trim())).toEqual(
       expect.arrayContaining(['Janvier 2026', 'Octobre 2026', 'Décembre 2026']),
     );
   });

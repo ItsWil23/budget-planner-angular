@@ -101,7 +101,7 @@ describe('TransactionService', () => {
 
       expect(created.amountCents).toBe(123);
       expect(created).not.toHaveProperty('amountEuros');
-      const stored = service.transactions().find(t => t.id === created.id);
+      const stored = service.transactions().find((t) => t.id === created.id);
       expect(stored).toBeDefined();
       expect(stored).not.toHaveProperty('amountEuros');
     });
@@ -109,8 +109,12 @@ describe('TransactionService', () => {
     it('should reject a date that is not in YYYY-MM-DD format', () => {
       const countBefore = service.transactions().length;
 
-      expect(() => service.add({ ...addedTransaction, date: '06/10/2026' })).toThrow('Invalid date format');
-      expect(() => service.add({ ...addedTransaction, date: '2026-10' })).toThrow('Invalid date format');
+      expect(() => service.add({ ...addedTransaction, date: '06/10/2026' })).toThrow(
+        'Invalid date format',
+      );
+      expect(() => service.add({ ...addedTransaction, date: '2026-10' })).toThrow(
+        'Invalid date format',
+      );
       expect(service.transactions().length).toBe(countBefore);
     });
 
@@ -124,12 +128,17 @@ describe('TransactionService', () => {
       },
     );
 
-    it.each([1, Number.MAX_SAFE_INTEGER])('should accept the positive safe integer %s as cents', (amountCents: number) => {
-      const created = service.add({ ...addedTransaction, amountCents });
+    it.each([1, Number.MAX_SAFE_INTEGER])(
+      'should accept the positive safe integer %s as cents',
+      (amountCents: number) => {
+        const created = service.add({ ...addedTransaction, amountCents });
 
-      expect(created.amountCents).toBe(amountCents);
-      expect(service.transactions().find(t => t.id === created.id)?.amountCents).toBe(amountCents);
-    });
+        expect(created.amountCents).toBe(amountCents);
+        expect(service.transactions().find((t) => t.id === created.id)?.amountCents).toBe(
+          amountCents,
+        );
+      },
+    );
 
     it('should preserve the date, label and type of the input', () => {
       const created = service.add(addedTransaction);
@@ -148,7 +157,11 @@ describe('TransactionService', () => {
 
   describe('type dérivé et catégories', () => {
     it('déduit le type de la catégorie, même pour une dépense', () => {
-      const created = service.add({ ...addedTransaction, categoryId: 'cat-2', subcategoryId: 'sub-2' });
+      const created = service.add({
+        ...addedTransaction,
+        categoryId: 'cat-2',
+        subcategoryId: 'sub-2',
+      });
 
       expect(created.type).toBe('expense');
     });
@@ -156,7 +169,9 @@ describe('TransactionService', () => {
     it('refuse une catégorie inconnue sans rien modifier', () => {
       const before = service.transactions();
 
-      expect(() => service.add({ ...addedTransaction, categoryId: 'cat-x' })).toThrow('Category not found');
+      expect(() => service.add({ ...addedTransaction, categoryId: 'cat-x' })).toThrow(
+        'Category not found',
+      );
       expect(service.transactions()).toBe(before);
     });
 
@@ -166,7 +181,9 @@ describe('TransactionService', () => {
     ])('%s refuse une sous-catégorie d’une autre catégorie sans rien modifier', (_name, mutate) => {
       const before = service.transactions();
 
-      expect(() => mutate({ ...addedTransaction, subcategoryId: 'sub-2' })).toThrow('Subcategory not in category');
+      expect(() => mutate({ ...addedTransaction, subcategoryId: 'sub-2' })).toThrow(
+        'Subcategory not in category',
+      );
       expect(service.transactions()).toBe(before);
     });
   });
@@ -187,7 +204,7 @@ describe('TransactionService', () => {
       expect(updated.monthKey).toBe('2026-11');
       expect(updated.type).toBe('expense');
       expect(service.transactions()[0]).toEqual(updated);
-      expect(service.transactionsForMonth('2026-11').map(t => t.id)).toContain(original.id);
+      expect(service.transactionsForMonth('2026-11').map((t) => t.id)).toContain(original.id);
     });
 
     it('lève une erreur si la transaction est introuvable', () => {
@@ -197,10 +214,12 @@ describe('TransactionService', () => {
     it('valide la saisie avant toute mutation', () => {
       const before = service.transactions();
 
-      expect(() => service.update(before[0].id, { ...addedTransaction, amountCents: 0 })).toThrow('Invalid amount');
-      expect(() => service.update(before[0].id, { ...addedTransaction, date: '06/10/2026' })).toThrow(
-        'Invalid date format',
+      expect(() => service.update(before[0].id, { ...addedTransaction, amountCents: 0 })).toThrow(
+        'Invalid amount',
       );
+      expect(() =>
+        service.update(before[0].id, { ...addedTransaction, date: '06/10/2026' }),
+      ).toThrow('Invalid date format');
       expect(service.transactions()).toBe(before);
     });
   });
@@ -235,13 +254,13 @@ describe('TransactionService', () => {
 
   describe('transactionsForMonth()', () => {
     it('should return only the transactions of the requested month', () => {
-      const expected = MOCK_TRANSACTIONS.filter(t => t.monthKey === '2026-10');
+      const expected = MOCK_TRANSACTIONS.filter((t) => t.monthKey === '2026-10');
 
       const october = service.transactionsForMonth('2026-10');
 
       expect(expected.length).toBeGreaterThan(0);
-      expect(october.map(t => t.id)).toEqual(expected.map(t => t.id));
-      expect(october.every(t => t.monthKey === '2026-10')).toBe(true);
+      expect(october.map((t) => t.id)).toEqual(expected.map((t) => t.id));
+      expect(october.every((t) => t.monthKey === '2026-10')).toBe(true);
     });
 
     it('should return an empty list for a month without transactions', () => {
@@ -252,17 +271,17 @@ describe('TransactionService', () => {
       service.add({ ...addedTransaction, date: '2026-10-20' });
 
       expect(service.transactionsForMonth('2026-10')).toHaveLength(
-        MOCK_TRANSACTIONS.filter(t => t.monthKey === '2026-10').length + 1,
+        MOCK_TRANSACTIONS.filter((t) => t.monthKey === '2026-10').length + 1,
       );
       expect(service.transactionsForMonth('2026-11')).toHaveLength(
-        MOCK_TRANSACTIONS.filter(t => t.monthKey === '2026-11').length,
+        MOCK_TRANSACTIONS.filter((t) => t.monthKey === '2026-11').length,
       );
     });
 
     it('should return amountEuros in the presentation', () => {
       const october = service.transactionsForMonth('2026-10');
 
-      expect(october.every(t => typeof t.amountEuros === 'number')).toBe(true);
+      expect(october.every((t) => typeof t.amountEuros === 'number')).toBe(true);
     });
   });
 
@@ -286,19 +305,19 @@ describe('TransactionService', () => {
     it.each(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'])(
       'should contain at least one income and one expense for %s',
       (monthKey: string) => {
-        const monthTransactions = MOCK_TRANSACTIONS.filter(t => t.monthKey === monthKey);
+        const monthTransactions = MOCK_TRANSACTIONS.filter((t) => t.monthKey === monthKey);
 
-        expect(monthTransactions.some(t => t.type === 'income')).toBe(true);
-        expect(monthTransactions.some(t => t.type === 'expense')).toBe(true);
+        expect(monthTransactions.some((t) => t.type === 'income')).toBe(true);
+        expect(monthTransactions.some((t) => t.type === 'expense')).toBe(true);
       },
     );
 
     it('should keep monthKey consistent with date for every mock', () => {
-      MOCK_TRANSACTIONS.forEach(t => expect(t.monthKey).toBe(t.date.slice(0, 7)));
+      MOCK_TRANSACTIONS.forEach((t) => expect(t.monthKey).toBe(t.date.slice(0, 7)));
     });
 
     it('should store integer cent amounts for every mock', () => {
-      MOCK_TRANSACTIONS.forEach(t => expect(Number.isInteger(t.amountCents)).toBe(true));
+      MOCK_TRANSACTIONS.forEach((t) => expect(Number.isInteger(t.amountCents)).toBe(true));
     });
 
     it('should expose every transaction in presentationTransactions with amountEuros', () => {

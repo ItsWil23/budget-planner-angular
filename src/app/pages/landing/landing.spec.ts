@@ -45,7 +45,7 @@ describe('Landing', () => {
 
     const titles = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.feature-card h3'),
-    ).map(title => title.textContent?.trim());
+    ).map((title) => title.textContent?.trim());
 
     expect(titles).toEqual(['Planification mensuelle', 'Suivi quotidien', 'Synthèse claire']);
   });

@@ -123,7 +123,9 @@ describe('Transactions', () => {
       component.onTransactionSubmit(incomeInput);
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('#transactionLabel').value).toBe(draftBeforeSubmit);
+      expect(fixture.nativeElement.querySelector('#transactionLabel').value).toBe(
+        draftBeforeSubmit,
+      );
       expect(formElement()).not.toBeNull();
     });
 
@@ -208,7 +210,9 @@ describe('Transactions', () => {
     }
 
     function listed(id: string): TransactionPresentation | undefined {
-      return transactionService.presentationTransactions().find(transaction => transaction.id === id);
+      return transactionService
+        .presentationTransactions()
+        .find((transaction) => transaction.id === id);
     }
 
     beforeEach(() => {
@@ -306,7 +310,7 @@ describe('Transactions', () => {
     });
 
     function visibleTransactionIds(): string[] {
-      return component['transactions']().map(transaction => transaction.id);
+      return component['transactions']().map((transaction) => transaction.id);
     }
   });
 
@@ -319,7 +323,7 @@ describe('Transactions', () => {
     }
 
     function presentedIds(): string[] {
-      return transactionService.presentationTransactions().map(transaction => transaction.id);
+      return transactionService.presentationTransactions().map((transaction) => transaction.id);
     }
 
     function confirmButton(): HTMLButtonElement | null {
@@ -365,9 +369,9 @@ describe('Transactions', () => {
 
       startDelete(target.id);
       expect(modalOpen()).toBe(true);
-      confirmButton()?.closest('app-modal')?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      );
+      confirmButton()
+        ?.closest('app-modal')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       fixture.detectChanges();
 
       expect(modalOpen()).toBe(false);
@@ -513,7 +517,9 @@ describe('Transactions', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.new-transaction-btn'));
+      expect(document.activeElement).toBe(
+        fixture.nativeElement.querySelector('.new-transaction-btn'),
+      );
     });
   });
 
@@ -530,17 +536,19 @@ describe('Transactions', () => {
     });
 
     it('n’affiche que les transactions du mois sélectionné', () => {
-      const expectedIds = MOCK_TRANSACTIONS.filter(t => t.monthKey === '2026-10').map(t => t.id);
+      const expectedIds = MOCK_TRANSACTIONS.filter((t) => t.monthKey === '2026-10').map(
+        (t) => t.id,
+      );
 
-      expect(visibleTransactions().map(t => t.id)).toEqual(expectedIds);
-      expect(visibleTransactions().every(t => t.monthKey === '2026-10')).toBe(true);
+      expect(visibleTransactions().map((t) => t.id)).toEqual(expectedIds);
+      expect(visibleTransactions().every((t) => t.monthKey === '2026-10')).toBe(true);
     });
 
     it('met la liste à jour quand le mois change', () => {
       monthContext.setMonth('2026-11');
 
-      expect(visibleTransactions().map(t => t.id)).toEqual(
-        MOCK_TRANSACTIONS.filter(t => t.monthKey === '2026-11').map(t => t.id),
+      expect(visibleTransactions().map((t) => t.id)).toEqual(
+        MOCK_TRANSACTIONS.filter((t) => t.monthKey === '2026-11').map((t) => t.id),
       );
     });
 
@@ -548,8 +556,10 @@ describe('Transactions', () => {
       component.onTransactionSubmit({ ...incomeInput, date: '2026-11-05' });
 
       expect(monthContext.monthKey()).toBe('2026-11');
-      expect(visibleTransactions().some(t => t.label === incomeInput.label && t.date === '2026-11-05')).toBe(true);
-      expect(visibleTransactions().every(t => t.monthKey === '2026-11')).toBe(true);
+      expect(
+        visibleTransactions().some((t) => t.label === incomeInput.label && t.date === '2026-11-05'),
+      ).toBe(true);
+      expect(visibleTransactions().every((t) => t.monthKey === '2026-11')).toBe(true);
     });
   });
 });

@@ -70,7 +70,9 @@ export class CategoryCard {
 
   protected startEditingSubcategory(id: string) {
     this.editingSubcategoryId.set(id);
-    afterNextRender(() => this.subcategoryInput()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.subcategoryInput()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected saveSubcategory(id: string, newLabel: string) {

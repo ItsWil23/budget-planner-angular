@@ -1,4 +1,16 @@
-import { Component, ElementRef, HostListener, Injector, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -39,9 +51,13 @@ export class MonthPicker {
   protected readonly viewYear = signal(0);
   protected readonly panelId = computed(() => `${this.fieldId()}-panel`);
   protected readonly valueId = computed(() => `${this.fieldId()}-value`);
-  protected readonly selectedKey = computed(() => (MONTH_KEY_PATTERN.test(this.value()) ? this.value() : ''));
+  protected readonly selectedKey = computed(() =>
+    MONTH_KEY_PATTERN.test(this.value()) ? this.value() : '',
+  );
   protected readonly displayText = computed(() =>
-    this.selectedKey() ? this.formatMonth(this.selectedKey(), { month: 'long', year: 'numeric' }) : this.placeholder(),
+    this.selectedKey()
+      ? this.formatMonth(this.selectedKey(), { month: 'long', year: 'numeric' })
+      : this.placeholder(),
   );
   protected readonly yearStart = computed(() => Math.floor(this.viewYear() / 12) * 12);
   protected readonly rangeLabel = computed(() => `${this.yearStart()} – ${this.yearStart() + 11}`);
@@ -97,15 +113,18 @@ export class MonthPicker {
   }
 
   protected toggleView(): void {
-    this.view.update(current => (current === 'months' ? 'years' : 'months'));
-    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.picker-title')?.focus(), {
-      injector: this.injector,
-    });
+    this.view.update((current) => (current === 'months' ? 'years' : 'months'));
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>('.picker-title')?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   protected shiftPage(direction: -1 | 1): void {
     const step = this.view() === 'months' ? 1 : 12;
-    this.viewYear.update(year => year + direction * step);
+    this.viewYear.update((year) => year + direction * step);
   }
 
   protected selectYear(cell: PickerCell): void {

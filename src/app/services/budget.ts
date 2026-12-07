@@ -14,7 +14,11 @@ import { RemovedTransaction, Transaction, TransactionInput } from '../models/tra
 import { CategoryService } from './category';
 import { MonthContextService } from './month-context';
 import { RecurringRuleService } from './recurring-rule';
-import { assertValidTransactionInput, resolveTransactionType, TransactionService } from './transaction';
+import {
+  assertValidTransactionInput,
+  resolveTransactionType,
+  TransactionService,
+} from './transaction';
 
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -162,7 +166,7 @@ function computeMonthBalances(
   netByMonthKey: ReadonlyMap<string, bigint>,
   keys: ReadonlySet<string>,
 ): Map<string, MonthBalance> {
-  const monthByKey = new Map(months.map(month => [month.monthKey, month] as const));
+  const monthByKey = new Map(months.map((month) => [month.monthKey, month] as const));
   const closingByMonthKey = new Map<string, bigint>();
   const balances = new Map<string, MonthBalance>();
 
@@ -242,7 +246,8 @@ export class BudgetService {
       left.monthKey.localeCompare(right.monthKey),
     );
     for (const month of sortedMonths) {
-      const automaticOpeningCents = closingCentsByMonthKey.get(previousMonthKey(month.monthKey)) ?? 0;
+      const automaticOpeningCents =
+        closingCentsByMonthKey.get(previousMonthKey(month.monthKey)) ?? 0;
       const openingBalanceCents = month.openingBalanceOverridden
         ? month.openingBalanceCents
         : automaticOpeningCents;
@@ -260,30 +265,30 @@ export class BudgetService {
   readonly monthSummary = computed<BudgetMonthSummary>(() => {
     const monthKey = this.monthContextService.monthKey();
 
-    const monthLines = this._lines().filter(line => line.monthKey === monthKey);
+    const monthLines = this._lines().filter((line) => line.monthKey === monthKey);
     const monthTransactions: Transaction[] = this.transactionService
       .transactions()
-      .filter(transaction => transaction.monthKey === monthKey);
+      .filter((transaction) => transaction.monthKey === monthKey);
     const subcategories = this.categoryService.subcategories();
 
     const categories = this.categoryService.categories().map((category): BudgetCategorySummary => {
-      const categoryLines = monthLines.filter(line => line.categoryId === category.id);
+      const categoryLines = monthLines.filter((line) => line.categoryId === category.id);
       const categoryTransactions = monthTransactions.filter(
-        transaction => transaction.categoryId === category.id,
+        (transaction) => transaction.categoryId === category.id,
       );
 
       const subcategorySummaries = subcategories
-        .filter(subcategory => subcategory.categoryId === category.id)
+        .filter((subcategory) => subcategory.categoryId === category.id)
         .map((subcategory): BudgetSubcategorySummary => {
           const plannedAmountCents = sumBy(
-            monthLines.filter(line => line.subcategoryId === subcategory.id),
-            line => line.plannedAmountCents,
+            monthLines.filter((line) => line.subcategoryId === subcategory.id),
+            (line) => line.plannedAmountCents,
           );
           const actualAmountCents = sumBy(
             categoryTransactions.filter(
-              transaction => transaction.subcategoryId === subcategory.id,
+              (transaction) => transaction.subcategoryId === subcategory.id,
             ),
-            transaction => transaction.amountCents,
+            (transaction) => transaction.amountCents,
           );
           return {
             categoryId: category.id,
@@ -297,20 +302,20 @@ export class BudgetService {
         categoryId: category.id,
         categoryType: category.type,
         ...buildFigures(
-          sumBy(categoryLines, line => line.plannedAmountCents),
-          sumBy(categoryTransactions, transaction => transaction.amountCents),
+          sumBy(categoryLines, (line) => line.plannedAmountCents),
+          sumBy(categoryTransactions, (transaction) => transaction.amountCents),
         ),
         subcategories: subcategorySummaries,
       };
     });
 
     const incomePlannedCents = sumBy(
-      categories.filter(category => category.categoryType === 'income'),
-      category => category.plannedAmountCents,
+      categories.filter((category) => category.categoryType === 'income'),
+      (category) => category.plannedAmountCents,
     );
     const expensePlannedCents = sumBy(
-      categories.filter(category => category.categoryType === 'expense'),
-      category => category.plannedAmountCents,
+      categories.filter((category) => category.categoryType === 'expense'),
+      (category) => category.plannedAmountCents,
     );
 
     const openingBalanceCents = this.openingCentsFor(monthKey);
@@ -339,12 +344,16 @@ export class BudgetService {
    * @throws Error('Invalid amount') si le montant n'est pas un entier sûr positif ou nul
    * @throws PlannedAggregateOverflowError si l'agrégat prévu ne serait plus représentable
    */
-  setPlannedAmount(monthKey: string, subcategoryId: string, amountCents: number): BudgetLine | null {
+  setPlannedAmount(
+    monthKey: string,
+    subcategoryId: string,
+    amountCents: number,
+  ): BudgetLine | null {
     this.assertValidMonthKey(monthKey);
 
     const subcategory = this.categoryService
       .subcategories()
-      .find(sub => sub.id === subcategoryId);
+      .find((sub) => sub.id === subcategoryId);
     if (!subcategory) {
       throw new Error('Unknown subcategory');
     }
@@ -355,21 +364,23 @@ export class BudgetService {
 
     const currentLines = this._lines();
     const existing = currentLines.find(
-      line => line.monthKey === monthKey && line.subcategoryId === subcategoryId,
+      (line) => line.monthKey === monthKey && line.subcategoryId === subcategoryId,
     );
     const sourceRule = existing?.sourceRuleId
-      ? this.recurringRuleService.rules().find(rule => rule.id === existing.sourceRuleId)
+      ? this.recurringRuleService.rules().find((rule) => rule.id === existing.sourceRuleId)
       : undefined;
 
     if (amountCents === 0) {
-      const activeRule = sourceRule ?? this.recurringRuleService
-        .activeRulesForMonth(monthKey)
-        .find(rule => rule.subcategoryId === subcategoryId);
+      const activeRule =
+        sourceRule ??
+        this.recurringRuleService
+          .activeRulesForMonth(monthKey)
+          .find((rule) => rule.subcategoryId === subcategoryId);
       const nextLines = currentLines.filter(
-        line => line.monthKey !== monthKey || line.subcategoryId !== subcategoryId,
+        (line) => line.monthKey !== monthKey || line.subcategoryId !== subcategoryId,
       );
       const nextSuppressions = this._recurringRuleSuppressions().filter(
-        item => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId,
+        (item) => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId,
       );
       if (existing && activeRule) {
         nextSuppressions.push({ monthKey, seriesId: activeRule.seriesId, subcategoryId });
@@ -390,12 +401,14 @@ export class BudgetService {
         };
 
     const nextLines = existing
-      ? currentLines.map(current => (current === existing ? line : current))
+      ? currentLines.map((current) => (current === existing ? line : current))
       : [...currentLines, line];
     this.assertPlannedAggregatesSafe(nextLines, monthKey, [subcategory.categoryId]);
     this._lines.set(nextLines);
-    this._recurringRuleSuppressions.update(suppressions =>
-      suppressions.filter(item => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId),
+    this._recurringRuleSuppressions.update((suppressions) =>
+      suppressions.filter(
+        (item) => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId,
+      ),
     );
 
     return line;
@@ -410,7 +423,7 @@ export class BudgetService {
     synchronizePreparedMonths: boolean,
   ): void {
     const rules = this.recurringRuleService.rules();
-    const sourceRule = rules.find(rule => rule.id === change.sourceVersionId);
+    const sourceRule = rules.find((rule) => rule.id === change.sourceVersionId);
     if (!sourceRule || sourceRule.seriesId !== change.nextVersion.seriesId) {
       throw new Error('Invalid recurring rule version change');
     }
@@ -426,30 +439,35 @@ export class BudgetService {
 
     const subcategory = this.categoryService
       .subcategories()
-      .find(item => item.id === change.nextVersion.subcategoryId);
+      .find((item) => item.id === change.nextVersion.subcategoryId);
     if (!subcategory || subcategory.categoryId !== change.nextVersion.categoryId) {
       throw new Error('Invalid recurring rule subcategory');
     }
 
     const seriesId = change.nextVersion.seriesId;
-    const seriesRuleIds = new Set(rules.filter(rule => rule.seriesId === seriesId).map(rule => rule.id));
+    const seriesRuleIds = new Set(
+      rules.filter((rule) => rule.seriesId === seriesId).map((rule) => rule.id),
+    );
     const currentLines = this._lines();
     let nextLines = [...currentLines];
     const suppressions = this._recurringRuleSuppressions();
     const changedCategoriesByMonth = new Map<string, Set<string>>();
 
-    const preparedMonths = this._months().filter(month => month.initialized);
+    const preparedMonths = this._months().filter((month) => month.initialized);
     for (const month of preparedMonths) {
       const generatedLines = nextLines.filter(
-        line => line.monthKey === month.monthKey && line.sourceRuleId !== undefined && seriesRuleIds.has(line.sourceRuleId),
+        (line) =>
+          line.monthKey === month.monthKey &&
+          line.sourceRuleId !== undefined &&
+          seriesRuleIds.has(line.sourceRuleId),
       );
       const hasSuppression = suppressions.some(
-        item => item.monthKey === month.monthKey && item.seriesId === seriesId,
+        (item) => item.monthKey === month.monthKey && item.seriesId === seriesId,
       );
       if (generatedLines.length === 0 && !hasSuppression) continue;
 
       const changedCategories = new Set<string>();
-      nextLines = nextLines.filter(line => {
+      nextLines = nextLines.filter((line) => {
         const isGeneratedForSeries =
           line.monthKey === month.monthKey &&
           line.sourceRuleId !== undefined &&
@@ -459,13 +477,13 @@ export class BudgetService {
       });
 
       const isSuppressed = suppressions.some(
-        item =>
+        (item) =>
           item.monthKey === month.monthKey &&
           item.seriesId === seriesId &&
           item.subcategoryId === change.nextVersion.subcategoryId,
       );
       const slotOccupied = nextLines.some(
-        line =>
+        (line) =>
           line.monthKey === month.monthKey &&
           line.subcategoryId === change.nextVersion.subcategoryId,
       );
@@ -501,7 +519,7 @@ export class BudgetService {
     categoryIds: Iterable<string>,
   ): void {
     const categoryTypes = new Map<string, CategoryType>(
-      this.categoryService.categories().map(category => [category.id, category.type]),
+      this.categoryService.categories().map((category) => [category.id, category.type]),
     );
     for (const categoryId of new Set(categoryIds)) {
       assertPlannedTotalsSafe(lines, monthKey, categoryId, categoryTypes);
@@ -554,7 +572,7 @@ export class BudgetService {
   assertTransactionRestorable(removed: RemovedTransaction): void {
     const alreadyPresent = this.transactionService
       .transactions()
-      .some(transaction => transaction.id === removed.transaction.id);
+      .some((transaction) => transaction.id === removed.transaction.id);
     if (alreadyPresent) {
       throw new Error('Transaction already exists');
     }
@@ -562,7 +580,7 @@ export class BudgetService {
   }
 
   private findTransactionOrThrow(id: string): Transaction {
-    const transaction = this.transactionService.transactions().find(current => current.id === id);
+    const transaction = this.transactionService.transactions().find((current) => current.id === id);
     if (!transaction) {
       throw new Error('Transaction not found');
     }
@@ -589,7 +607,9 @@ export class BudgetService {
     added: TransactionFootprint | null,
   ): void {
     const current: readonly Transaction[] = this.transactionService.transactions();
-    const remaining = removed ? current.filter(transaction => transaction.id !== removed.id) : current;
+    const remaining = removed
+      ? current.filter((transaction) => transaction.id !== removed.id)
+      : current;
     const after: readonly TransactionFootprint[] = added ? [...remaining, added] : remaining;
     const touched = [removed, added].filter(
       (footprint): footprint is TransactionFootprint => footprint !== null,
@@ -606,13 +626,14 @@ export class BudgetService {
         transaction.monthKey === footprint.monthKey;
 
       const subcategoryTotal = sumWhere(
-        transaction => sameMonth(transaction) && transaction.subcategoryId === footprint.subcategoryId,
+        (transaction) =>
+          sameMonth(transaction) && transaction.subcategoryId === footprint.subcategoryId,
       );
       const categoryTotal = sumWhere(
-        transaction => sameMonth(transaction) && transaction.categoryId === footprint.categoryId,
+        (transaction) => sameMonth(transaction) && transaction.categoryId === footprint.categoryId,
       );
       const typeTotal = sumWhere(
-        transaction => sameMonth(transaction) && transaction.type === footprint.type,
+        (transaction) => sameMonth(transaction) && transaction.type === footprint.type,
       );
       if (
         subcategoryTotal > MAX_SAFE_CENTS_BIGINT ||
@@ -629,7 +650,7 @@ export class BudgetService {
     const months = [...this._months()].sort((left, right) =>
       left.monthKey.localeCompare(right.monthKey),
     );
-    const affectedKeys = new Set<string>(touched.map(footprint => footprint.monthKey));
+    const affectedKeys = new Set<string>(touched.map((footprint) => footprint.monthKey));
     for (const month of months) {
       affectedKeys.add(month.monthKey);
       affectedKeys.add(shiftMonthKey(month.monthKey, 1));
@@ -652,12 +673,12 @@ export class BudgetService {
 
   linesForMonth(monthKey: string): BudgetLine[] {
     this.assertValidMonthKey(monthKey);
-    return this._lines().filter(line => line.monthKey === monthKey);
+    return this._lines().filter((line) => line.monthKey === monthKey);
   }
 
   plannedCentsFor(monthKey: string, subcategoryId: string): number {
     const line = this._lines().find(
-      current => current.monthKey === monthKey && current.subcategoryId === subcategoryId,
+      (current) => current.monthKey === monthKey && current.subcategoryId === subcategoryId,
     );
     return line?.plannedAmountCents ?? 0;
   }
@@ -681,7 +702,7 @@ export class BudgetService {
     const generatedLines: BudgetLine[] = [];
 
     for (const rule of this.recurringRuleService.activeRulesForMonth(monthKey)) {
-      const subcategory = subcategories.find(sub => sub.id === rule.subcategoryId);
+      const subcategory = subcategories.find((sub) => sub.id === rule.subcategoryId);
       if (
         !subcategory ||
         subcategory.categoryId !== rule.categoryId ||
@@ -698,7 +719,7 @@ export class BudgetService {
       handledSubcategoryIds.add(subcategory.id);
 
       const isSuppressed = this._recurringRuleSuppressions().some(
-        item =>
+        (item) =>
           item.monthKey === monthKey &&
           item.seriesId === rule.seriesId &&
           item.subcategoryId === subcategory.id,
@@ -709,7 +730,7 @@ export class BudgetService {
       }
 
       const alreadyExists = this._lines().some(
-        line => line.monthKey === monthKey && line.subcategoryId === subcategory.id,
+        (line) => line.monthKey === monthKey && line.subcategoryId === subcategory.id,
       );
       if (alreadyExists) {
         result.skipped++;
@@ -735,12 +756,12 @@ export class BudgetService {
       this.assertPlannedAggregatesSafe(
         nextLines,
         monthKey,
-        generatedLines.map(line => line.categoryId),
+        generatedLines.map((line) => line.categoryId),
       );
       this._lines.set(nextLines);
     }
 
-    this._months.update(months => [
+    this._months.update((months) => [
       ...months,
       { monthKey, openingBalanceCents, openingBalanceOverridden: false, initialized: true },
     ]);
@@ -749,7 +770,7 @@ export class BudgetService {
   }
 
   isMonthOpened(monthKey: string): boolean {
-    return this._months().some(month => month.monthKey === monthKey && month.initialized);
+    return this._months().some((month) => month.monthKey === monthKey && month.initialized);
   }
 
   /** Clôture budgétée du mois affiché pour un solde d'ouverture donné (brouillon d'édition, sans enregistrement). */
@@ -779,8 +800,8 @@ export class BudgetService {
       throw new Error('Invalid opening balance');
     }
 
-    this._months.update(months =>
-      months.map(month =>
+    this._months.update((months) =>
+      months.map((month) =>
         month.monthKey === monthKey
           ? { ...month, openingBalanceCents, openingBalanceOverridden: true }
           : month,
@@ -795,8 +816,8 @@ export class BudgetService {
     this.assertMonthInitialized(monthKey);
 
     const openingBalanceCents = this.automaticOpeningCentsFor(monthKey);
-    this._months.update(months =>
-      months.map(month =>
+    this._months.update((months) =>
+      months.map((month) =>
         month.monthKey === monthKey
           ? { ...month, openingBalanceCents, openingBalanceOverridden: false }
           : month,
@@ -807,7 +828,7 @@ export class BudgetService {
   }
 
   private openingCentsFor(monthKey: string): number {
-    const month = this.resolvedMonths().months.find(current => current.monthKey === monthKey);
+    const month = this.resolvedMonths().months.find((current) => current.monthKey === monthKey);
     return month ? month.openingBalanceCents : this.automaticOpeningCentsFor(monthKey);
   }
 
@@ -820,7 +841,7 @@ export class BudgetService {
   }
 
   private resolvedMonth(monthKey: string): BudgetMonth {
-    const month = this.resolvedMonths().months.find(current => current.monthKey === monthKey);
+    const month = this.resolvedMonths().months.find((current) => current.monthKey === monthKey);
     if (!month) {
       throw new Error('Budget month not initialized');
     }

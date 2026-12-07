@@ -11,8 +11,8 @@ import { Background } from '../../../services/background';
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
   host: {
-  '[style.--mesh-background]': 'mesh',
-},
+    '[style.--mesh-background]': 'mesh',
+  },
 })
 export class MainLayout {
   protected readonly sidebar = viewChild.required(Sidebar);

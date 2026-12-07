@@ -266,7 +266,9 @@
   /* Largeur restante (conteneur moins colonnes fixes) répartie en 1,2 : 1 : 1 entre libellé, catégorie et sous-catégorie.
    * Largeurs explicites : les libellés longs passent à la ligne et ne peuvent pas élargir une autre colonne. */
   .transaction-table {
-    --transaction-fixed-width: calc(var(--transaction-date-width) + var(--transaction-amount-width) + var(--size-touch-min));
+    --transaction-fixed-width: calc(
+      var(--transaction-date-width) + var(--transaction-amount-width) + var(--size-touch-min)
+    );
     --transaction-flex-width: calc(100cqi - var(--transaction-fixed-width));
   }
 

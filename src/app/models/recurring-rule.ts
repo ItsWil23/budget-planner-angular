@@ -17,7 +17,10 @@ export type RecurringRuleInput = Pick<
 >;
 
 export type RecurringRulePatch = Partial<
-  Pick<RecurringRule, 'label' | 'categoryId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'active'>
+  Pick<
+    RecurringRule,
+    'label' | 'categoryId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'active'
+  >
 > & { endMonth?: string | undefined };
 
 export interface RecurringRuleVersionChange {

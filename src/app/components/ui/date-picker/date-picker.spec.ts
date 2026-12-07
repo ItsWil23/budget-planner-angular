@@ -31,7 +31,7 @@ describe('DatePicker', () => {
   function buttonByText(selector: string, text: string): HTMLButtonElement | undefined {
     const root: HTMLElement = fixture.nativeElement;
     return Array.from(root.querySelectorAll<HTMLButtonElement>(selector)).find(
-      cell => cell.textContent.trim() === text,
+      (cell) => cell.textContent.trim() === text,
     );
   }
 
@@ -215,7 +215,9 @@ describe('DatePicker', () => {
     const outside = document.createElement('button');
     document.body.append(outside);
 
-    activeCell().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+    activeCell().dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }),
+    );
     fixture.detectChanges();
     outside.remove();
 
@@ -234,19 +236,28 @@ describe('DatePicker', () => {
 
     function mockPanelSize(height: number, scrollbar = 0): void {
       const isPanel = (element: HTMLElement): boolean => element.classList.contains('picker-panel');
-      const isHeader = (element: HTMLElement): boolean => element.classList.contains('picker-header');
-      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const isHeader = (element: HTMLElement): boolean =>
+        element.classList.contains('picker-header');
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
         if (isPanel(this)) return rectOf(0, 0, PANEL_WIDTH, height);
         if (isHeader(this)) return rectOf(0, 0, PANEL_WIDTH - scrollbar, 0);
         return rectOf(0, 0, 0, 0);
       });
-      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
         return isPanel(this) ? height : 0;
       });
-      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
         return isPanel(this) ? height : 0;
       });
-      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
         return isPanel(this) ? height : 0;
       });
     }
@@ -265,7 +276,13 @@ describe('DatePicker', () => {
       } as DOMRect;
     }
 
-    function mockRect(element: Element, left: number, top: number, right: number, bottom: number): void {
+    function mockRect(
+      element: Element,
+      left: number,
+      top: number,
+      right: number,
+      bottom: number,
+    ): void {
       vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(rectOf(left, top, right, bottom));
     }
 

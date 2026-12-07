@@ -173,9 +173,12 @@ describe('RecurringRuleManager', () => {
   }
 
   function addVersion(seriesId: string, amountCents: number): void {
-    const rule = recurringRuleService.rules().find(item => item.seriesId === seriesId);
+    const rule = recurringRuleService.rules().find((item) => item.seriesId === seriesId);
     if (!rule) throw new Error(`Missing series ${seriesId}`);
-    budgetService.applyRecurringRuleVersionChange(recurringRuleService.planVersionChange(rule.id, { amountCents }), false);
+    budgetService.applyRecurringRuleVersionChange(
+      recurringRuleService.planVersionChange(rule.id, { amountCents }),
+      false,
+    );
   }
 
   async function createFixture(): Promise<void> {
@@ -244,16 +247,16 @@ describe('RecurringRuleManager', () => {
     setFormValue('categoryId', 'cat-1');
 
     const options: SelectFieldOption[] = fixture.componentInstance['subcategoryOptions']();
-    expect(options.map(option => option.value)).toEqual(['sub-1']);
+    expect(options.map((option) => option.value)).toEqual(['sub-1']);
   });
 
   it('gives each row action disclosure an accessible rule-specific name', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
 
-    expect(element<HTMLElement>('[data-action="row-actions-series-1"]').getAttribute('aria-label')).toBe(
-      'Actions pour Salaire mensuel',
-    );
+    expect(
+      element<HTMLElement>('[data-action="row-actions-series-1"]').getAttribute('aria-label'),
+    ).toBe('Actions pour Salaire mensuel');
   });
 
   it('keeps only one version history expanded at a time', async () => {
@@ -264,9 +267,15 @@ describe('RecurringRuleManager', () => {
     click('[data-action="history-series-2"]');
     click('[data-action="history-series-4"]');
 
-    expect(fixture.nativeElement.querySelectorAll('.rule-summary[aria-expanded="true"]')).toHaveLength(1);
-    expect(element<HTMLElement>('[data-action="history-series-2"]').getAttribute('aria-expanded')).toBe('false');
-    expect(element<HTMLElement>('[data-action="history-series-4"]').getAttribute('aria-expanded')).toBe('true');
+    expect(
+      fixture.nativeElement.querySelectorAll('.rule-summary[aria-expanded="true"]'),
+    ).toHaveLength(1);
+    expect(
+      element<HTMLElement>('[data-action="history-series-2"]').getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect(
+      element<HTMLElement>('[data-action="history-series-4"]').getAttribute('aria-expanded'),
+    ).toBe('true');
   });
 
   it('marks the category and subcategory invalid when a rule is refused without them, then clears them', async () => {
@@ -361,9 +370,18 @@ describe('RecurringRuleManager', () => {
     click('[data-action="open-manager"]');
 
     const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.rule-form-grid .form-field > label') as NodeListOf<HTMLLabelElement>,
-    ).map(label => label.textContent?.trim());
-    expect(labels).toEqual(['Catégorie', 'Sous-catégorie', 'Libellé', 'Montant', 'Jour du mois', 'Fin de période (facultative)']);
+      fixture.nativeElement.querySelectorAll(
+        '.rule-form-grid .form-field > label',
+      ) as NodeListOf<HTMLLabelElement>,
+    ).map((label) => label.textContent?.trim());
+    expect(labels).toEqual([
+      'Catégorie',
+      'Sous-catégorie',
+      'Libellé',
+      'Montant',
+      'Jour du mois',
+      'Fin de période (facultative)',
+    ]);
   });
 
   it('disables end months before the fixed effective month in the picker', async () => {
@@ -387,7 +405,9 @@ describe('RecurringRuleManager', () => {
     click('[data-action="save-rule"]');
 
     expect(recurringRuleService.rules()).toHaveLength(countBefore);
-    expect(fixture.nativeElement.textContent).toContain('La fin doit être égale ou postérieure à décembre 2026.');
+    expect(fixture.nativeElement.textContent).toContain(
+      'La fin doit être égale ou postérieure à décembre 2026.',
+    );
   });
 
   it('cancels rule editing without mutating the version list', async () => {
@@ -412,7 +432,9 @@ describe('RecurringRuleManager', () => {
     setValue('#recurring-rule-amount', '2500.00');
     click('[data-action="save-rule"]');
 
-    expect(element<HTMLElement>('.sync-choice').textContent).toContain('Synchroniser les mois déjà préparés ?');
+    expect(element<HTMLElement>('.sync-choice').textContent).toContain(
+      'Synchroniser les mois déjà préparés ?',
+    );
     expect(fixture.nativeElement.querySelector('[data-action="sync-prepared"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-action="future-only"]')).not.toBeNull();
   });
@@ -426,7 +448,11 @@ describe('RecurringRuleManager', () => {
     click('[data-action="save-rule"]');
 
     expect(fixture.nativeElement.querySelector('.sync-choice')).toBeNull();
-    expect(recurringRuleService.activeRulesForMonth('2026-12').find(rule => rule.seriesId === 'series-2')?.amountCents).toBe(90000);
+    expect(
+      recurringRuleService
+        .activeRulesForMonth('2026-12')
+        .find((rule) => rule.seriesId === 'series-2')?.amountCents,
+    ).toBe(90000);
   });
 
   it('applies an existing series change only from the effective month when synchronization is declined', async () => {
@@ -440,7 +466,11 @@ describe('RecurringRuleManager', () => {
     click('[data-action="future-only"]');
 
     expect(budgetService.plannedCentsFor('2026-07', 'sub-2')).toBe(85000);
-    expect(recurringRuleService.activeRulesForMonth('2026-12').find(rule => rule.seriesId === 'series-2')?.amountCents).toBe(90000);
+    expect(
+      recurringRuleService
+        .activeRulesForMonth('2026-12')
+        .find((rule) => rule.seriesId === 'series-2')?.amountCents,
+    ).toBe(90000);
   });
 
   it('synchronizes generated months while preserving a manual amount and a zero-cleared occurrence', async () => {
@@ -473,13 +503,23 @@ describe('RecurringRuleManager', () => {
     click('[data-action="open-manager"]');
     click('[data-action="row-actions-series-4"]');
     click('[data-action="activate-series-4"]');
-    expect(recurringRuleService.activeRulesForMonth('2026-12').some(rule => rule.seriesId === 'series-4')).toBe(true);
+    expect(
+      recurringRuleService
+        .activeRulesForMonth('2026-12')
+        .some((rule) => rule.seriesId === 'series-4'),
+    ).toBe(true);
 
     click('[data-action="row-actions-series-4"]');
     click('[data-action="deactivate-series-4"]');
 
-    expect(recurringRuleService.activeRulesForMonth('2026-12').some(rule => rule.seriesId === 'series-4')).toBe(false);
-    expect(recurringRuleService.rules().filter(rule => rule.seriesId === 'series-4')).toHaveLength(2);
+    expect(
+      recurringRuleService
+        .activeRulesForMonth('2026-12')
+        .some((rule) => rule.seriesId === 'series-4'),
+    ).toBe(false);
+    expect(
+      recurringRuleService.rules().filter((rule) => rule.seriesId === 'series-4'),
+    ).toHaveLength(2);
   });
 
   it('retains the editor and shows an alert when synchronization exceeds aggregate capacity', async () => {
@@ -506,7 +546,9 @@ describe('RecurringRuleManager', () => {
     click('[data-action="open-manager"]');
 
     expect(element<HTMLElement>('[data-series-id="series-1"] .rule-summary').tagName).toBe('DIV');
-    expect(element<HTMLElement>('[data-series-id="series-2"] .rule-summary').tagName).toBe('BUTTON');
+    expect(element<HTMLElement>('[data-series-id="series-2"] .rule-summary').tagName).toBe(
+      'BUTTON',
+    );
   });
 
   it('hides Modifier for an ended rule and offers Reactiver', async () => {
@@ -532,11 +574,15 @@ describe('RecurringRuleManager', () => {
     await createFixture();
     click('[data-action="open-manager"]');
     click('[data-action="row-actions-series-1"]');
-    element<HTMLElement>('.row-menu-panel').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    element<HTMLElement>('.row-menu-panel').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.row-menu-panel')).toBeNull();
-    expect(document.activeElement).toBe(element<HTMLElement>('[data-action="row-actions-series-1"]'));
+    expect(document.activeElement).toBe(
+      element<HTMLElement>('[data-action="row-actions-series-1"]'),
+    );
   });
 
   it('moves focus through the menu items with arrow, Home and End keys', async () => {
@@ -548,7 +594,9 @@ describe('RecurringRuleManager', () => {
     fixture.detectChanges();
     TestBed.tick();
 
-    const items = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.row-menu-panel [role="menuitem"]'));
+    const items = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.row-menu-panel [role="menuitem"]'),
+    );
     expect(items).toHaveLength(2);
     expect(document.activeElement).toBe(items[0]);
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -575,7 +623,10 @@ describe('RecurringRuleManager', () => {
     await createFixture();
     click('[data-action="open-manager"]');
     stubVisibleBottom(800, 120);
-    vi.spyOn(element<HTMLElement>('[data-action="row-actions-series-1"]'), 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(
+      element<HTMLElement>('[data-action="row-actions-series-1"]'),
+      'getBoundingClientRect',
+    ).mockReturnValue({
       top: 700,
       bottom: 744,
     } as DOMRect);
@@ -589,7 +640,10 @@ describe('RecurringRuleManager', () => {
     await createFixture();
     click('[data-action="open-manager"]');
     stubVisibleBottom(800, 120);
-    vi.spyOn(element<HTMLElement>('[data-action="row-actions-series-1"]'), 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(
+      element<HTMLElement>('[data-action="row-actions-series-1"]'),
+      'getBoundingClientRect',
+    ).mockReturnValue({
       top: 100,
       bottom: 144,
     } as DOMRect);

@@ -24,7 +24,7 @@ describe('BottomNav', () => {
   const links = (): HTMLAnchorElement[] =>
     Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('.bottom-nav-item'));
   const labels = (): string[] =>
-    links().map(link => link.querySelector('.bottom-nav-label')?.textContent?.trim() ?? '');
+    links().map((link) => link.querySelector('.bottom-nav-label')?.textContent?.trim() ?? '');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -77,9 +77,15 @@ describe('BottomNav', () => {
   });
 
   it('should render the bottom navigation in the expected order', () => {
-    const hrefs = links().map(link => link.getAttribute('href'));
+    const hrefs = links().map((link) => link.getAttribute('href'));
 
-    expect(hrefs).toEqual(['/dashboard', '/budget-mensuel', '/transactions', '/categories', '/settings']);
+    expect(hrefs).toEqual([
+      '/dashboard',
+      '/budget-mensuel',
+      '/transactions',
+      '/categories',
+      '/settings',
+    ]);
   });
 
   it('should label the navigation landmark with the translated label', () => {
@@ -99,12 +105,13 @@ describe('BottomNav', () => {
     fixture.detectChanges();
 
     expect(labels()).toEqual(['Dashboard', 'Budget', 'Transactions', 'Categories', 'Settings']);
-    expect(fixture.nativeElement.querySelector('nav').getAttribute('aria-label')).toBe('Main navigation');
+    expect(fixture.nativeElement.querySelector('nav').getAttribute('aria-label')).toBe(
+      'Main navigation',
+    );
   });
 
-
   it('should render an icon in every link', () => {
-    links().forEach(link => {
+    links().forEach((link) => {
       expect(link.querySelector('svg.bottom-nav-icon')).toBeTruthy();
     });
   });
@@ -113,7 +120,7 @@ describe('BottomNav', () => {
     await router.navigateByUrl('/transactions');
     fixture.detectChanges();
 
-    const current = links().filter(link => link.getAttribute('aria-current') === 'page');
+    const current = links().filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current.length).toBe(1);
     expect(current[0].getAttribute('href')).toBe('/transactions');
     expect(current[0].classList.contains('active')).toBe(true);
