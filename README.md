@@ -33,7 +33,11 @@ this prototype.
 ## Prerequisites
 
 - Node.js compatible with Angular 22
-- npm (the package manager version used by this project is specified in `package.json`)
+- npm 11.21.3 (the version declared in `package.json`). To update your local npm:
+
+  ```bash
+  npm install -g npm@11.21.3
+  ```
 
 ## Installation and development
 
