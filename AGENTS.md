@@ -72,6 +72,16 @@ npx ng test --no-watch   # validation non interactive, utilisée en fin de tâch
 La CI (GitHub Actions) exécute `npm run lint`, `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne
 se présente pas comme prête si la CI est rouge.
 
+## Exécution des commandes
+
+- Une commande par appel : ne pas enchaîner installation, commit et push dans un même appel.
+- Pas de `| tail` ni `| head` sur les commandes longues (installations, tests, build) : écrire la sortie dans un
+  journal non versionné (`.tmp-*.log`), puis le lire ; ne jamais masquer une question interactive.
+- Arrêter tout serveur lancé par l'agent (`ng serve`, `npm start`) dès la vérification terminée ; aucun serveur ne
+  tourne pendant une installation de paquets.
+- En cas d'`EBUSY` ou de verrou sur `node_modules`, s'arrêter et identifier le processus, sans le tuer.
+- Le lockfile est écrit avec la version de npm déclarée dans `packageManager` (`package.json`).
+
 ## Plans et plugins
 
 - Un plan d'implémentation (Superpowers ou autre) est enregistré à côté de sa spec :

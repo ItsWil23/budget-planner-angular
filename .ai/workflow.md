@@ -152,6 +152,8 @@ concernés. Le fichier de tâche reste la référence jusqu'à son archivage sel
   côté IA dev (`AGENTS.md`), pas de suppositions côté moi non plus si le produit n'a pas tranché.
 - **Un désaccord de revue** (toi sur l'usage, moi sur l'architecture) : le point remonte dans `product-vision.md`
   comme une décision à prendre, pas résolu silencieusement dans le code.
+- **L'agent est bloqué sur une commande** (commande figée, `EBUSY`, serveur orphelin) : appliquer les règles
+  d'`AGENTS.md` § Exécution des commandes.
 
 ## 7. Cadence
 
