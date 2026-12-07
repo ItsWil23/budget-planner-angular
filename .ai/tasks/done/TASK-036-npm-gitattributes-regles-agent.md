@@ -2,8 +2,35 @@
 Lot : transverse (outillage et documentation, hors lots produit)
 Branche : `chore/npm-gitattributes`
 Plan : non requis
+Statut : implémentée et validée le 2026-12-07 par l'utilisateur et le PM (fusion par l'utilisateur à venir)
 
 Note : cette tâche passe **avant** TASK-035 (Prettier), car elle fixe les fins de ligne que Prettier appliquera.
+
+### Suivi de livraison — 2026-12-07
+- Commits : `e724f2e` (spec), `d928be9` (`.gitattributes`), `10b45d8` (npm et `README.md`), `c990682` (règles
+  d'exécution, `.gitignore`, `workflow.md`, `roadmap.md`).
+- npm : `packageManager` en `npm@11.21.3` ; `package-lock.json` inchangé après `npm ci`.
+- Fins de ligne : `git add --renormalize .` n'a modifié aucun fichier suivi. Les commits n'affichent plus
+  `LF will be replaced by CRLF`. Les copies de travail encore en CRLF (`core.autocrlf=true` sur le poste) provoquent
+  l'avertissement inverse, `CRLF will be replaced by LF` ; elles n'ont pas été réextraites (non demandé).
+- Scripts d'installation sous npm 11.21.3 : **signalés, pas bloqués**, pour les paquets non couverts par
+  `allowScripts` (`@parcel/watcher@2.6.0`, `esbuild@0.28.2`, `lmdb@3.5.9`, `msgpackr-extract@3.0.7`). Aucun script
+  approuvé, configuration npm inchangée. La documentation se contredit ; sources :
+  - https://docs.npmjs.com/cli/v11/using-npm/config (`strict-allow-scripts`, `false` par défaut : les scripts non
+    couverts s'exécutent avec un avis) ;
+  - https://docs.npmjs.com/cli/v11/commands/npm-install-scripts (affirme au contraire qu'ils sont bloqués par
+    défaut) ;
+  - code de npm 11.21.3, `@npmcli/arborist` : `lib/script-allowed.js` renvoie `null` pour un paquet non examiné, et
+    `lib/arborist/rebuild.js` ne saute que les refus explicites (`false`) ;
+  - essai dans un projet jetable : le `postinstall` d'une dépendance non couverte s'est exécuté, avec le seul
+    avertissement `install-scripts`.
+- Validations locales (npm 11.21.3, Node 24.18.0) : `npm ci` réussi (0 vulnérabilité), `npm run lint` sans erreur,
+  711/711 tests, `npm run build` réussi (avertissements de budgets de taille, aucun fichier de `src/` modifié),
+  `npm start` bref (Budget Mensuel affichée, console sans erreur, serveur arrêté), `git diff --check` propre,
+  `AGENTS.md` à 112 lignes.
+- Écarts avec la spec : aucun. Les lignes « Dernière mise à jour » de `roadmap.md` et `workflow.md`, hors des points
+  autorisés, ne sont pas modifiées.
+- Hors lot : aucun statut ajouté dans `roadmap.md` (le § 13 est à jour).
 
 ### Contexte
 Les TASK-033 et TASK-034 ont révélé quatre irritants répétés, plus deux défauts à ne pas perdre :
