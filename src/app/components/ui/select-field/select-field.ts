@@ -26,7 +26,9 @@ const FLIP_THRESHOLD_PX = 280;
   selector: 'app-select-field',
   templateUrl: './select-field.html',
   styleUrl: './select-field.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectField), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectField), multi: true },
+  ],
 })
 export class SelectField implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -46,9 +48,11 @@ export class SelectField implements ControlValueAccessor {
   protected readonly disabled = signal(false);
   protected readonly panelId = computed(() => `${this.inputId()}-listbox`);
   protected readonly selectedIndex = computed(() =>
-    this.options().findIndex(option => option.value === this.selectedValue()),
+    this.options().findIndex((option) => option.value === this.selectedValue()),
   );
-  protected readonly selectedLabel = computed(() => this.options()[this.selectedIndex()]?.label ?? '');
+  protected readonly selectedLabel = computed(
+    () => this.options()[this.selectedIndex()]?.label ?? '',
+  );
 
   private typeahead = '';
   private lastKeyAt = 0;
@@ -211,7 +215,7 @@ export class SelectField implements ControlValueAccessor {
   }
 
   private firstEnabled(): number {
-    return this.options().findIndex(option => !option.disabled);
+    return this.options().findIndex((option) => !option.disabled);
   }
 
   private lastEnabled(): number {

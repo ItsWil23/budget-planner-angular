@@ -67,7 +67,9 @@ describe('Modal', () => {
 
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.getAttribute('aria-labelledby')).toBe('app-modal-title');
-    expect(fixture.nativeElement.querySelector('#app-modal-title')?.textContent?.trim()).toBe('Recurring rules');
+    expect(fixture.nativeElement.querySelector('#app-modal-title')?.textContent?.trim()).toBe(
+      'Recurring rules',
+    );
   });
 
   it('should give the close button an accessible French name and button type', async () => {
@@ -98,7 +100,9 @@ describe('Modal', () => {
     lastAction.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     expect(document.activeElement).toBe(closeButton);
 
-    closeButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+    closeButton.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }),
+    );
     expect(document.activeElement).toBe(lastAction);
   });
 

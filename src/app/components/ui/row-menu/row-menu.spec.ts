@@ -21,7 +21,8 @@ describe('RowMenu', () => {
   let trigger: HTMLButtonElement;
 
   const menu = (): HTMLElement | null => fixture.nativeElement.querySelector('.row-menu-panel');
-  const items = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('[role="menuitem"]'));
+  const items = (): HTMLButtonElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('[role="menuitem"]'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [RowMenuHost] }).compileComponents();

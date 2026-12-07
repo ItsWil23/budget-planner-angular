@@ -85,7 +85,11 @@ function packSmallColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec<
   const columns: ColumnSpec<T>[] = [];
   for (const item of items) {
     const last = columns.at(-1);
-    if (last && last.items.length < MAX_SMALL_PER_COLUMN && last.rows + item.rowCount <= ROW_CAPACITY) {
+    if (
+      last &&
+      last.items.length < MAX_SMALL_PER_COLUMN &&
+      last.rows + item.rowCount <= ROW_CAPACITY
+    ) {
       last.items.push(item);
       last.rows += item.rowCount;
     } else {
@@ -117,31 +121,43 @@ function pairMediumColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec
  * dans les groupes petites et moyennes.
  */
 export function buildCategoryColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec<T>[] {
-  const bySize = (size: SizeGroup): T[] => items.filter(item => sizeGroupOf(item.rowCount) === size);
+  const bySize = (size: SizeGroup): T[] =>
+    items.filter((item) => sizeGroupOf(item.rowCount) === size);
   const largeColumns: ColumnSpec<T>[] = bySize('large')
     .sort((first, second) => first.rowCount - second.rowCount)
-    .map(item => ({ size: 'large', items: [item], rows: item.rowCount }));
-  return [...packSmallColumns(bySize('small')), ...pairMediumColumns(bySize('medium')), ...largeColumns];
+    .map((item) => ({ size: 'large', items: [item], rows: item.rowCount }));
+  return [
+    ...packSmallColumns(bySize('small')),
+    ...pairMediumColumns(bySize('medium')),
+    ...largeColumns,
+  ];
 }
 
 export type ColumnPlan<T extends SizedItem> =
-  | { readonly mode: 'columns'; readonly columns: ColumnSpec<T>[] }
-  | { readonly mode: 'balanced' };
+  { readonly mode: 'columns'; readonly columns: ColumnSpec<T>[] } | { readonly mode: 'balanced' };
 
 /** Nombre de colonnes de catégories possibles pour une largeur donnée, au plus 5. */
 export function maxColumnsFor(width: number): number {
-  return Math.min(MAX_COLUMNS, Math.floor((width + COLUMN_GAP_PX) / (MIN_COLUMN_WIDTH_PX + COLUMN_GAP_PX)));
+  return Math.min(
+    MAX_COLUMNS,
+    Math.floor((width + COLUMN_GAP_PX) / (MIN_COLUMN_WIDTH_PX + COLUMN_GAP_PX)),
+  );
 }
 
 /**
  * Réduit le regroupement à `maxColumns` colonnes en fusionnant des colonnes adjacentes de même groupe.
  * Bascule en disposition équilibrée si les grandes catégories et les groupes présents ne tiennent pas.
  */
-export function planCategoryColumns<T extends SizedItem>(items: readonly T[], maxColumns: number): ColumnPlan<T> {
+export function planCategoryColumns<T extends SizedItem>(
+  items: readonly T[],
+  maxColumns: number,
+): ColumnPlan<T> {
   if (maxColumns < 2 || items.length === 0) return { mode: 'balanced' };
   const columns = buildCategoryColumns(items);
-  const largeCount = columns.filter(column => column.size === 'large').length;
-  const groupCount = new Set(columns.filter(column => column.size !== 'large').map(column => column.size)).size;
+  const largeCount = columns.filter((column) => column.size === 'large').length;
+  const groupCount = new Set(
+    columns.filter((column) => column.size !== 'large').map((column) => column.size),
+  ).size;
   if (largeCount + groupCount > maxColumns) return { mode: 'balanced' };
 
   let merged = columns;
@@ -197,12 +213,20 @@ function nameLookup(items: readonly { id: string; name: string }[]): (id: string
   for (const item of items) {
     names.set(item.id, item.name);
   }
-  return id => names.get(id) ?? '';
+  return (id) => names.get(id) ?? '';
 }
 
 @Component({
   selector: 'app-budget-mensuel',
-  imports: [BudgetEquation, MoneyPipe, NgTemplateOutlet, OpeningBalance, ProgressBar, RecurringRuleManager, TranslocoPipe],
+  imports: [
+    BudgetEquation,
+    MoneyPipe,
+    NgTemplateOutlet,
+    OpeningBalance,
+    ProgressBar,
+    RecurringRuleManager,
+    TranslocoPipe,
+  ],
   templateUrl: './budget-mensuel.html',
   styleUrl: './budget-mensuel.scss',
 })
@@ -238,15 +262,18 @@ export class BudgetMensuel {
   );
   protected readonly recurringRulesOpen = signal(false);
 
-  protected readonly isOpened = computed(() => this.budget.isMonthOpened(this.monthContext.monthKey()));
+  protected readonly isOpened = computed(() =>
+    this.budget.isMonthOpened(this.monthContext.monthKey()),
+  );
   protected readonly openingBalanceCents = computed(() => this.monthSummary().openingBalanceCents);
   protected readonly openingOverridden = computed(
     () =>
-      this.budget
-        .months()
-        .find(month => month.monthKey === this.monthContext.monthKey())?.openingBalanceOverridden === true,
+      this.budget.months().find((month) => month.monthKey === this.monthContext.monthKey())
+        ?.openingBalanceOverridden === true,
   );
-  protected readonly openingEditable = computed(() => this.formatEditableEuros(this.openingBalanceCents()));
+  protected readonly openingEditable = computed(() =>
+    this.formatEditableEuros(this.openingBalanceCents()),
+  );
   /** Gabarit du champ d'ouverture, présent seulement pendant l'édition : il remplace la valeur dans l'équation. */
   protected readonly openingEditorTemplate = computed(() => {
     const opening = this.openingBalance();
@@ -270,26 +297,33 @@ export class BudgetMensuel {
   protected readonly categories = computed<CategoryView[]>(() => {
     const categoryName = nameLookup(this.categoryService.categories());
     const subcategoryName = nameLookup(this.categoryService.subcategories());
-    return this.monthSummary().categories.map(category => ({
+    return this.monthSummary().categories.map((category) => ({
       id: category.categoryId,
       name: categoryName(category.categoryId),
       type: category.categoryType,
       plannedCents: category.plannedAmountCents,
       actualCents: category.actualAmountCents,
       rowCount: category.subcategories.length,
-      lines: category.subcategories.map(line => ({
+      lines: category.subcategories.map((line) => ({
         id: line.subcategoryId,
         name: subcategoryName(line.subcategoryId),
         type: line.categoryType,
         plannedCents: line.plannedAmountCents,
         actualCents: line.actualAmountCents,
-        progress: progressOf(line.plannedAmountCents, line.categoryType, line.consumptionRate, line.status),
+        progress: progressOf(
+          line.plannedAmountCents,
+          line.categoryType,
+          line.consumptionRate,
+          line.status,
+        ),
       })),
     }));
   });
 
   protected readonly plan = computed<ColumnPlan<CategoryView>>(() =>
-    this.isDesktop() ? planCategoryColumns(this.categories(), maxColumnsFor(this.hostWidth())) : { mode: 'balanced' },
+    this.isDesktop()
+      ? planCategoryColumns(this.categories(), maxColumnsFor(this.hostWidth()))
+      : { mode: 'balanced' },
   );
 
   protected readonly columns = computed(() => {
@@ -407,9 +441,12 @@ export class BudgetMensuel {
   }
 
   private focusPlannedButton(subcategoryId: string): void {
-    afterNextRender(() => this.document.getElementById(this.plannedButtonId(subcategoryId))?.focus(), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => this.document.getElementById(this.plannedButtonId(subcategoryId))?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   private draftOf(plannedCents: number): string {
@@ -454,7 +491,7 @@ export class BudgetMensuel {
 
   private trackHostWidth(): void {
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(entries => {
+    const observer = new ResizeObserver((entries) => {
       this.hostWidth.set(entries.at(-1)?.contentRect.width ?? 0);
     });
     observer.observe(this.host.nativeElement);

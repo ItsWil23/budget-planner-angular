@@ -2,8 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetMonth } from '../models/budget-month';
 import { RecurringRule } from '../models/recurring-rule';
-import { BudgetCategorySummary, BudgetMonthSummary, BudgetSubcategorySummary } from '../models/budget-summary';
-import { BudgetService, PlannedAggregateOverflowError, TransactionAggregateOverflowError } from './budget';
+import {
+  BudgetCategorySummary,
+  BudgetMonthSummary,
+  BudgetSubcategorySummary,
+} from '../models/budget-summary';
+import {
+  BudgetService,
+  PlannedAggregateOverflowError,
+  TransactionAggregateOverflowError,
+} from './budget';
 import { CategoryService } from './category';
 import { MonthContextService } from './month-context';
 import { RecurringRuleService } from './recurring-rule';
@@ -182,20 +190,31 @@ describe('Budget Service', () => {
 
     it('refuse sans mutation une suppression qui ferait dépasser le solde de clôture par la cascade', () => {
       transactionService.add({ ...incomeInput, date: '2026-07-15', amountCents: 1000 });
-      const expense = transactionService.add({ ...expenseInput, date: '2026-07-15', amountCents: 100 });
+      const expense = transactionService.add({
+        ...expenseInput,
+        date: '2026-07-15',
+        amountCents: 100,
+      });
       service.openMonth('2026-07');
       service.openMonth('2026-08');
-      const julyNet = service.actualClosingBalanceCentsFor('2026-07') - service.openingBalanceCentsFor('2026-07');
+      const julyNet =
+        service.actualClosingBalanceCentsFor('2026-07') - service.openingBalanceCentsFor('2026-07');
       service.setOpeningBalanceOverride('2026-07', Number.MAX_SAFE_INTEGER - 50 - julyNet);
       const transactionsBefore = transactionService.transactions();
 
-      expect(() => service.assertTransactionRemovable(expense.id)).toThrow(TransactionAggregateOverflowError);
+      expect(() => service.assertTransactionRemovable(expense.id)).toThrow(
+        TransactionAggregateOverflowError,
+      );
       expect(transactionService.transactions()).toBe(transactionsBefore);
       expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(Number.MAX_SAFE_INTEGER - 50);
     });
 
     it('refuse sans mutation une modification qui ferait dépasser la somme réelle de la nouvelle sous-catégorie', () => {
-      const expense = transactionService.add({ ...expenseInput, subcategoryId: 'sub-3', amountCents: 1 });
+      const expense = transactionService.add({
+        ...expenseInput,
+        subcategoryId: 'sub-3',
+        amountCents: 1,
+      });
       const transactionsBefore = transactionService.transactions();
 
       expect(() =>
@@ -212,7 +231,10 @@ describe('Budget Service', () => {
       const transactionsBefore = transactionService.transactions();
 
       expect(() =>
-        service.assertTransactionUpdatable(income.id, { ...expenseInput, amountCents: Number.MAX_SAFE_INTEGER }),
+        service.assertTransactionUpdatable(income.id, {
+          ...expenseInput,
+          amountCents: Number.MAX_SAFE_INTEGER,
+        }),
       ).toThrow(TransactionAggregateOverflowError);
       expect(transactionService.transactions()).toBe(transactionsBefore);
       expect(() => service.assertTransactionUpdatable(income.id, expenseInput)).not.toThrow();
@@ -256,7 +278,12 @@ describe('Budget Service', () => {
     });
 
     it('refuse le dépassement du total mensuel des revenus, les lignes restant individuellement sûres', () => {
-      categoryService.addCategory({ id: 'cat-income-2', name: 'Autres revenus', type: 'income', color: '#2e7d32' });
+      categoryService.addCategory({
+        id: 'cat-income-2',
+        name: 'Autres revenus',
+        type: 'income',
+        color: '#2e7d32',
+      });
       categoryService.addSubcategory({
         id: 'sub-income-2',
         name: 'Prime',
@@ -277,7 +304,10 @@ describe('Budget Service', () => {
       service.setPlannedAmount('2026-10', 'sub-2', Number.MAX_SAFE_INTEGER);
 
       expect(service.setPlannedAmount('2026-11', 'sub-5', Number.MAX_SAFE_INTEGER)).toEqual(
-        expect.objectContaining({ monthKey: '2026-11', plannedAmountCents: Number.MAX_SAFE_INTEGER }),
+        expect.objectContaining({
+          monthKey: '2026-11',
+          plannedAmountCents: Number.MAX_SAFE_INTEGER,
+        }),
       );
     });
 
@@ -322,7 +352,9 @@ describe('Budget Service', () => {
   });
 
   it('refuse un mois invalide', () => {
-    expect(() => service.setPlannedAmount('2026-13', 'sub-2', 100)).toThrow('Invalid month key format');
+    expect(() => service.setPlannedAmount('2026-13', 'sub-2', 100)).toThrow(
+      'Invalid month key format',
+    );
   });
 
   it('linesForMonth ne renvoie que les lignes du mois demandé', () => {
@@ -333,7 +365,7 @@ describe('Budget Service', () => {
     const october = service.linesForMonth('2026-10');
 
     expect(october).toHaveLength(2);
-    expect(october.every(line => line.monthKey === '2026-10')).toBe(true);
+    expect(october.every((line) => line.monthKey === '2026-10')).toBe(true);
   });
 
   it('modifier le tableau renvoyé par linesForMonth ne modifie pas lines()', () => {
@@ -364,9 +396,21 @@ describe('Budget Service', () => {
 
       expect(result).toEqual({ monthKey: '2026-07', created: 3, skipped: 0, ignoredRuleIds: [] });
       expect(service.lines()).toEqual([
-        expect.objectContaining({ subcategoryId: 'sub-1', plannedAmountCents: 245000, sourceRuleId: 'rule-1' }),
-        expect.objectContaining({ subcategoryId: 'sub-2', plannedAmountCents: 85000, sourceRuleId: 'rule-2' }),
-        expect.objectContaining({ subcategoryId: 'sub-3', plannedAmountCents: 3999, sourceRuleId: 'rule-3' }),
+        expect.objectContaining({
+          subcategoryId: 'sub-1',
+          plannedAmountCents: 245000,
+          sourceRuleId: 'rule-1',
+        }),
+        expect.objectContaining({
+          subcategoryId: 'sub-2',
+          plannedAmountCents: 85000,
+          sourceRuleId: 'rule-2',
+        }),
+        expect.objectContaining({
+          subcategoryId: 'sub-3',
+          plannedAmountCents: 3999,
+          sourceRuleId: 'rule-3',
+        }),
       ]);
     });
 
@@ -374,7 +418,7 @@ describe('Budget Service', () => {
       const result = service.openMonth('2026-10');
 
       expect(result).toEqual({ monthKey: '2026-10', created: 2, skipped: 0, ignoredRuleIds: [] });
-      expect(service.lines().map(line => line.sourceRuleId)).toEqual(['rule-1', 'rule-2']);
+      expect(service.lines().map((line) => line.sourceRuleId)).toEqual(['rule-1', 'rule-2']);
     });
 
     it('retient la première règle valide par sous-catégorie et ignore les suivantes', () => {
@@ -384,15 +428,24 @@ describe('Budget Service', () => {
 
       const result = service.openMonth('2026-07');
 
-      expect(result).toEqual({ monthKey: '2026-07', created: 1, skipped: 0, ignoredRuleIds: ['rule-b'] });
+      expect(result).toEqual({
+        monthKey: '2026-07',
+        created: 1,
+        skipped: 0,
+        ignoredRuleIds: ['rule-b'],
+      });
       expect(service.lines()).toEqual([
-        expect.objectContaining({ subcategoryId: 'sub-2', plannedAmountCents: 85000, sourceRuleId: 'rule-a' }),
+        expect.objectContaining({
+          subcategoryId: 'sub-2',
+          plannedAmountCents: 85000,
+          sourceRuleId: 'rule-a',
+        }),
       ]);
     });
 
     it.each([0, -1, 85000.5])(
       'ignore une règle à montant invalide (%s) sans créer de ligne',
-      amountCents => {
+      (amountCents) => {
         const rule = buildRule({ id: 'rule-invalid', amountCents });
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([rule]);
 
@@ -410,12 +463,12 @@ describe('Budget Service', () => {
 
     it('est idempotent : une seconde ouverture ne change rien et garde les mêmes id', () => {
       service.openMonth('2026-07');
-      const firstIds = service.lines().map(line => line.id);
+      const firstIds = service.lines().map((line) => line.id);
 
       const second = service.openMonth('2026-07');
 
       expect(second).toEqual({ monthKey: '2026-07', created: 0, skipped: 0, ignoredRuleIds: [] });
-      expect(service.lines().map(line => line.id)).toEqual(firstIds);
+      expect(service.lines().map((line) => line.id)).toEqual(firstIds);
       expect(service.months()).toHaveLength(1);
     });
 
@@ -426,7 +479,9 @@ describe('Budget Service', () => {
 
       expect(result).toEqual({ monthKey: '2026-07', created: 2, skipped: 1, ignoredRuleIds: [] });
       expect(service.plannedCentsFor('2026-07', 'sub-2')).toBe(90000);
-      expect(service.lines().find(line => line.subcategoryId === 'sub-2')?.sourceRuleId).toBeUndefined();
+      expect(
+        service.lines().find((line) => line.subcategoryId === 'sub-2')?.sourceRuleId,
+      ).toBeUndefined();
     });
 
     it('ne recrée pas une ligne mise à 0 par l’utilisateur après ouverture', () => {
@@ -446,9 +501,9 @@ describe('Budget Service', () => {
 
       service.applyRecurringRuleVersionChange(change, true);
 
-      expect(service.linesForMonth('2026-07').find(line => line.subcategoryId === 'sub-2')).toEqual(
-        expect.objectContaining({ plannedAmountCents: 90000, sourceRuleId: undefined }),
-      );
+      expect(
+        service.linesForMonth('2026-07').find((line) => line.subcategoryId === 'sub-2'),
+      ).toEqual(expect.objectContaining({ plannedAmountCents: 90000, sourceRuleId: undefined }));
     });
 
     it('préserve une ligne récurrente effacée à zéro pendant la synchronisation', () => {
@@ -458,7 +513,9 @@ describe('Budget Service', () => {
 
       service.applyRecurringRuleVersionChange(change, true);
 
-      expect(service.linesForMonth('2026-07').some(line => line.subcategoryId === 'sub-2')).toBe(false);
+      expect(service.linesForMonth('2026-07').some((line) => line.subcategoryId === 'sub-2')).toBe(
+        false,
+      );
       expect(service.recurringRuleSuppressions()).toContainEqual({
         monthKey: '2026-07',
         seriesId: 'series-2',
@@ -475,7 +532,7 @@ describe('Budget Service', () => {
       service.applyRecurringRuleVersionChange(change, true);
 
       expect(service.recurringRuleSuppressions()).toEqual([]);
-      const line = service.linesForMonth('2026-07').find(item => item.subcategoryId === 'sub-2');
+      const line = service.linesForMonth('2026-07').find((item) => item.subcategoryId === 'sub-2');
       expect(line?.plannedAmountCents).toBe(91000);
       expect(line?.sourceRuleId).toBeUndefined();
     });
@@ -490,7 +547,9 @@ describe('Budget Service', () => {
       expect(service.lines()).toBe(previousLines);
       expect(service.plannedCentsFor('2026-07', 'sub-2')).toBe(85000);
       expect(
-        recurringRuleService.activeRulesForMonth('2026-07').find(rule => rule.seriesId === 'series-2')?.amountCents,
+        recurringRuleService
+          .activeRulesForMonth('2026-07')
+          .find((rule) => rule.seriesId === 'series-2')?.amountCents,
       ).toBe(85000);
     });
 
@@ -507,7 +566,11 @@ describe('Budget Service', () => {
 
       expect(service.lines()).toEqual(previousLines);
       service.openMonth(createdRule.startMonth);
-      expect(service.linesForMonth(createdRule.startMonth).find(line => line.subcategoryId === 'sub-5')).toEqual(
+      expect(
+        service
+          .linesForMonth(createdRule.startMonth)
+          .find((line) => line.subcategoryId === 'sub-5'),
+      ).toEqual(
         expect.objectContaining({ plannedAmountCents: 12500, sourceRuleId: createdRule.id }),
       );
     });
@@ -546,7 +609,12 @@ describe('Budget Service', () => {
 
       const result = service.openMonth('2026-07');
 
-      expect(result).toEqual({ monthKey: '2026-07', created: 0, skipped: 0, ignoredRuleIds: ['rule-99'] });
+      expect(result).toEqual({
+        monthKey: '2026-07',
+        created: 0,
+        skipped: 0,
+        ignoredRuleIds: ['rule-99'],
+      });
       expect(service.lines()).toEqual([]);
     });
 
@@ -556,7 +624,12 @@ describe('Budget Service', () => {
 
       const result = service.openMonth('2026-07');
 
-      expect(result).toEqual({ monthKey: '2026-07', created: 0, skipped: 0, ignoredRuleIds: ['rule-mismatch'] });
+      expect(result).toEqual({
+        monthKey: '2026-07',
+        created: 0,
+        skipped: 0,
+        ignoredRuleIds: ['rule-mismatch'],
+      });
       expect(service.lines()).toEqual([]);
     });
 
@@ -567,7 +640,11 @@ describe('Budget Service', () => {
     describe('garde-fou d’agrégat à l’ouverture', () => {
       it('refuse des règles individuellement sûres qui dépassent ensemble la catégorie, sans rien créer', () => {
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
-          buildRule({ id: 'rule-big', subcategoryId: 'sub-2', amountCents: Number.MAX_SAFE_INTEGER - 100 }),
+          buildRule({
+            id: 'rule-big',
+            subcategoryId: 'sub-2',
+            amountCents: Number.MAX_SAFE_INTEGER - 100,
+          }),
           buildRule({ id: 'rule-over', subcategoryId: 'sub-3', amountCents: 200 }),
         ]);
         const before = service.lines();
@@ -575,13 +652,22 @@ describe('Budget Service', () => {
         expect(() => service.openMonth('2026-07')).toThrow(PlannedAggregateOverflowError);
         expect(service.lines()).toBe(before);
         expect(service.isMonthOpened('2026-07')).toBe(false);
-        expect(service.months().some(month => month.initialized)).toBe(false);
+        expect(service.months().some((month) => month.initialized)).toBe(false);
       });
 
       it('refuse un dépassement du total mensuel des dépenses porté par deux catégories sûres, sans mutation', () => {
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
-          buildRule({ id: 'rule-big', subcategoryId: 'sub-2', amountCents: Number.MAX_SAFE_INTEGER - 100 }),
-          buildRule({ id: 'rule-other', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 200 }),
+          buildRule({
+            id: 'rule-big',
+            subcategoryId: 'sub-2',
+            amountCents: Number.MAX_SAFE_INTEGER - 100,
+          }),
+          buildRule({
+            id: 'rule-other',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 200,
+          }),
         ]);
         const before = service.lines();
 
@@ -595,7 +681,12 @@ describe('Budget Service', () => {
         service.setPlannedAmount('2026-07', 'sub-3', Number.MAX_SAFE_INTEGER - 100);
         const before = service.lines();
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
-          buildRule({ id: 'rule-ok', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 1000 }),
+          buildRule({
+            id: 'rule-ok',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 1000,
+          }),
           buildRule({ id: 'rule-over', subcategoryId: 'sub-2', amountCents: 200 }),
         ]);
 
@@ -608,8 +699,17 @@ describe('Budget Service', () => {
 
       it('accepte exactement Number.MAX_SAFE_INTEGER au total mensuel des dépenses', () => {
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
-          buildRule({ id: 'rule-big', subcategoryId: 'sub-2', amountCents: Number.MAX_SAFE_INTEGER - 100 }),
-          buildRule({ id: 'rule-edge', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 100 }),
+          buildRule({
+            id: 'rule-big',
+            subcategoryId: 'sub-2',
+            amountCents: Number.MAX_SAFE_INTEGER - 100,
+          }),
+          buildRule({
+            id: 'rule-edge',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 100,
+          }),
         ]);
 
         const result = service.openMonth('2026-07');
@@ -622,7 +722,12 @@ describe('Budget Service', () => {
       it('ignore une règle au montant non sûr comme une règle invalide, sans bloquer les autres', () => {
         vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
           buildRule({ id: 'rule-unsafe', subcategoryId: 'sub-2', amountCents: 2 ** 53 }),
-          buildRule({ id: 'rule-ok', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 1000 }),
+          buildRule({
+            id: 'rule-ok',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 1000,
+          }),
         ]);
 
         const result = service.openMonth('2026-07');
@@ -638,14 +743,28 @@ describe('Budget Service', () => {
 
       it('permet d’ouvrir le mois après correction des règles qui avaient été refusées', () => {
         const spy = vi.spyOn(recurringRuleService, 'activeRulesForMonth').mockReturnValue([
-          buildRule({ id: 'rule-big', subcategoryId: 'sub-2', amountCents: Number.MAX_SAFE_INTEGER - 100 }),
-          buildRule({ id: 'rule-over', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 200 }),
+          buildRule({
+            id: 'rule-big',
+            subcategoryId: 'sub-2',
+            amountCents: Number.MAX_SAFE_INTEGER - 100,
+          }),
+          buildRule({
+            id: 'rule-over',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 200,
+          }),
         ]);
         expect(() => service.openMonth('2026-07')).toThrow(PlannedAggregateOverflowError);
 
         spy.mockReturnValue([
           buildRule({ id: 'rule-big', subcategoryId: 'sub-2', amountCents: 85000 }),
-          buildRule({ id: 'rule-over', subcategoryId: 'sub-5', categoryId: 'cat-3', amountCents: 200 }),
+          buildRule({
+            id: 'rule-over',
+            subcategoryId: 'sub-5',
+            categoryId: 'cat-3',
+            amountCents: 200,
+          }),
         ]);
         const result = service.openMonth('2026-07');
 
@@ -666,8 +785,11 @@ describe('Budget Service', () => {
   describe('monthSummary', () => {
     type SummaryAmountKey = 'plannedAmountCents' | 'actualAmountCents' | 'varianceCents';
 
-    const findCategory = (summary: BudgetMonthSummary, categoryId: string): BudgetCategorySummary => {
-      const category = summary.categories.find(item => item.categoryId === categoryId);
+    const findCategory = (
+      summary: BudgetMonthSummary,
+      categoryId: string,
+    ): BudgetCategorySummary => {
+      const category = summary.categories.find((item) => item.categoryId === categoryId);
       if (!category) {
         throw new Error(`Missing category ${categoryId}`);
       }
@@ -679,8 +801,8 @@ describe('Budget Service', () => {
       subcategoryId: string,
     ): BudgetSubcategorySummary => {
       const subcategory = summary.categories
-        .flatMap(category => category.subcategories)
-        .find(item => item.subcategoryId === subcategoryId);
+        .flatMap((category) => category.subcategories)
+        .find((item) => item.subcategoryId === subcategoryId);
       if (!subcategory) {
         throw new Error(`Missing subcategory ${subcategoryId}`);
       }
@@ -716,8 +838,8 @@ describe('Budget Service', () => {
     it('garde toutes les catégories dans l’ordre du CategoryService, y compris cat-4 vide', () => {
       const summary = service.monthSummary();
 
-      expect(summary.categories.map(category => category.categoryId)).toEqual(
-        categoryService.categories().map(category => category.id),
+      expect(summary.categories.map((category) => category.categoryId)).toEqual(
+        categoryService.categories().map((category) => category.id),
       );
       expect(findCategory(summary, 'cat-4')).toEqual({
         categoryId: 'cat-4',
@@ -827,7 +949,7 @@ describe('Budget Service', () => {
       const category = findCategory(service.monthSummary(), 'cat-2');
       const subcategories = category.subcategories;
 
-      expect(subcategories.map(subcategory => subcategory.subcategoryId)).toEqual([
+      expect(subcategories.map((subcategory) => subcategory.subcategoryId)).toEqual([
         'sub-2',
         'sub-3',
         'sub-4',
@@ -870,7 +992,7 @@ describe('Budget Service', () => {
       const clearPlannedFor = (monthKey: string): void => {
         categoryService
           .subcategories()
-          .forEach(subcategory => service.setPlannedAmount(monthKey, subcategory.id, 0));
+          .forEach((subcategory) => service.setPlannedAmount(monthKey, subcategory.id, 0));
       };
 
       it('vaut ouverture + revenus prévus − dépenses prévues quand le résultat est positif', () => {
@@ -994,7 +1116,7 @@ describe('Budget Service', () => {
 
   describe('solde d’ouverture et report', () => {
     const monthOf = (monthKey: string): BudgetMonth | undefined =>
-      service.months().find(month => month.monthKey === monthKey);
+      service.months().find((month) => month.monthKey === monthKey);
 
     it('ouvre juillet sans juin initialisé à 0 et calcule sa clôture réelle', () => {
       service.openMonth('2026-07');

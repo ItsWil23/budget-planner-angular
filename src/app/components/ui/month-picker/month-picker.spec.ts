@@ -159,7 +159,9 @@ describe('MonthPicker', () => {
     click('#end-month');
     const parentListener = vi.fn();
     document.addEventListener('keydown', parentListener);
-    element<HTMLElement>('#end-month').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    element<HTMLElement>('#end-month').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     document.removeEventListener('keydown', parentListener);
     fixture.detectChanges();
 

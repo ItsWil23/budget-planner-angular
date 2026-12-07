@@ -1,4 +1,15 @@
-import { computed, Component, DestroyRef, ElementRef, Injector, afterNextRender, inject, input, output, signal } from '@angular/core';
+import {
+  computed,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,7 +44,16 @@ const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 @Component({
   selector: 'app-recurring-rule-manager',
-  imports: [Modal, MonthPicker, MoneyPipe, NgTemplateOutlet, ReactiveFormsModule, RowMenu, SelectField, TranslocoPipe],
+  imports: [
+    Modal,
+    MonthPicker,
+    MoneyPipe,
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    RowMenu,
+    SelectField,
+    TranslocoPipe,
+  ],
   templateUrl: './recurring-rule-manager.html',
   styleUrl: './recurring-rule-manager.scss',
 })
@@ -66,13 +86,15 @@ export class RecurringRuleManager {
     this.categoryService.getSubcategoriesForCategory(this.selectedCategoryId()),
   );
   protected readonly categoryOptions = computed<SelectFieldOption[]>(() =>
-    this.categories().map(category => ({ value: category.id, label: category.name })),
+    this.categories().map((category) => ({ value: category.id, label: category.name })),
   );
   protected readonly subcategoryOptions = computed<SelectFieldOption[]>(() =>
-    this.subcategories().map(subcategory => ({ value: subcategory.id, label: subcategory.name })),
+    this.subcategories().map((subcategory) => ({ value: subcategory.id, label: subcategory.name })),
   );
   protected readonly effectiveMonthKey = this.monthContext.nextSystemMonthKey;
-  protected readonly effectiveMonthLabel = computed(() => this.formatMonth(this.monthContext.nextSystemMonthKey));
+  protected readonly effectiveMonthLabel = computed(() =>
+    this.formatMonth(this.monthContext.nextSystemMonthKey),
+  );
   protected readonly ruleGroups = computed<RecurringRuleGroup[]>(() => {
     const grouped = new Map<string, RecurringRule[]>();
     for (const rule of this.ruleService.rules()) {
@@ -83,10 +105,16 @@ export class RecurringRuleManager {
 
     return [...grouped.entries()]
       .map(([seriesId, versions]) => {
-        const orderedVersions = [...versions].sort((first, second) => first.startMonth.localeCompare(second.startMonth));
+        const orderedVersions = [...versions].sort((first, second) =>
+          first.startMonth.localeCompare(second.startMonth),
+        );
         const latest = orderedVersions[orderedVersions.length - 1];
-        const categoryName = this.categoryService.categories().find(category => category.id === latest.categoryId)?.name ?? '';
-        const subcategoryName = this.categoryService.subcategories().find(item => item.id === latest.subcategoryId)?.name ?? '';
+        const categoryName =
+          this.categoryService.categories().find((category) => category.id === latest.categoryId)
+            ?.name ?? '';
+        const subcategoryName =
+          this.categoryService.subcategories().find((item) => item.id === latest.subcategoryId)
+            ?.name ?? '';
         return { seriesId, latest, versions: orderedVersions, categoryName, subcategoryName };
       })
       .sort((first, second) => first.latest.label.localeCompare(second.latest.label));
@@ -102,13 +130,17 @@ export class RecurringRuleManager {
   });
 
   constructor() {
-    this.form.controls.categoryId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(categoryId => {
-      this.selectedCategoryId.set(categoryId);
-      this.form.controls.subcategoryId.setValue('');
-    });
-    this.form.controls.endMonth.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(endMonth => {
-      this.endMonthDraft.set(endMonth);
-    });
+    this.form.controls.categoryId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((categoryId) => {
+        this.selectedCategoryId.set(categoryId);
+        this.form.controls.subcategoryId.setValue('');
+      });
+    this.form.controls.endMonth.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((endMonth) => {
+        this.endMonthDraft.set(endMonth);
+      });
   }
 
   protected categoryInvalid(): boolean {
@@ -126,14 +158,18 @@ export class RecurringRuleManager {
   }
 
   protected toggleSeries(seriesId: string): void {
-    this.expandedSeriesId.update(current => current === seriesId ? null : seriesId);
+    this.expandedSeriesId.update((current) => (current === seriesId ? null : seriesId));
   }
 
   protected editFromMenu(rule: RecurringRule): void {
     this.startEdit(rule);
-    afterNextRender(() => this.host.nativeElement.querySelector<HTMLInputElement>('#recurring-rule-label')?.focus(), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLInputElement>('#recurring-rule-label')?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   protected setRuleActiveFromMenu(group: RecurringRuleGroup, active: boolean): void {
@@ -142,7 +178,9 @@ export class RecurringRuleManager {
   }
 
   private menuTrigger(seriesId: string): HTMLButtonElement | null {
-    return this.host.nativeElement.querySelector<HTMLButtonElement>(`[data-menu-trigger="${seriesId}"]`);
+    return this.host.nativeElement.querySelector<HTMLButtonElement>(
+      `[data-menu-trigger="${seriesId}"]`,
+    );
   }
 
   protected saveRule(): void {
@@ -160,7 +198,10 @@ export class RecurringRuleManager {
 
     const dayText = values.dayOfMonth.trim();
     const dayOfMonth = dayText === '' ? undefined : Number(dayText);
-    if (dayOfMonth !== undefined && (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31)) {
+    if (
+      dayOfMonth !== undefined &&
+      (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31)
+    ) {
       this.dayErrorKey.set('budgetMensuel.recurringRules.dayInvalid');
     }
     const endMonthText = values.endMonth.trim();
@@ -202,7 +243,7 @@ export class RecurringRuleManager {
       return;
     }
 
-    const currentRule = this.ruleService.rules().find(rule => rule.id === editingRuleId);
+    const currentRule = this.ruleService.rules().find((rule) => rule.id === editingRuleId);
     if (!currentRule) {
       this.errorKey.set('budgetMensuel.recurringRules.ruleInvalid');
       return;
@@ -262,7 +303,8 @@ export class RecurringRuleManager {
 
   protected ruleStatusKey(rule: RecurringRule): string {
     if (!rule.active) return 'budgetMensuel.recurringRules.inactive';
-    if (rule.startMonth > this.monthContext.systemMonthKey) return 'budgetMensuel.recurringRules.scheduled';
+    if (rule.startMonth > this.monthContext.systemMonthKey)
+      return 'budgetMensuel.recurringRules.scheduled';
     if (rule.endMonth !== undefined && rule.endMonth < this.monthContext.systemMonthKey) {
       return 'budgetMensuel.recurringRules.ended';
     }
@@ -316,23 +358,42 @@ export class RecurringRuleManager {
   }
 
   private hasPreparedOccurrences(seriesId: string): boolean {
-    const versions = new Set(this.ruleService.rules().filter(rule => rule.seriesId === seriesId).map(rule => rule.id));
-    const preparedMonths = new Set(this.budget.months().filter(month => month.initialized).map(month => month.monthKey));
+    const versions = new Set(
+      this.ruleService
+        .rules()
+        .filter((rule) => rule.seriesId === seriesId)
+        .map((rule) => rule.id),
+    );
+    const preparedMonths = new Set(
+      this.budget
+        .months()
+        .filter((month) => month.initialized)
+        .map((month) => month.monthKey),
+    );
     return (
-      this.budget.lines().some(
-        line => preparedMonths.has(line.monthKey) && line.sourceRuleId !== undefined && versions.has(line.sourceRuleId),
-      ) ||
-      this.budget.recurringRuleSuppressions().some(
-        suppression => preparedMonths.has(suppression.monthKey) && suppression.seriesId === seriesId,
-      )
+      this.budget
+        .lines()
+        .some(
+          (line) =>
+            preparedMonths.has(line.monthKey) &&
+            line.sourceRuleId !== undefined &&
+            versions.has(line.sourceRuleId),
+        ) ||
+      this.budget
+        .recurringRuleSuppressions()
+        .some(
+          (suppression) =>
+            preparedMonths.has(suppression.monthKey) && suppression.seriesId === seriesId,
+        )
     );
   }
 
   private formatMonth(monthKey: string): string {
     const [year, month] = monthKey.split('-').map(Number);
-    return new Intl.DateTimeFormat(this.settings().locale, { month: 'long', year: 'numeric' }).format(
-      new Date(year, month - 1, 1),
-    );
+    return new Intl.DateTimeFormat(this.settings().locale, {
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(year, month - 1, 1));
   }
 
   private formatEditableAmount(amountCents: number): string {
@@ -340,7 +401,14 @@ export class RecurringRuleManager {
   }
 
   private resetForm(): void {
-    this.form.reset({ label: '', categoryId: '', subcategoryId: '', amountText: '', dayOfMonth: '', endMonth: '' });
+    this.form.reset({
+      label: '',
+      categoryId: '',
+      subcategoryId: '',
+      amountText: '',
+      dayOfMonth: '',
+      endMonth: '',
+    });
     this.selectedCategoryId.set('');
     this.editingRuleId.set(null);
     this.pendingChange.set(null);

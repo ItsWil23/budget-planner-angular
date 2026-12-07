@@ -11,20 +11,29 @@ import { TopbarActionService } from '../../../services/topbar-action';
 class StubPage {}
 
 @Component({
-  template: '<ng-template #action><button type="button" class="action-button">Ajouter</button></ng-template>',
+  template:
+    '<ng-template #action><button type="button" class="action-button">Ajouter</button></ng-template>',
 })
 class ActionHost {
   readonly action = viewChild.required<TemplateRef<unknown>>('action');
 }
 
 const routes: Routes = [
-  { path: 'dashboard', component: StubPage, data: { titleKey: 'dashboard.title', monthScoped: true } },
+  {
+    path: 'dashboard',
+    component: StubPage,
+    data: { titleKey: 'dashboard.title', monthScoped: true },
+  },
   {
     path: 'budget-mensuel',
     component: StubPage,
     data: { titleKey: 'budgetMensuel.title', monthScoped: true },
   },
-  { path: 'categories', component: StubPage, data: { titleKey: 'categories.title', monthScoped: false } },
+  {
+    path: 'categories',
+    component: StubPage,
+    data: { titleKey: 'categories.title', monthScoped: false },
+  },
   {
     path: 'settings',
     component: StubPage,
@@ -49,7 +58,11 @@ describe('Topbar', () => {
               topbar: { menu: 'Menu' },
               dashboard: { title: 'Dashboard' },
               budgetMensuel: { title: 'Budget Mensuel' },
-              monthSelector: { previous: 'Mois précédent', next: 'Mois suivant', today: "Aujourd'hui" },
+              monthSelector: {
+                previous: 'Mois précédent',
+                next: 'Mois suivant',
+                today: "Aujourd'hui",
+              },
             },
             en: {
               topbar: { menu: 'Menu' },
@@ -173,9 +186,9 @@ describe('Topbar', () => {
   });
 
   it('should declare the month scope on the application routes', () => {
-    const mainRoutes = appRoutes.find(route => route.children)?.children ?? [];
+    const mainRoutes = appRoutes.find((route) => route.children)?.children ?? [];
     const dataOf = (path: string): Record<string, unknown> =>
-      mainRoutes.find(route => route.path === path)?.data ?? {};
+      mainRoutes.find((route) => route.path === path)?.data ?? {};
 
     expect(dataOf('dashboard')['monthScoped']).toBe(true);
     expect(dataOf('transactions')['monthScoped']).toBe(true);
@@ -185,9 +198,9 @@ describe('Topbar', () => {
   });
 
   it('should hide the topbar outside tablet widths on the settings route only', () => {
-    const mainRoutes = appRoutes.find(route => route.children)?.children ?? [];
+    const mainRoutes = appRoutes.find((route) => route.children)?.children ?? [];
     const flagOf = (path: string): unknown =>
-      mainRoutes.find(route => route.path === path)?.data?.['topbarHiddenOutsideTablet'];
+      mainRoutes.find((route) => route.path === path)?.data?.['topbarHiddenOutsideTablet'];
 
     expect(flagOf('settings')).toBe(true);
     expect(flagOf('categories')).toBeUndefined();

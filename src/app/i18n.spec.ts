@@ -8,7 +8,11 @@ const LOCALE_FILES = import.meta.glob('../../public/i18n/*.json', {
 }) as Record<string, string>;
 
 const TEMPLATE_FILES = import.meta.glob(
-  ['./pages/transactions/*.html', './components/ui/transaction-list/*.html', './components/ui/undo-toast/*.html'],
+  [
+    './pages/transactions/*.html',
+    './components/ui/transaction-list/*.html',
+    './components/ui/undo-toast/*.html',
+  ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
 

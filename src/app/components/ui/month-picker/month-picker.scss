@@ -107,7 +107,9 @@
 
 .picker-header {
   display: grid;
-  grid-template-columns: var(--size-touch-min) minmax(0, 1fr) var(--size-touch-min) var(--size-touch-min);
+  grid-template-columns: var(--size-touch-min) minmax(0, 1fr) var(--size-touch-min) var(
+      --size-touch-min
+    );
   align-items: center;
   gap: var(--space-xs);
 }

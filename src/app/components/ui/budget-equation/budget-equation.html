@@ -1,6 +1,8 @@
 <section class="equation" aria-labelledby="budget-equation-title">
   <header class="equation-head">
-    <h2 class="equation-title" id="budget-equation-title">{{ 'budgetMensuel.equation.title' | transloco }}</h2>
+    <h2 class="equation-title" id="budget-equation-title">
+      {{ 'budgetMensuel.equation.title' | transloco }}
+    </h2>
   </header>
   <p class="equation-caption">{{ 'budgetMensuel.equation.caption' | transloco }}</p>
   <div class="equation-body">
@@ -33,12 +35,18 @@
       <div class="equation-term equation-result">
         <span class="equation-operator">=</span>
         <div class="equation-stack">
-          <p class="equation-label">{{ 'budgetMensuel.budgetedClosingBalance.label' | transloco }}</p>
+          <p class="equation-label">
+            {{ 'budgetMensuel.budgetedClosingBalance.label' | transloco }}
+          </p>
           @let closingValue = closing();
           @if (closingValue === 'invalid') {
-            <p class="equation-note equation-note-alert" role="status">{{ 'budgetMensuel.equation.draftInvalid' | transloco }}</p>
+            <p class="equation-note equation-note-alert" role="status">
+              {{ 'budgetMensuel.equation.draftInvalid' | transloco }}
+            </p>
           } @else if (closingValue === null) {
-            <p class="equation-value equation-value-unavailable">{{ 'budgetMensuel.budgetedClosingBalance.unavailable' | transloco }}</p>
+            <p class="equation-value equation-value-unavailable">
+              {{ 'budgetMensuel.budgetedClosingBalance.unavailable' | transloco }}
+            </p>
           } @else {
             <p class="equation-value">{{ closingValue | money: settings() }}</p>
           }
@@ -46,7 +54,10 @@
       </div>
     </div>
 
-    <aside class="equation-secondary" [attr.aria-label]="'budgetMensuel.allocation.unallocated' | transloco">
+    <aside
+      class="equation-secondary"
+      [attr.aria-label]="'budgetMensuel.allocation.unallocated' | transloco"
+    >
       <p class="equation-secondary-item">
         <span class="equation-label">{{ 'budgetMensuel.allocation.unallocated' | transloco }}</span>
         <span class="equation-value">{{ unallocatedCents() | money: settings() }}</span>

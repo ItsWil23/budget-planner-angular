@@ -51,12 +51,12 @@ export function resolveTransactionType(
   input: Pick<TransactionInput, 'categoryId' | 'subcategoryId'>,
   categoryService: CategoryService,
 ): CategoryType {
-  const category = categoryService.categories().find(cat => cat.id === input.categoryId);
+  const category = categoryService.categories().find((cat) => cat.id === input.categoryId);
   if (!category) {
     throw new Error('Category not found');
   }
 
-  const subcategory = categoryService.subcategories().find(sub => sub.id === input.subcategoryId);
+  const subcategory = categoryService.subcategories().find((sub) => sub.id === input.subcategoryId);
   if (!subcategory || subcategory.categoryId !== category.id) {
     throw new Error('Subcategory not in category');
   }
@@ -99,7 +99,7 @@ export class TransactionService {
       createdAt: new Date().toISOString(),
     };
 
-    this._transactions.update(transactions => [...transactions, transaction]);
+    this._transactions.update((transactions) => [...transactions, transaction]);
     return transaction;
   }
 
@@ -121,31 +121,33 @@ export class TransactionService {
       createdAt: current.createdAt,
     };
 
-    this._transactions.update(transactions =>
-      transactions.map(existing => (existing.id === id ? transaction : existing)),
+    this._transactions.update((transactions) =>
+      transactions.map((existing) => (existing.id === id ? transaction : existing)),
     );
     return transaction;
   }
 
   // Retire la transaction `id` et renvoie sa valeur et sa position, pour permettre une restauration
   remove(id: string): RemovedTransaction {
-    const index = this._transactions().findIndex(transaction => transaction.id === id);
+    const index = this._transactions().findIndex((transaction) => transaction.id === id);
     if (index === -1) {
       throw new Error('Transaction not found');
     }
     const transaction = this._transactions()[index];
 
-    this._transactions.update(transactions => transactions.filter(existing => existing.id !== id));
+    this._transactions.update((transactions) =>
+      transactions.filter((existing) => existing.id !== id),
+    );
     return { transaction, index };
   }
 
   // Réinsère une transaction retirée à sa position d'origine
   restore(removed: RemovedTransaction): void {
-    if (this._transactions().some(transaction => transaction.id === removed.transaction.id)) {
+    if (this._transactions().some((transaction) => transaction.id === removed.transaction.id)) {
       throw new Error('Transaction already exists');
     }
 
-    this._transactions.update(transactions => [
+    this._transactions.update((transactions) => [
       ...transactions.slice(0, removed.index),
       removed.transaction,
       ...transactions.slice(removed.index),
@@ -159,7 +161,7 @@ export class TransactionService {
   }
 
   private findOrThrow(id: string): Transaction {
-    const transaction = this._transactions().find(current => current.id === id);
+    const transaction = this._transactions().find((current) => current.id === id);
     if (!transaction) {
       throw new Error('Transaction not found');
     }

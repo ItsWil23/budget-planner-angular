@@ -10,7 +10,14 @@ import { MonthContextService } from '../../services/month-context';
 import { RecurringRuleService } from '../../services/recurring-rule';
 import { SettingsService } from '../../services/settings';
 import { TransactionService } from '../../services/transaction';
-import { BudgetMensuel, buildCategoryColumns, maxColumnsFor, planCategoryColumns, sizeGroupOf, type ColumnSpec } from './budget-mensuel';
+import {
+  BudgetMensuel,
+  buildCategoryColumns,
+  maxColumnsFor,
+  planCategoryColumns,
+  sizeGroupOf,
+  type ColumnSpec,
+} from './budget-mensuel';
 
 const TEST_MONTH = '2026-07';
 const MINUS_SIGN = '\u2212';
@@ -30,11 +37,16 @@ const FR_TRANSLATIONS = {
       plannedUnset: 'Non renseigné',
       editPlanned: 'Modifier le prévu pour {{ name }} ({{ value }})',
       plannedFieldLabel: 'Prévu pour {{ name }}',
-      amountInvalid: 'Montant invalide : saisissez 0 ou un montant d’au moins 0,01 €, avec deux décimales maximum.',
-      amountAggregateOverflow: 'Montant refusé : le total prévu de la catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
+      amountInvalid:
+        'Montant invalide : saisissez 0 ou un montant d’au moins 0,01 €, avec deux décimales maximum.',
+      amountAggregateOverflow:
+        'Montant refusé : le total prévu de la catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
       clearPlanned: 'Effacer le prévu pour {{ name }}',
       shortcuts: 'Accès rapide aux catégories',
-      progress: { label: 'Progression de {{ name }}', value: 'Réel {{ actual }} sur {{ planned }} prévus' },
+      progress: {
+        label: 'Progression de {{ name }}',
+        value: 'Réel {{ actual }} sur {{ planned }} prévus',
+      },
     },
     preparation: {
       title: 'Préparation du mois',
@@ -53,8 +65,8 @@ const FR_TRANSLATIONS = {
       unprepared: 'Mois non préparé',
       automatic: 'Automatique',
       manual: 'Ajusté manuellement',
-      unpreparedHelp: 'Initialiser le mois avec les récurrences actives et le solde d\'ouverture.',
-      adjustHelp: 'Ajuster le solde d\'ouverture manuellement ou revenir au calcul automatique',
+      unpreparedHelp: "Initialiser le mois avec les récurrences actives et le solde d'ouverture.",
+      adjustHelp: "Ajuster le solde d'ouverture manuellement ou revenir au calcul automatique",
       prepare: 'Préparer le mois',
       adjust: 'Ajuster',
       reset: 'Revenir au calcul automatique',
@@ -62,9 +74,11 @@ const FR_TRANSLATIONS = {
       fieldLabel: "Solde d'ouverture ajusté, en euros",
       toggleSign: 'Basculer le signe (positif ou négatif)',
       editHint: 'Entrée enregistre, Échap annule.',
-      amountInvalid: 'Montant invalide : saisissez un montant en euros, avec deux décimales maximum (ex. -12,50).',
+      amountInvalid:
+        'Montant invalide : saisissez un montant en euros, avec deux décimales maximum (ex. -12,50).',
       amountTooLarge: 'Montant trop grand pour être enregistré : saisissez une valeur plus petite.',
-      prepareAggregateOverflow: 'Préparation refusée : les récurrences actives dépassent la capacité de calcul exacte de l’application. Réduisez leurs montants pour préparer le mois.',
+      prepareAggregateOverflow:
+        'Préparation refusée : les récurrences actives dépassent la capacité de calcul exacte de l’application. Réduisez leurs montants pour préparer le mois.',
     },
   },
 };
@@ -84,11 +98,16 @@ const EN_TRANSLATIONS = {
       plannedUnset: 'Not set',
       editPlanned: 'Edit planned amount for {{ name }} ({{ value }})',
       plannedFieldLabel: 'Planned amount for {{ name }}',
-      amountInvalid: 'Invalid amount: enter 0 or an amount of at least €0.01, with at most two decimals.',
-      amountAggregateOverflow: "Amount rejected: the planned total of the category or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
+      amountInvalid:
+        'Invalid amount: enter 0 or an amount of at least €0.01, with at most two decimals.',
+      amountAggregateOverflow:
+        "Amount rejected: the planned total of the category or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
       clearPlanned: 'Clear planned amount for {{ name }}',
       shortcuts: 'Quick access to categories',
-      progress: { label: 'Progress of {{ name }}', value: 'Actual {{ actual }} of {{ planned }} planned' },
+      progress: {
+        label: 'Progress of {{ name }}',
+        value: 'Actual {{ actual }} of {{ planned }} planned',
+      },
     },
     preparation: {
       title: 'Month preparation',
@@ -107,7 +126,8 @@ const EN_TRANSLATIONS = {
       unprepared: 'Month not prepared',
       automatic: 'Automatic',
       manual: 'Adjusted manually',
-      unpreparedHelp: 'Initialise the month with the active recurring rules and the opening balance',
+      unpreparedHelp:
+        'Initialise the month with the active recurring rules and the opening balance',
       adjustHelp: 'Adjust the opening balance manually or return to automatic calculation',
       prepare: 'Prepare month',
       adjust: 'Adjust',
@@ -116,9 +136,11 @@ const EN_TRANSLATIONS = {
       fieldLabel: 'Adjusted opening balance, in euros',
       toggleSign: 'Switch sign (positive or negative)',
       editHint: 'Enter saves, Escape cancels.',
-      amountInvalid: 'Invalid amount: enter an amount in euros, with at most two decimals (e.g. -12.50).',
+      amountInvalid:
+        'Invalid amount: enter an amount in euros, with at most two decimals (e.g. -12.50).',
       amountTooLarge: 'Amount too large to be saved: enter a smaller value.',
-      prepareAggregateOverflow: "Preparation refused: the active recurring lines exceed the application's exact calculation capacity. Reduce their amounts to prepare the month.",
+      prepareAggregateOverflow:
+        "Preparation refused: the active recurring lines exceed the application's exact calculation capacity. Reduce their amounts to prepare the month.",
     },
   },
 };
@@ -130,7 +152,7 @@ describe('BudgetMensuel', () => {
 
   function subcategoryIdOf(type: CategoryType): string {
     const categoryService = TestBed.inject(CategoryService);
-    const category = categoryService.categories().find(item => item.type === type);
+    const category = categoryService.categories().find((item) => item.type === type);
     const subcategory = category
       ? categoryService.getSubcategoriesForCategory(category.id)[0]
       : undefined;
@@ -146,19 +168,22 @@ describe('BudgetMensuel', () => {
 
   /** Montants de l'équation, dans l'ordre : ouverture, revenus, dépenses, clôture, non alloué. */
   function equationValues(): string[] {
-    const cells: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.equation-value');
+    const cells: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.equation-value');
     return Array.from(cells, (cell: HTMLElement) => cell.textContent?.trim() ?? '');
   }
 
   /** Libellés de l'équation, dans le même ordre que `equationValues`. */
   function equationLabels(): string[] {
-    const cells: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.equation-label');
+    const cells: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.equation-label');
     return Array.from(cells, (cell: HTMLElement) => cell.textContent?.trim() ?? '');
   }
 
   /** Opérateurs de l'équation : case d'ouverture vide, puis +, −, =. */
   function equationOperators(): string[] {
-    const cells: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.equation-operator');
+    const cells: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.equation-operator');
     return Array.from(cells, (cell: HTMLElement) => cell.textContent?.trim() ?? '');
   }
 
@@ -206,11 +231,15 @@ describe('BudgetMensuel', () => {
     trigger?.click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('Règles récurrentes');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Règles récurrentes',
+    );
   });
 
   it('places the recurring-rule action first in the preparation actions', () => {
-    const first: HTMLElement | null = fixture.nativeElement.querySelector('.overview-preparation .opening-actions button');
+    const first: HTMLElement | null = fixture.nativeElement.querySelector(
+      '.overview-preparation .opening-actions button',
+    );
 
     expect(first?.getAttribute('data-action')).toBe('manage-recurring-rules');
   });
@@ -227,7 +256,9 @@ describe('BudgetMensuel', () => {
     trigger?.click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('Recurring rules');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Recurring rules',
+    );
   });
 
   it('renders the preparation rail and the equation as sibling islands without nesting', () => {
@@ -240,13 +271,16 @@ describe('BudgetMensuel', () => {
     expect(rail?.parentElement).toBe(overview);
     expect(equationHost?.parentElement).toBe(overview);
     expect(equation?.parentElement).toBe(equationHost);
-    expect(equation?.querySelectorAll('.equation, .opening, .overview-preparation')).toHaveLength(0);
+    expect(equation?.querySelectorAll('.equation, .opening, .overview-preparation')).toHaveLength(
+      0,
+    );
     expect(equation?.querySelectorAll('button, input, select, textarea')).toHaveLength(0);
   });
 
   it('labels the equation island with its visible heading', () => {
     const equation: HTMLElement | null = fixture.nativeElement.querySelector('.equation');
-    const heading: HTMLElement | null = fixture.nativeElement.querySelector('#budget-equation-title');
+    const heading: HTMLElement | null =
+      fixture.nativeElement.querySelector('#budget-equation-title');
 
     expect(equation?.getAttribute('aria-labelledby')).toBe('budget-equation-title');
     expect(heading?.tagName).toBe('H2');
@@ -254,14 +288,15 @@ describe('BudgetMensuel', () => {
   });
 
   it('labels the secondary amount with the unallocated value without repeating the indicative heading', () => {
-    const secondary: HTMLElement | null = fixture.nativeElement.querySelector('.equation-secondary');
+    const secondary: HTMLElement | null =
+      fixture.nativeElement.querySelector('.equation-secondary');
 
     expect(secondary?.getAttribute('aria-label')).toBe('Montant non alloué');
     expect(secondary?.querySelector('h3')).toBeNull();
     expect(secondary?.querySelector('.equation-note')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.equation > .equation-note')?.textContent).toContain(
-      "Montants indicatifs : le mois n'est pas encore préparé.",
-    );
+    expect(
+      fixture.nativeElement.querySelector('.equation > .equation-note')?.textContent,
+    ).toContain("Montants indicatifs : le mois n'est pas encore préparé.");
   });
 
   it('does not open the month automatically', () => {
@@ -276,8 +311,8 @@ describe('BudgetMensuel', () => {
     it('renders zero income and expenses without sign', () => {
       const values = equationValues();
       expect(values).toEqual([expected(0), expected(0), expected(0), expected(0), expected(0)]);
-      expect(values.some(value => value.includes(MINUS_SIGN))).toBe(false);
-      expect(values.some(value => value.startsWith('+'))).toBe(false);
+      expect(values.some((value) => value.includes(MINUS_SIGN))).toBe(false);
+      expect(values.some((value) => value.startsWith('+'))).toBe(false);
     });
   });
 
@@ -324,7 +359,11 @@ describe('BudgetMensuel', () => {
     });
 
     it('keeps the minus sign and the real value on a negative unallocated amount', () => {
-      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 500000);
+      TestBed.inject(BudgetService).setPlannedAmount(
+        TEST_MONTH,
+        subcategoryIdOf('expense'),
+        500000,
+      );
       fixture.detectChanges();
 
       const unallocated = equationValues()[4];
@@ -386,7 +425,7 @@ describe('BudgetMensuel', () => {
       budget.openMonth(TEST_MONTH);
       categoryService
         .subcategories()
-        .forEach(subcategory => budget.setPlannedAmount(TEST_MONTH, subcategory.id, 0));
+        .forEach((subcategory) => budget.setPlannedAmount(TEST_MONTH, subcategory.id, 0));
       budget.setOpeningBalanceOverride(TEST_MONTH, -Number.MAX_SAFE_INTEGER);
       budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 1);
       fixture.detectChanges();
@@ -444,7 +483,6 @@ describe('BudgetMensuel', () => {
       expect(closing?.textContent?.trim()).toBe('Unavailable');
     });
   });
-
 
   describe('table layout', () => {
     const restores: (() => void)[] = [];
@@ -526,12 +564,16 @@ describe('BudgetMensuel', () => {
     }
 
     function textsOf(root: ParentNode | null | undefined, selector: string): string[] {
-      const nodes: HTMLElement[] = root ? Array.from(root.querySelectorAll<HTMLElement>(selector)) : [];
-      return nodes.map(node => node.textContent?.trim() ?? '');
+      const nodes: HTMLElement[] = root
+        ? Array.from(root.querySelectorAll<HTMLElement>(selector))
+        : [];
+      return nodes.map((node) => node.textContent?.trim() ?? '');
     }
 
     function categoryIdOf(type: CategoryType): string {
-      const category = TestBed.inject(CategoryService).categories().find(item => item.type === type);
+      const category = TestBed.inject(CategoryService)
+        .categories()
+        .find((item) => item.type === type);
       if (!category) {
         throw new Error(`No category for type ${type}`);
       }
@@ -539,7 +581,11 @@ describe('BudgetMensuel', () => {
     }
 
     function subcategoryNameOf(id: string): string {
-      return TestBed.inject(CategoryService).subcategories().find(item => item.id === id)?.name ?? '';
+      return (
+        TestBed.inject(CategoryService)
+          .subcategories()
+          .find((item) => item.id === id)?.name ?? ''
+      );
     }
 
     function categoryCount(): number {
@@ -552,7 +598,7 @@ describe('BudgetMensuel', () => {
 
     function lineOf(name: string): HTMLElement | undefined {
       return elementsOf<HTMLElement>('li.line').find(
-        line => line.querySelector('.line-name')?.textContent?.trim() === name,
+        (line) => line.querySelector('.line-name')?.textContent?.trim() === name,
       );
     }
 
@@ -567,11 +613,17 @@ describe('BudgetMensuel', () => {
       }
 
       function rowsByColumn(columns: ColumnSpec<Item>[]): number[][] {
-        return columns.map(column => column.items.map(item => item.rowCount));
+        return columns.map((column) => column.items.map((item) => item.rowCount));
       }
 
       it('maps row counts to size groups at the boundaries', () => {
-        expect([0, 5, 6, 10, 11].map(sizeGroupOf)).toEqual(['small', 'small', 'medium', 'medium', 'large']);
+        expect([0, 5, 6, 10, 11].map(sizeGroupOf)).toEqual([
+          'small',
+          'small',
+          'medium',
+          'medium',
+          'large',
+        ]);
       });
 
       it('packs at most three small categories per column', () => {
@@ -598,7 +650,7 @@ describe('BudgetMensuel', () => {
           { id: 'first', rowCount: 12 },
           { id: 'second', rowCount: 12 },
         ]);
-        expect(columns.map(column => column.items[0].id)).toEqual(['first', 'second']);
+        expect(columns.map((column) => column.items[0].id)).toEqual(['first', 'second']);
       });
 
       it('orders groups small, then medium, then large', () => {
@@ -607,16 +659,16 @@ describe('BudgetMensuel', () => {
           { id: 'medium', rowCount: 6 },
           { id: 'small', rowCount: 2 },
         ]);
-        expect(columns.map(column => column.size)).toEqual(['small', 'medium', 'large']);
+        expect(columns.map((column) => column.size)).toEqual(['small', 'medium', 'large']);
       });
 
       it('never produces an empty column and keeps every category', () => {
         const source = itemsOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19);
         const columns = buildCategoryColumns(source);
-        expect(columns.every(column => column.items.length > 0)).toBe(true);
+        expect(columns.every((column) => column.items.length > 0)).toBe(true);
         expect(
           columns.every(
-            column => column.rows === column.items.reduce((sum, item) => sum + item.rowCount, 0),
+            (column) => column.rows === column.items.reduce((sum, item) => sum + item.rowCount, 0),
           ),
         ).toBe(true);
         expect(columns.reduce((sum, column) => sum + column.items.length, 0)).toBe(source.length);
@@ -632,22 +684,27 @@ describe('BudgetMensuel', () => {
 
         for (let round = 0; round < 200; round += 1) {
           const count = 1 + (round % 30);
-          const source = Array.from({ length: count }, (_, index) => ({ id: `item-${index}`, rowCount: nextRowCount() }));
+          const source = Array.from({ length: count }, (_, index) => ({
+            id: `item-${index}`,
+            rowCount: nextRowCount(),
+          }));
           const columns = buildCategoryColumns(source);
 
           expect(columns.reduce((sum, column) => sum + column.items.length, 0)).toBe(count);
-          expect(columns.every(column => column.items.length > 0)).toBe(true);
-          expect(columns.map(column => RANK[column.size])).toEqual(
-            [...columns.map(column => RANK[column.size])].sort((a, b) => a - b),
+          expect(columns.every((column) => column.items.length > 0)).toBe(true);
+          expect(columns.map((column) => RANK[column.size])).toEqual(
+            [...columns.map((column) => RANK[column.size])].sort((a, b) => a - b),
           );
           for (const column of columns) {
-            expect(new Set(column.items.map(item => sizeGroupOf(item.rowCount))).size).toBe(1);
+            expect(new Set(column.items.map((item) => sizeGroupOf(item.rowCount))).size).toBe(1);
             if (column.size === 'large') expect(column.items).toHaveLength(1);
             if (column.size === 'small') expect(column.items.length).toBeLessThanOrEqual(3);
             if (column.size === 'medium') expect(column.items.length).toBeLessThanOrEqual(2);
             if (column.items.length > 1) expect(column.rows).toBeLessThanOrEqual(18);
           }
-          const large = columns.filter(column => column.size === 'large').map(column => column.rows);
+          const large = columns
+            .filter((column) => column.size === 'large')
+            .map((column) => column.rows);
           expect(large).toEqual([...large].sort((a, b) => a - b));
         }
       });
@@ -660,7 +717,11 @@ describe('BudgetMensuel', () => {
         const plan = planCategoryColumns(itemsOf(1, 1, 1, 1, 6, 6, 6, 6), 3);
         expect(plan.mode).toBe('columns');
         if (plan.mode === 'columns') {
-          expect(rowsByColumn(plan.columns)).toEqual([[1, 1, 1, 1], [6, 6], [6, 6]]);
+          expect(rowsByColumn(plan.columns)).toEqual([
+            [1, 1, 1, 1],
+            [6, 6],
+            [6, 6],
+          ]);
         }
       });
 
@@ -668,8 +729,8 @@ describe('BudgetMensuel', () => {
         const plan = planCategoryColumns(itemsOf(12, 13, 14), 3);
         expect(plan.mode).toBe('columns');
         if (plan.mode === 'columns') {
-          expect(plan.columns.map(column => column.size)).toEqual(['large', 'large', 'large']);
-          expect(plan.columns.every(column => column.items.length === 1)).toBe(true);
+          expect(plan.columns.map((column) => column.size)).toEqual(['large', 'large', 'large']);
+          expect(plan.columns.every((column) => column.items.length === 1)).toBe(true);
         }
       });
 
@@ -694,22 +755,27 @@ describe('BudgetMensuel', () => {
         for (let round = 0; round < 200; round += 1) {
           const count = 1 + (round % 25);
           const maxColumns = 2 + (round % 4);
-          const source = Array.from({ length: count }, (_, index) => ({ id: `item-${index}`, rowCount: nextRowCount() }));
+          const source = Array.from({ length: count }, (_, index) => ({
+            id: `item-${index}`,
+            rowCount: nextRowCount(),
+          }));
           const plan = planCategoryColumns(source, maxColumns);
           const columns = buildCategoryColumns(source);
-          const largeCount = columns.filter(column => column.size === 'large').length;
-          const groupCount = new Set(columns.filter(column => column.size !== 'large').map(column => column.size)).size;
+          const largeCount = columns.filter((column) => column.size === 'large').length;
+          const groupCount = new Set(
+            columns.filter((column) => column.size !== 'large').map((column) => column.size),
+          ).size;
 
           expect(plan.mode === 'balanced').toBe(largeCount + groupCount > maxColumns);
           if (plan.mode === 'columns') {
             expect(plan.columns.length).toBeLessThanOrEqual(maxColumns);
             expect(plan.columns.reduce((sum, column) => sum + column.items.length, 0)).toBe(count);
-            expect(plan.columns.every(column => column.items.length > 0)).toBe(true);
-            expect(plan.columns.map(column => RANK[column.size])).toEqual(
-              [...plan.columns.map(column => RANK[column.size])].sort((a, b) => a - b),
+            expect(plan.columns.every((column) => column.items.length > 0)).toBe(true);
+            expect(plan.columns.map((column) => RANK[column.size])).toEqual(
+              [...plan.columns.map((column) => RANK[column.size])].sort((a, b) => a - b),
             );
             for (const column of plan.columns) {
-              expect(new Set(column.items.map(item => sizeGroupOf(item.rowCount))).size).toBe(1);
+              expect(new Set(column.items.map((item) => sizeGroupOf(item.rowCount))).size).toBe(1);
               if (column.size === 'large') expect(column.items).toHaveLength(1);
             }
           }
@@ -737,7 +803,9 @@ describe('BudgetMensuel', () => {
         const columns = elementsOf<HTMLElement>('.column');
         const grid = elementOf<HTMLElement>('.columns');
         expect(grid?.style.getPropertyValue('--column-count')).toBe(String(columns.length));
-        expect(columns.every(column => column.querySelectorAll('article.card').length > 0)).toBe(true);
+        expect(columns.every((column) => column.querySelectorAll('article.card').length > 0)).toBe(
+          true,
+        );
         expect(
           columns.reduce((sum, column) => sum + column.querySelectorAll('article.card').length, 0),
         ).toBe(categoryCount());
@@ -758,7 +826,9 @@ describe('BudgetMensuel', () => {
 
       it('keeps the two-column grid at 1280 px and falls back just below two 320 px columns', () => {
         renderWith({ desktop: true, width: 936 });
-        expect(elementOf<HTMLElement>('.columns')?.style.getPropertyValue('--column-count')).toBe('2');
+        expect(elementOf<HTMLElement>('.columns')?.style.getPropertyValue('--column-count')).toBe(
+          '2',
+        );
 
         renderWith({ desktop: true, width: 655 });
         expect(elementOf('.columns')).toBeNull();
@@ -807,7 +877,9 @@ describe('BudgetMensuel', () => {
 
       it('renders three columns: the small categories, then one large category per column', () => {
         const columns = elementsOf<HTMLElement>('.column');
-        expect(elementOf<HTMLElement>('.columns')?.style.getPropertyValue('--column-count')).toBe('3');
+        expect(elementOf<HTMLElement>('.columns')?.style.getPropertyValue('--column-count')).toBe(
+          '3',
+        );
         expect(columns).toHaveLength(3);
         expect(textsOf(columns[0], '.card-name')).toEqual(['Petite A', 'Petite B']);
         expect(textsOf(columns[1], '.card-name')).toEqual(['Grande A']);
@@ -825,7 +897,9 @@ describe('BudgetMensuel', () => {
 
       it('leaves no column empty', () => {
         const columns = elementsOf<HTMLElement>('.column');
-        expect(columns.every(column => column.querySelectorAll('article.card').length > 0)).toBe(true);
+        expect(columns.every((column) => column.querySelectorAll('article.card').length > 0)).toBe(
+          true,
+        );
       });
 
       it('only uses the three-column grid when three columns of 320 px fit in the host width', () => {
@@ -848,14 +922,16 @@ describe('BudgetMensuel', () => {
       it('opens every card on first render', () => {
         const cards = elementsOf<HTMLDetailsElement>('details.card');
         expect(cards).toHaveLength(categoryCount());
-        expect(cards.every(card => card.open)).toBe(true);
+        expect(cards.every((card) => card.open)).toBe(true);
       });
 
       it('keeps each category name whole in its clamped text element', () => {
         const names = elementsOf<HTMLElement>('.card-head .card-name');
         expect(elementsOf('.card-head .card-name-text')).toHaveLength(categoryCount());
         for (const name of names) {
-          expect(name.querySelector('.card-name-text')?.textContent?.trim()).toBe(name.textContent?.trim());
+          expect(name.querySelector('.card-name-text')?.textContent?.trim()).toBe(
+            name.textContent?.trim(),
+          );
         }
       });
 
@@ -871,8 +947,8 @@ describe('BudgetMensuel', () => {
         const nav = elementOf('nav.shortcuts-nav');
         expect(nav?.getAttribute('aria-label')).toBeTruthy();
         const shortcuts = elementsOf<HTMLAnchorElement>('a.shortcut');
-        expect(shortcuts.every(link => link.closest('nav') === nav)).toBe(true);
-        expect(shortcuts.every(link => link.getAttribute('href')?.startsWith('#'))).toBe(true);
+        expect(shortcuts.every((link) => link.closest('nav') === nav)).toBe(true);
+        expect(shortcuts.every((link) => link.getAttribute('href')?.startsWith('#'))).toBe(true);
       });
 
       it('toggles a card when its summary is tapped', () => {
@@ -905,7 +981,9 @@ describe('BudgetMensuel', () => {
         renderMobile();
         const card = cardOf('empty-category');
         expect(card?.querySelector('.lines')).toBeNull();
-        expect(textsOf(card, 'p.note')).toEqual(['À compléter : aucune sous-catégorie configurée.']);
+        expect(textsOf(card, 'p.note')).toEqual([
+          'À compléter : aucune sous-catégorie configurée.',
+        ]);
       });
 
       it('formats expense card totals and line amounts as positive values through MoneyPipe', () => {
@@ -917,25 +995,35 @@ describe('BudgetMensuel', () => {
       });
 
       it('keeps the plus sign on positive income card totals and line amounts', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('income'),
+          300000,
+        );
         renderMobile();
         const summary = TestBed.inject(BudgetService).monthSummary();
-        const incomeCategory = summary.categories.find(item => item.categoryId === categoryIdOf('income'));
+        const incomeCategory = summary.categories.find(
+          (item) => item.categoryId === categoryIdOf('income'),
+        );
         const incomeLine = incomeCategory?.subcategories.find(
-          item => item.subcategoryId === subcategoryIdOf('income'),
+          (item) => item.subcategoryId === subcategoryIdOf('income'),
         );
         const card = cardOf(categoryIdOf('income'));
         expect(textsOf(card, '.total-value')[0]).toBe(
           expected(incomeCategory?.plannedAmountCents ?? 0, 'income'),
         );
-        expect(textsOf(lineOf(subcategoryNameOf(subcategoryIdOf('income'))), '.amount-value')[0]).toBe(
-          expected(incomeLine?.plannedAmountCents ?? 0, 'income'),
-        );
+        expect(
+          textsOf(lineOf(subcategoryNameOf(subcategoryIdOf('income'))), '.amount-value')[0],
+        ).toBe(expected(incomeLine?.plannedAmountCents ?? 0, 'income'));
         expect(textsOf(card, '.total-value')[0].startsWith('+')).toBe(true);
       });
 
       it('updates card totals when a planned amount changes', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 200000);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          200000,
+        );
         fixture.detectChanges();
         expect(textsOf(cardOf(categoryIdOf('expense')), '.total-value')[0]).toBe(expected(200000));
       });
@@ -953,8 +1041,8 @@ describe('BudgetMensuel', () => {
         renderMobile();
         const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
         const labels = Array.from(line?.querySelectorAll<HTMLElement>('.amount-label') ?? []);
-        expect(labels.map(label => label.textContent?.trim())).toEqual(['Prévu', 'Réel']);
-        expect(labels.every(label => label.classList.contains('visually-hidden'))).toBe(true);
+        expect(labels.map((label) => label.textContent?.trim())).toEqual(['Prévu', 'Réel']);
+        expect(labels.every((label) => label.classList.contains('visually-hidden'))).toBe(true);
       });
 
       it('aligns the card head and the lines on the same track template', () => {
@@ -971,16 +1059,27 @@ describe('BudgetMensuel', () => {
       it('renders the English table labels after switching language', () => {
         TestBed.inject(TranslocoService).setActiveLang('en');
         fixture.detectChanges();
-        expect(elementOf('section.table-section')?.getAttribute('aria-label')).toBe('Category tracking');
-        expect(elementOf('.shortcuts-nav')?.getAttribute('aria-label')).toBe('Quick access to categories');
-        expect(textsOf(cardOf(categoryIdOf('expense')), '.total-label')).toEqual(['Planned', 'Actual']);
+        expect(elementOf('section.table-section')?.getAttribute('aria-label')).toBe(
+          'Category tracking',
+        );
+        expect(elementOf('.shortcuts-nav')?.getAttribute('aria-label')).toBe(
+          'Quick access to categories',
+        );
+        expect(textsOf(cardOf(categoryIdOf('expense')), '.total-label')).toEqual([
+          'Planned',
+          'Actual',
+        ]);
       });
     });
 
     describe('line progress', () => {
       beforeEach(() => {
         // Mock data already spends 850 € on this subcategory this month.
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          100000,
+        );
       });
 
       function addActual(amountCents: number): void {
@@ -998,7 +1097,11 @@ describe('BudgetMensuel', () => {
       }
 
       it('reports under-consumption below 80 percent of the planned amount', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 170000);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          170000,
+        );
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
@@ -1012,12 +1115,18 @@ describe('BudgetMensuel', () => {
       it('reports on-track consumption between 80 and 100 percent', () => {
         renderMobile();
         const line = expenseLine();
-        expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('85');
+        expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+          '85',
+        );
         expect(line?.querySelector('.fill')?.classList.contains('on-track')).toBe(true);
       });
 
       it('reports overspending and caps the progress value at 100', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 50000);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          50000,
+        );
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
@@ -1046,9 +1155,13 @@ describe('BudgetMensuel', () => {
 
         function incomeActualCents(): number {
           const summary = TestBed.inject(BudgetService).monthSummary();
-          const category = summary.categories.find(item => item.categoryId === categoryIdOf('income'));
-          return category?.subcategories.find(item => item.subcategoryId === subcategoryIdOf('income'))
-            ?.actualAmountCents ?? 0;
+          const category = summary.categories.find(
+            (item) => item.categoryId === categoryIdOf('income'),
+          );
+          return (
+            category?.subcategories.find((item) => item.subcategoryId === subcategoryIdOf('income'))
+              ?.actualAmountCents ?? 0
+          );
         }
 
         function setIncomeConsumption(rate: number): void {
@@ -1074,7 +1187,9 @@ describe('BudgetMensuel', () => {
         it('shows an under-received income in the red tone', () => {
           setIncomeConsumption(0.5);
           const line = incomeLine();
-          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('50');
+          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '50',
+          );
           expect(line?.querySelector('.fill')?.classList.contains('over')).toBe(true);
           expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(false);
         });
@@ -1082,24 +1197,31 @@ describe('BudgetMensuel', () => {
         it('keeps the amber tone for an on-track income', () => {
           setIncomeConsumption(0.9);
           const line = incomeLine();
-          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('90');
+          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '90',
+          );
           expect(line?.querySelector('.fill')?.classList.contains('on-track')).toBe(true);
         });
 
         it('shows an over-received income in the green tone', () => {
           setIncomeConsumption(2);
           const line = incomeLine();
-          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('100');
+          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '100',
+          );
           expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(true);
           expect(line?.querySelector('.fill')?.classList.contains('over')).toBe(false);
         });
       });
-
     });
 
     describe('inline planned edit', () => {
       beforeEach(() => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 1050);
+        TestBed.inject(BudgetService).setPlannedAmount(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          1050,
+        );
         renderMobile();
       });
 
@@ -1183,12 +1305,16 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = '90071992547409.91';
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), Number.MAX_SAFE_INTEGER);
+        expect(spy).toHaveBeenCalledWith(
+          TEST_MONTH,
+          subcategoryIdOf('expense'),
+          Number.MAX_SAFE_INTEGER,
+        );
         expect(plannedInput()).toBeNull();
         expect(plannedButton()?.textContent?.trim()).toBe(expected(Number.MAX_SAFE_INTEGER));
       });
 
-      it.each(['', '0', '0,00'])('removes the planned amount when the draft is %j', raw => {
+      it.each(['', '0', '0,00'])('removes the planned amount when the draft is %j', (raw) => {
         const spy = spyOnSetPlannedAmount();
         const input = openEditor();
         input.value = raw;
@@ -1197,21 +1323,29 @@ describe('BudgetMensuel', () => {
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
       });
 
-      it.each(['-5', '-0', '-0,01', 'abc', '0,001', '1,2,3', '.5', '1.234', '12,345', '90071992547409.92'])(
-        'rejects the draft %j without saving',
-        raw => {
-          const spy = spyOnSetPlannedAmount();
-          const input = openEditor();
-          input.value = raw;
-          press(input, 'Enter');
-          expect(spy).not.toHaveBeenCalled();
-          expect(plannedInput()?.value).toBe(raw);
-          expect(plannedInput()?.getAttribute('aria-invalid')).toBe('true');
-          expect(elementOf<HTMLElement>('[role="alert"]')?.textContent?.trim()).toBe(
-            'Montant invalide : saisissez 0 ou un montant d’au moins 0,01 €, avec deux décimales maximum.',
-          );
-        },
-      );
+      it.each([
+        '-5',
+        '-0',
+        '-0,01',
+        'abc',
+        '0,001',
+        '1,2,3',
+        '.5',
+        '1.234',
+        '12,345',
+        '90071992547409.92',
+      ])('rejects the draft %j without saving', (raw) => {
+        const spy = spyOnSetPlannedAmount();
+        const input = openEditor();
+        input.value = raw;
+        press(input, 'Enter');
+        expect(spy).not.toHaveBeenCalled();
+        expect(plannedInput()?.value).toBe(raw);
+        expect(plannedInput()?.getAttribute('aria-invalid')).toBe('true');
+        expect(elementOf<HTMLElement>('[role="alert"]')?.textContent?.trim()).toBe(
+          'Montant invalide : saisissez 0 ou un montant d’au moins 0,01 €, avec deux décimales maximum.',
+        );
+      });
 
       it('keeps the editor open with the localized error when the aggregate would overflow, without throwing', () => {
         const budget = TestBed.inject(BudgetService);
@@ -1282,12 +1416,16 @@ describe('BudgetMensuel', () => {
       it('labels the controls in French and English', async () => {
         const name = subcategoryNameOf(subcategoryIdOf('expense'));
         const value = expected(1050);
-        expect(plannedButton()?.getAttribute('aria-label')).toBe(`Modifier le prévu pour ${name} (${value})`);
+        expect(plannedButton()?.getAttribute('aria-label')).toBe(
+          `Modifier le prévu pour ${name} (${value})`,
+        );
 
         TestBed.inject(TranslocoService).setActiveLang('en');
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(plannedButton()?.getAttribute('aria-label')).toBe(`Edit planned amount for ${name} (${value})`);
+        expect(plannedButton()?.getAttribute('aria-label')).toBe(
+          `Edit planned amount for ${name} (${value})`,
+        );
 
         TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
         fixture.detectChanges();
@@ -1363,7 +1501,9 @@ describe('BudgetMensuel', () => {
       it('cancels on Escape from the clear control without saving the draft', async () => {
         const spy = spyOnSetPlannedAmount();
         openEditor();
-        clearButton()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        clearButton()?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
         fixture.detectChanges();
         await fixture.whenStable();
         expect(spy).not.toHaveBeenCalled();
@@ -1384,7 +1524,9 @@ describe('BudgetMensuel', () => {
         const label = plannedButton()?.querySelector<HTMLElement>('.amount-value');
         expect(label).not.toBeNull();
         expect(getComputedStyle(label as HTMLElement).whiteSpace).toBe('nowrap');
-        expect(getComputedStyle(plannedButton() as HTMLButtonElement).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(getComputedStyle(plannedButton() as HTMLButtonElement).backgroundColor).toBe(
+          'rgba(0, 0, 0, 0)',
+        );
       });
 
       it('extends the planned button past its track so the amount text aligns with the card head', () => {
@@ -1494,7 +1636,9 @@ describe('BudgetMensuel', () => {
     }
 
     function monthOf(monthKey: string) {
-      return TestBed.inject(BudgetService).months().find(month => month.monthKey === monthKey);
+      return TestBed.inject(BudgetService)
+        .months()
+        .find((month) => month.monthKey === monthKey);
     }
 
     describe('layout and accessibility', () => {
@@ -1514,7 +1658,7 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         const section = openingSection();
         expect(section?.querySelector('.opening-help')?.textContent?.trim()).toBe(
-          'Ajuster le solde d\'ouverture manuellement ou revenir au calcul automatique',
+          "Ajuster le solde d'ouverture manuellement ou revenir au calcul automatique",
         );
         expect(adjustButton()?.getAttribute('type')).toBe('button');
         expect(adjustButton()?.textContent?.trim().length).toBeGreaterThan(0);
@@ -1563,7 +1707,9 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(openingSection()?.querySelector('h2')?.textContent?.trim()).toBe('Month preparation');
+        expect(openingSection()?.querySelector('h2')?.textContent?.trim()).toBe(
+          'Month preparation',
+        );
         expect(statusText()).toBe('Month not prepared');
         expect(prepareButton()?.textContent?.trim()).toBe('Prepare month');
       });
@@ -1600,7 +1746,13 @@ describe('BudgetMensuel', () => {
         expect(TestBed.inject(BudgetService).isMonthOpened(TEST_MONTH)).toBe(true);
         expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe('Non renseigné');
         expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe('Non renseigné');
-        expect(equationValues()).toEqual([expected(0), expected(0), expected(0), expected(0), expected(0)]);
+        expect(equationValues()).toEqual([
+          expected(0),
+          expected(0),
+          expected(0),
+          expected(0),
+          expected(0),
+        ]);
       });
     });
 
@@ -1633,7 +1785,9 @@ describe('BudgetMensuel', () => {
       }
 
       beforeEach(() => {
-        vi.spyOn(TestBed.inject(RecurringRuleService), 'activeRulesForMonth').mockReturnValue(overflowingRules());
+        vi.spyOn(TestBed.inject(RecurringRuleService), 'activeRulesForMonth').mockReturnValue(
+          overflowingRules(),
+        );
       });
 
       it('keeps the month unprepared, shows the dedicated alert and does not throw', async () => {
@@ -1708,9 +1862,13 @@ describe('BudgetMensuel', () => {
       it('places the opening editor inside the equation only, and shows the opening value once', () => {
         openEditor();
 
-        expect(fixture.nativeElement.querySelector('.equation-formula input.opening-input')).not.toBeNull();
+        expect(
+          fixture.nativeElement.querySelector('.equation-formula input.opening-input'),
+        ).not.toBeNull();
         expect(fixture.nativeElement.querySelector('.overview-preparation input')).toBeNull();
-        expect(fixture.nativeElement.querySelectorAll('.equation-formula .equation-value')).toHaveLength(3);
+        expect(
+          fixture.nativeElement.querySelectorAll('.equation-formula .equation-value'),
+        ).toHaveLength(3);
       });
 
       describe('closing preview while editing the opening balance', () => {
@@ -1722,27 +1880,37 @@ describe('BudgetMensuel', () => {
         }
 
         function closingText(): string {
-          return fixture.nativeElement.querySelector('.equation-result .equation-value')?.textContent?.trim() ?? '';
+          return (
+            fixture.nativeElement
+              .querySelector('.equation-result .equation-value')
+              ?.textContent?.trim() ?? ''
+          );
         }
 
         it.each([
           { raw: '12,5', cents: 1250 },
           { raw: '0', cents: 0 },
           { raw: '-3', cents: -300 },
-        ])('recomputes the closing balance from the draft "$raw" in real time', ({ raw, cents }) => {
-          typeDraft(raw);
-          const summary = TestBed.inject(BudgetService).monthSummary();
-          const flowCents = summary.incomePlannedCents - summary.expensePlannedCents;
+        ])(
+          'recomputes the closing balance from the draft "$raw" in real time',
+          ({ raw, cents }) => {
+            typeDraft(raw);
+            const summary = TestBed.inject(BudgetService).monthSummary();
+            const flowCents = summary.incomePlannedCents - summary.expensePlannedCents;
 
-          expect(closingText()).toBe(expected(cents + flowCents));
-        });
+            expect(closingText()).toBe(expected(cents + flowCents));
+          },
+        );
 
         it('shows the invalid-draft alert instead of a closing value for an incomplete entry', () => {
           typeDraft('abc');
 
-          const alert: HTMLElement | null = fixture.nativeElement.querySelector('.equation-note-alert');
+          const alert: HTMLElement | null =
+            fixture.nativeElement.querySelector('.equation-note-alert');
           expect(alert?.getAttribute('role')).toBe('status');
-          expect(fixture.nativeElement.querySelector('.equation-result .equation-value')).toBeNull();
+          expect(
+            fixture.nativeElement.querySelector('.equation-result .equation-value'),
+          ).toBeNull();
         });
 
         it('restores the saved closing balance when the draft is cancelled', () => {
@@ -1754,7 +1922,9 @@ describe('BudgetMensuel', () => {
           press(input, 'Escape');
 
           expect(spy).not.toHaveBeenCalled();
-          expect(fixture.nativeElement.querySelector('.equation-formula input.opening-input')).toBeNull();
+          expect(
+            fixture.nativeElement.querySelector('.equation-formula input.opening-input'),
+          ).toBeNull();
           expect(closingText()).toBe(expected(budgetedClosingCents() ?? 0));
         });
       });
@@ -1824,7 +1994,7 @@ describe('BudgetMensuel', () => {
 
       it.each(['', 'abc', '1.234', '-', '12,345'])(
         'rejects "%s" with a localised error without calling the service',
-        async raw => {
+        async (raw) => {
           const spy = spyOnSetOpeningBalanceOverride();
           const input = openEditor();
           input.value = raw;
@@ -1846,27 +2016,30 @@ describe('BudgetMensuel', () => {
         { label: 'a negative input that overflows to -Infinity', raw: `-${'9'.repeat(400)}` },
         { label: 'a finite amount whose cents are not a safe integer', raw: `1${'0'.repeat(300)}` },
         { label: 'an amount whose cents exceed the safe integer range', raw: '90071992547410' },
-        { label: 'a decimal amount whose exact cents exceed the safe integer range', raw: '90071992547409.92' },
-        { label: 'a negative decimal amount whose exact cents exceed the safe integer range', raw: '-90071992547409.92' },
-      ])(
-        'rejects $label with a localised error without calling the service',
-        async ({ raw }) => {
-          const spy = spyOnSetOpeningBalanceOverride();
-          const input = openEditor();
-          input.value = raw;
-          press(input, 'Enter');
-          await fixture.whenStable();
-
-          expect(spy).not.toHaveBeenCalled();
-          expect(openingInput()).not.toBeNull();
-          expect(openingInput()?.value).toBe(raw);
-          expect(openingInput()?.getAttribute('aria-invalid')).toBe('true');
-          expect(errorElement()?.getAttribute('role')).toBe('alert');
-          expect(errorElement()?.textContent?.trim()).toBe(
-            'Montant trop grand pour être enregistré : saisissez une valeur plus petite.',
-          );
+        {
+          label: 'a decimal amount whose exact cents exceed the safe integer range',
+          raw: '90071992547409.92',
         },
-      );
+        {
+          label: 'a negative decimal amount whose exact cents exceed the safe integer range',
+          raw: '-90071992547409.92',
+        },
+      ])('rejects $label with a localised error without calling the service', async ({ raw }) => {
+        const spy = spyOnSetOpeningBalanceOverride();
+        const input = openEditor();
+        input.value = raw;
+        press(input, 'Enter');
+        await fixture.whenStable();
+
+        expect(spy).not.toHaveBeenCalled();
+        expect(openingInput()).not.toBeNull();
+        expect(openingInput()?.value).toBe(raw);
+        expect(openingInput()?.getAttribute('aria-invalid')).toBe('true');
+        expect(errorElement()?.getAttribute('role')).toBe('alert');
+        expect(errorElement()?.textContent?.trim()).toBe(
+          'Montant trop grand pour être enregistré : saisissez une valeur plus petite.',
+        );
+      });
 
       it.each([
         { raw: '90071992547409', cents: 9007199254740900 },
@@ -1934,7 +2107,9 @@ describe('BudgetMensuel', () => {
         expect(statusText()).toBe('Automatic');
         expect(adjustButton()?.textContent?.trim()).toBe('Adjust');
         expect(fixture.nativeElement.querySelector('.equation-note')).toBeNull();
-        expect(fixture.nativeElement.querySelector('.equation-secondary')?.getAttribute('aria-label')).toBe('Unallocated amount');
+        expect(
+          fixture.nativeElement.querySelector('.equation-secondary')?.getAttribute('aria-label'),
+        ).toBe('Unallocated amount');
         const input = openEditor();
         expect(input.getAttribute('aria-label')).toBe('Adjusted opening balance, in euros');
         expect(signButton()?.getAttribute('aria-label')).toBe('Switch sign (positive or negative)');
@@ -1942,4 +2117,3 @@ describe('BudgetMensuel', () => {
     });
   });
 });
-

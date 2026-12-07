@@ -10,6 +10,6 @@ export class SettingsService {
   readonly settings = this._settings.asReadonly();
 
   updateSettings(settings: Partial<UserSettings>): void {
-    this._settings.update(current => ({ ...current, ...settings }));
+    this._settings.update((current) => ({ ...current, ...settings }));
   }
 }

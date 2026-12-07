@@ -66,11 +66,15 @@ npm start         # ng serve — serveur de développement
 npm run build     # build de production
 npm test          # ng test (Vitest), mode interactif
 npm run lint      # angular-eslint, utilisée en fin de tâche
+npm run format    # Prettier, réécrit les fichiers
+npm run format:check     # vérification du formatage, utilisée en fin de tâche
 npx ng test --no-watch   # validation non interactive, utilisée en fin de tâche
 ```
 
-La CI (GitHub Actions) exécute `npm run lint`, `npx ng test --no-watch` et `npm run build` sur chaque PR : une PR ne
-se présente pas comme prête si la CI est rouge.
+Avant chaque commit, l'agent lance `npm run format` (la CI rejette tout fichier non formaté).
+
+La CI (GitHub Actions) exécute `npm run lint`, `npm run format:check`, `npx ng test --no-watch` et `npm run build`
+sur chaque PR : une PR ne se présente pas comme prête si la CI est rouge.
 
 ## Exécution des commandes
 

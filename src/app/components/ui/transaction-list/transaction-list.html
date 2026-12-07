@@ -43,7 +43,9 @@
                 @if (isExpanded(tx.id)) {
                   <span class="detail-category">{{ getCategoryById(tx.categoryId).name }}</span>
                 }
-                <span class="detail-subcategory">{{ getSubcategoryById(tx.subcategoryId).name }}</span>
+                <span class="detail-subcategory">{{
+                  getSubcategoryById(tx.subcategoryId).name
+                }}</span>
               </div>
             </div>
           </div>
@@ -51,7 +53,9 @@
         <td class="category-cell">{{ getCategoryById(tx.categoryId).name }}</td>
         <td class="subcategory-cell">{{ getSubcategoryById(tx.subcategoryId).name }}</td>
         <td class="date-cell">
-          <time [attr.datetime]="tx.date">{{ tx.date | date: 'mediumDate' : undefined : settings().locale }}</time>
+          <time [attr.datetime]="tx.date">{{
+            tx.date | date: 'mediumDate' : undefined : settings().locale
+          }}</time>
         </td>
         <td
           class="amount-cell"

@@ -91,9 +91,8 @@ describe('TransactionList', () => {
 
   it('should render the empty state message in a full-width row', () => {
     fixture.detectChanges();
-    const emptyCell: HTMLTableCellElement | null = fixture.nativeElement.querySelector(
-      'tbody td[colspan="6"]',
-    );
+    const emptyCell: HTMLTableCellElement | null =
+      fixture.nativeElement.querySelector('tbody td[colspan="6"]');
     expect(emptyCell?.textContent?.trim()).toBe('Aucune transaction pour le moment.');
   });
 
@@ -288,9 +287,9 @@ describe('TransactionList', () => {
       fixture.detectChanges();
 
       expect(toggleFor('tx-income').getAttribute('aria-expanded')).toBe('true');
-      expect(
-        rowFor('tx-income').querySelector('.detail-category')?.textContent?.trim(),
-      ).toBe('Revenus');
+      expect(rowFor('tx-income').querySelector('.detail-category')?.textContent?.trim()).toBe(
+        'Revenus',
+      );
     });
 
     it('n’ouvre qu’une ligne à la fois', () => {
@@ -344,21 +343,26 @@ describe('TransactionList', () => {
       );
       trigger.click();
       fixture.detectChanges();
-      (fixture.nativeElement.querySelector('[data-action="edit-tx-income"]') as HTMLElement).click();
+      (
+        fixture.nativeElement.querySelector('[data-action="edit-tx-income"]') as HTMLElement
+      ).click();
       fixture.detectChanges();
 
       expect(toggleFor('tx-income').getAttribute('aria-expanded')).toBe('false');
 
       trigger.click();
       fixture.detectChanges();
-      (fixture.nativeElement.querySelector('[data-action="delete-tx-income"]') as HTMLElement).click();
+      (
+        fixture.nativeElement.querySelector('[data-action="delete-tx-income"]') as HTMLElement
+      ).click();
       fixture.detectChanges();
 
       expect(toggleFor('tx-income').getAttribute('aria-expanded')).toBe('false');
     });
 
     it('place un chevron centré sur toute la ligne et le retourne au dépliage', () => {
-      const chevron: SVGElement | null = rowFor('tx-income').querySelector('.label-body > .chevron');
+      const chevron: SVGElement | null =
+        rowFor('tx-income').querySelector('.label-body > .chevron');
       expect(chevron).not.toBeNull();
       expect(rowFor('tx-income').classList).not.toContain('expanded');
 

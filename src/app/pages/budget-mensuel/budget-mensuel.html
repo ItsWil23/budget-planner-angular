@@ -50,7 +50,12 @@
         <ul class="shortcuts">
           @for (category of categories(); track category.id) {
             <li>
-              <a class="shortcut" [href]="'#' + cardId(category.id)" (click)="openCard($event, category.id)">{{ category.name }}</a>
+              <a
+                class="shortcut"
+                [href]="'#' + cardId(category.id)"
+                (click)="openCard($event, category.id)"
+                >{{ category.name }}</a
+              >
             </li>
           }
         </ul>
@@ -70,14 +75,22 @@
 </section>
 
 <ng-template #cardHead let-category>
-  <span class="card-name"><span class="card-name-text">{{ category.name }}</span></span>
+  <span class="card-name"
+    ><span class="card-name-text">{{ category.name }}</span></span
+  >
   <span class="total">
     <span class="total-label">{{ 'budgetMensuel.table.columns.planned' | transloco }}</span>
-    <span class="total-value">{{ cardAmount(category.plannedCents) | money: settings() : cardSign(category.plannedCents, category.type) }}</span>
+    <span class="total-value">{{
+      cardAmount(category.plannedCents)
+        | money: settings() : cardSign(category.plannedCents, category.type)
+    }}</span>
   </span>
   <span class="total">
     <span class="total-label">{{ 'budgetMensuel.table.columns.actual' | transloco }}</span>
-    <span class="total-value">{{ cardAmount(category.actualCents) | money: settings() : cardSign(category.actualCents, category.type) }}</span>
+    <span class="total-value">{{
+      cardAmount(category.actualCents)
+        | money: settings() : cardSign(category.actualCents, category.type)
+    }}</span>
   </span>
 </ng-template>
 
@@ -90,7 +103,9 @@
         <li class="line">
           <span class="line-name">{{ line.name }}</span>
           <span class="amount">
-            <span class="amount-label visually-hidden">{{ 'budgetMensuel.table.columns.planned' | transloco }}</span>
+            <span class="amount-label visually-hidden">{{
+              'budgetMensuel.table.columns.planned' | transloco
+            }}</span>
             @if (isEditing(line.id)) {
               <span class="planned-edit">
                 <input
@@ -102,7 +117,9 @@
                   class="planned-input"
                   [id]="plannedInputId(line.id)"
                   [value]="editDraft()"
-                  [attr.aria-label]="'budgetMensuel.table.plannedFieldLabel' | transloco: { name: line.name }"
+                  [attr.aria-label]="
+                    'budgetMensuel.table.plannedFieldLabel' | transloco: { name: line.name }
+                  "
                   [attr.aria-invalid]="editError() ? 'true' : null"
                   [attr.aria-describedby]="editError() ? plannedErrorId(line.id) : null"
                   (keydown.enter)="commitEdit(line, plannedInput.value)"
@@ -112,35 +129,53 @@
                 <button
                   type="button"
                   class="planned-clear"
-                  [attr.aria-label]="'budgetMensuel.table.clearPlanned' | transloco: { name: line.name }"
+                  [attr.aria-label]="
+                    'budgetMensuel.table.clearPlanned' | transloco: { name: line.name }
+                  "
                   (mousedown)="$event.preventDefault()"
                   (click)="clearPlanned(line)"
                   (keydown.escape)="cancelEdit(line.id)"
                   (blur)="cancelOnBlur(line.id, $event)"
                 >
-                  <svg class="planned-clear-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <svg
+                    class="planned-clear-icon"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
                     <path d="M4 4l8 8M12 4l-8 8" />
                   </svg>
                 </button>
               </span>
             } @else {
-              @let plannedText = line.plannedCents > 0
-                ? (line.plannedCents | money: settings() : cardSign(line.plannedCents, line.type))
-                : ('budgetMensuel.table.plannedUnset' | transloco);
+              @let plannedText =
+                line.plannedCents > 0
+                  ? (line.plannedCents | money: settings() : cardSign(line.plannedCents, line.type))
+                  : ('budgetMensuel.table.plannedUnset' | transloco);
               <button
                 type="button"
                 class="planned-button"
                 [id]="plannedButtonId(line.id)"
-                [attr.aria-label]="'budgetMensuel.table.editPlanned' | transloco: { name: line.name, value: plannedText }"
+                [attr.aria-label]="
+                  'budgetMensuel.table.editPlanned'
+                    | transloco: { name: line.name, value: plannedText }
+                "
                 (click)="startEdit(line)"
               >
-                <span class="amount-value" [class.unset]="line.plannedCents <= 0">{{ plannedText }}</span>
+                <span class="amount-value" [class.unset]="line.plannedCents <= 0">{{
+                  plannedText
+                }}</span>
               </button>
             }
           </span>
           <span class="amount">
-            <span class="amount-label visually-hidden">{{ 'budgetMensuel.table.columns.actual' | transloco }}</span>
-            <span class="amount-value">{{ cardAmount(line.actualCents) | money: settings() : cardSign(line.actualCents, line.type) }}</span>
+            <span class="amount-label visually-hidden">{{
+              'budgetMensuel.table.columns.actual' | transloco
+            }}</span>
+            <span class="amount-value">{{
+              cardAmount(line.actualCents)
+                | money: settings() : cardSign(line.actualCents, line.type)
+            }}</span>
           </span>
           @if (line.progress; as progress) {
             <app-progress-bar
@@ -148,15 +183,23 @@
               [consumptionRate]="progress.rate"
               [status]="progress.tone"
               [ariaLabel]="'budgetMensuel.table.progress.label' | transloco: { name: line.name }"
-              [ariaValueText]="'budgetMensuel.table.progress.value' | transloco: { planned: (cardAmount(line.plannedCents) | money: settings()), actual: (cardAmount(line.actualCents) | money: settings()) }"
+              [ariaValueText]="
+                'budgetMensuel.table.progress.value'
+                  | transloco
+                    : {
+                        planned: (cardAmount(line.plannedCents) | money: settings()),
+                        actual: (cardAmount(line.actualCents) | money: settings()),
+                      }
+              "
             />
           }
           @if (isEditing(line.id) && editError()) {
-            <span class="planned-error" role="alert" [id]="plannedErrorId(line.id)">{{ plannedErrorKey() | transloco }}</span>
+            <span class="planned-error" role="alert" [id]="plannedErrorId(line.id)">{{
+              plannedErrorKey() | transloco
+            }}</span>
           }
         </li>
       }
     </ul>
   }
 </ng-template>
-

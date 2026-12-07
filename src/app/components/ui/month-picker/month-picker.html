@@ -17,10 +17,17 @@
         <rect x="3" y="4" width="18" height="18" rx="2" />
         <path d="M16 2v4M8 2v4M3 10h18" />
       </svg>
-      <span class="picker-value" [id]="valueId()" [class.picker-value-empty]="!selectedKey()">{{ displayText() }}</span>
+      <span class="picker-value" [id]="valueId()" [class.picker-value-empty]="!selectedKey()">{{
+        displayText()
+      }}</span>
     </button>
     @if (selectedKey()) {
-      <button type="button" class="picker-clear" [attr.aria-label]="'monthPicker.clear' | transloco" (click)="clear()">
+      <button
+        type="button"
+        class="picker-clear"
+        [attr.aria-label]="'monthPicker.clear' | transloco"
+        (click)="clear()"
+      >
         <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
@@ -29,12 +36,20 @@
   </div>
 
   @if (open()) {
-    <div class="picker-panel" [id]="panelId()" role="group" [attr.aria-label]="'monthPicker.dialog' | transloco">
+    <div
+      class="picker-panel"
+      [id]="panelId()"
+      role="group"
+      [attr.aria-label]="'monthPicker.dialog' | transloco"
+    >
       <div class="picker-header">
         <button
           type="button"
           class="picker-nav"
-          [attr.aria-label]="(view() === 'months' ? 'monthPicker.previousYear' : 'monthPicker.previousYears') | transloco"
+          [attr.aria-label]="
+            (view() === 'months' ? 'monthPicker.previousYear' : 'monthPicker.previousYears')
+              | transloco
+          "
           (click)="shiftPage(-1)"
         >
           <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -56,14 +71,21 @@
         <button
           type="button"
           class="picker-nav"
-          [attr.aria-label]="(view() === 'months' ? 'monthPicker.nextYear' : 'monthPicker.nextYears') | transloco"
+          [attr.aria-label]="
+            (view() === 'months' ? 'monthPicker.nextYear' : 'monthPicker.nextYears') | transloco
+          "
           (click)="shiftPage(1)"
         >
           <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
-        <button type="button" class="picker-nav" [attr.aria-label]="'monthPicker.close' | transloco" (click)="dismiss()">
+        <button
+          type="button"
+          class="picker-nav"
+          [attr.aria-label]="'monthPicker.close' | transloco"
+          (click)="dismiss()"
+        >
           <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>

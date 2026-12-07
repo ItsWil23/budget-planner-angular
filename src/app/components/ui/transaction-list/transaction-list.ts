@@ -26,12 +26,7 @@ export function splitAmountGroups(formatted: string): string[] {
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [
-    DatePipe,
-    TranslocoPipe,
-    MoneyPipe,
-    RowMenu,
-  ],
+  imports: [DatePipe, TranslocoPipe, MoneyPipe, RowMenu],
   templateUrl: './transaction-list.html',
   styleUrl: './transaction-list.scss',
 })

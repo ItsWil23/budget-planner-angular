@@ -13,7 +13,9 @@
   (keydown)="onTriggerKeydown($event)"
   (focusout)="onFocusOut($event)"
 >
-  <span class="select-value" [class.is-placeholder]="!selectedLabel()">{{ selectedLabel() || placeholder() }}</span>
+  <span class="select-value" [class.is-placeholder]="!selectedLabel()">{{
+    selectedLabel() || placeholder()
+  }}</span>
   <span class="select-chevron" aria-hidden="true"></span>
 </button>
 

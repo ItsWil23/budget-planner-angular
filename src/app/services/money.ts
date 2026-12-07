@@ -45,10 +45,9 @@ const MAX_SAFE_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
  * toCents(-5.50) // -550
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MoneyService {
-
   /**
    * Convertit une valeur euro en centimes avec arrondi commercial symétrique.
    */
@@ -174,6 +173,6 @@ export class MoneyService {
 
   private decimalSeparatorOf(locale: string): string {
     const parts = new Intl.NumberFormat(locale).formatToParts(1.5);
-    return parts.find(part => part.type === 'decimal')?.value ?? '.';
+    return parts.find((part) => part.type === 'decimal')?.value ?? '.';
   }
 }

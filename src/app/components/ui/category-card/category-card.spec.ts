@@ -42,10 +42,14 @@ describe('CategoryCard', () => {
   });
 
   it('should focus the subcategory input every time inline editing starts', async () => {
-    fixture.componentRef.setInput('subcategories', [{ id: 'sub-1', categoryId: '1', name: 'Courses', icon: '' }]);
+    fixture.componentRef.setInput('subcategories', [
+      { id: 'sub-1', categoryId: '1', name: 'Courses', icon: '' },
+    ]);
     fixture.detectChanges();
-    const editButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.subcategory-item .btn-icon-sm');
-    const input = (): HTMLInputElement => fixture.nativeElement.querySelector('.subcategory-item input');
+    const editButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.subcategory-item .btn-icon-sm');
+    const input = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('.subcategory-item input');
 
     for (let opening = 0; opening < 2; opening++) {
       editButton().click();

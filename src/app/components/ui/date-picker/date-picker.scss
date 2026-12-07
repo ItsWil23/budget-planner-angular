@@ -82,7 +82,13 @@
   inset-inline-start: 50%;
   translate: calc(-50% + var(--picker-shift, 0px)) 0;
   box-sizing: border-box;
-  inline-size: max(100%, calc(7 * var(--size-touch-min) + 2 * var(--space-xs) + 2 * var(--border-width) + var(--picker-scrollbar, 0px)));
+  inline-size: max(
+    100%,
+    calc(
+      7 * var(--size-touch-min) + 2 * var(--space-xs) + 2 * var(--border-width) +
+        var(--picker-scrollbar, 0px)
+    )
+  );
   padding: var(--space-xs);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-lg);

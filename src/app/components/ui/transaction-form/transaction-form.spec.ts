@@ -48,7 +48,9 @@ describe('TransactionForm', () => {
   });
 
   it('marque seul le groupe Libellé comme pleine largeur', () => {
-    const groups: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('form > .form-group'));
+    const groups: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('form > .form-group'),
+    );
     const wide = groups.filter((group) => group.classList.contains('form-group--wide'));
 
     expect(wide).toHaveLength(1);
@@ -75,7 +77,9 @@ describe('TransactionForm', () => {
 
     const localFixture = TestBed.createComponent(TransactionForm);
 
-    expect(localFixture.componentInstance.newTransactionForm.controls.date.value).toBe('2026-11-18');
+    expect(localFixture.componentInstance.newTransactionForm.controls.date.value).toBe(
+      '2026-11-18',
+    );
   });
 
   describe('mode édition', () => {
@@ -126,18 +130,23 @@ describe('TransactionForm', () => {
     it.each([
       [123405, '1234,05'],
       [1, '0,01'],
-    ])('pré-remplit le montant de %i centimes en « %s »', (amountCents: number, expectedText: string) => {
-      const editFixture = createEditForm(editableTransaction({ amountCents }));
+    ])(
+      'pré-remplit le montant de %i centimes en « %s »',
+      (amountCents: number, expectedText: string) => {
+        const editFixture = createEditForm(editableTransaction({ amountCents }));
 
-      expect(editFixture.componentInstance.newTransactionForm.controls.amountText.value).toBe(expectedText);
-    });
+        expect(editFixture.componentInstance.newTransactionForm.controls.amountText.value).toBe(
+          expectedText,
+        );
+      },
+    );
 
     it('affiche le libellé Enregistrer sur le bouton en édition', () => {
       const editFixture = createEditForm(editableTransaction({}));
 
-      expect(editFixture.nativeElement.querySelector('button[type="submit"]').textContent.trim()).toBe(
-        'Enregistrer',
-      );
+      expect(
+        editFixture.nativeElement.querySelector('button[type="submit"]').textContent.trim(),
+      ).toBe('Enregistrer');
     });
 
     it('réinitialise la sous-catégorie au changement de catégorie puis accepte une nouvelle sous-catégorie', () => {
@@ -177,8 +186,16 @@ describe('TransactionForm', () => {
       render(categories);
 
       const options = categoryOptions();
-      expect(options.map((option: SelectFieldOption) => option.value)).toEqual(['cat-1', 'cat-2', 'cat-3']);
-      expect(options.map((option: SelectFieldOption) => !!option.disabled)).toEqual([false, true, true]);
+      expect(options.map((option: SelectFieldOption) => option.value)).toEqual([
+        'cat-1',
+        'cat-2',
+        'cat-3',
+      ]);
+      expect(options.map((option: SelectFieldOption) => !!option.disabled)).toEqual([
+        false,
+        true,
+        true,
+      ]);
       expect(options[1].label).toBe('Épargne');
     });
 
@@ -199,23 +216,27 @@ describe('TransactionForm', () => {
       render([categories[0]]);
 
       expect(fixture.nativeElement.querySelector('#transactionCategoryHint')).toBeNull();
-      expect(fixture.nativeElement.querySelector('#transactionCategory').hasAttribute('aria-describedby')).toBe(
-        false,
-      );
+      expect(
+        fixture.nativeElement
+          .querySelector('#transactionCategory')
+          .hasAttribute('aria-describedby'),
+      ).toBe(false);
     });
 
     it('émet une transaction valide avec une catégorie sélectionnable', () => {
       const emitted: TransactionInput[] = [];
-      component.transactionSubmit.subscribe((transaction: TransactionInput) => emitted.push(transaction));
+      component.transactionSubmit.subscribe((transaction: TransactionInput) =>
+        emitted.push(transaction),
+      );
       render(categories);
 
       component.newTransactionForm.controls.categoryId.setValue('cat-1');
       component.newTransactionForm.controls.subcategoryId.setValue('sub-1');
       component.newTransactionForm.controls.label.setValue('Courses');
       component.newTransactionForm.controls.amountText.setValue('12,50');
-      fixture.nativeElement.querySelector('form').dispatchEvent(
-        new Event('submit', { bubbles: true, cancelable: true }),
-      );
+      fixture.nativeElement
+        .querySelector('form')
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
       expect(emitted).toEqual([
         expect.objectContaining({ categoryId: 'cat-1', subcategoryId: 'sub-1', amountCents: 1250 }),
@@ -226,9 +247,9 @@ describe('TransactionForm', () => {
       const trigger = (id: string): HTMLElement => fixture.nativeElement.querySelector(`#${id}`);
       expect(trigger('transactionCategory').hasAttribute('aria-invalid')).toBe(false);
 
-      fixture.nativeElement.querySelector('form').dispatchEvent(
-        new Event('submit', { bubbles: true, cancelable: true }),
-      );
+      fixture.nativeElement
+        .querySelector('form')
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       fixture.detectChanges();
 
       expect(trigger('transactionCategory').getAttribute('aria-invalid')).toBe('true');
@@ -272,9 +293,9 @@ describe('TransactionForm', () => {
     }
 
     function submit(): void {
-      fixture.nativeElement.querySelector('form').dispatchEvent(
-        new Event('submit', { bubbles: true, cancelable: true }),
-      );
+      fixture.nativeElement
+        .querySelector('form')
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       fixture.detectChanges();
     }
 
@@ -351,7 +372,9 @@ describe('TransactionForm', () => {
       fixture.detectChanges();
 
       expect(alertText('transactionAmountError')).toBeNull();
-      expect(fixture.nativeElement.querySelector('#transactionAmount').getAttribute('aria-invalid')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('#transactionAmount').getAttribute('aria-invalid'),
+      ).toBeNull();
     });
 
     it('émet draftChange à chaque modification du brouillon', () => {

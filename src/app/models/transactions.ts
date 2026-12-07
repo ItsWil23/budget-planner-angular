@@ -1,4 +1,4 @@
-import { CategoryType } from "./category";
+import { CategoryType } from './category';
 
 export interface Transaction {
   id: string;

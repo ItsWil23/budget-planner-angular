@@ -25,12 +25,24 @@
 </div>
 @if (deleteTarget(); as target) {
   <app-modal [title]="'transactions.deleteTitle' | transloco" (closed)="cancelDelete()">
-    <p class="delete-message">{{ 'transactions.deleteMessage' | transloco: { label: target.label } }}</p>
+    <p class="delete-message">
+      {{ 'transactions.deleteMessage' | transloco: { label: target.label } }}
+    </p>
     <div class="delete-actions">
-      <button type="button" class="btn btn-secondary" data-action="cancel-delete" (click)="cancelDelete()">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        data-action="cancel-delete"
+        (click)="cancelDelete()"
+      >
         {{ 'transactions.deleteCancel' | transloco }}
       </button>
-      <button type="button" class="btn btn-danger" data-action="confirm-delete" (click)="confirmDelete()">
+      <button
+        type="button"
+        class="btn btn-danger"
+        data-action="confirm-delete"
+        (click)="confirmDelete()"
+      >
         {{ 'transactions.deleteConfirm' | transloco }}
       </button>
     </div>

@@ -65,7 +65,9 @@ export class OpeningBalance {
     this.draft.set(this.editableBalance());
     this.editError.set(null);
     this.editing.set(true);
-    afterNextRender(() => this.document.getElementById(FIELD_ID)?.focus(), { injector: this.injector });
+    afterNextRender(() => this.document.getElementById(FIELD_ID)?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected onCommit(raw: string): void {
@@ -116,6 +118,8 @@ export class OpeningBalance {
   }
 
   private focusAdjust(): void {
-    afterNextRender(() => this.document.getElementById(ADJUST_ID)?.focus(), { injector: this.injector });
+    afterNextRender(() => this.document.getElementById(ADJUST_ID)?.focus(), {
+      injector: this.injector,
+    });
   }
 }

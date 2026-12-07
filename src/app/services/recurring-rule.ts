@@ -28,23 +28,29 @@ export class RecurringRuleService {
       startMonth,
       active: true,
     };
-    this._rules.update(rules => [...rules, rule]);
+    this._rules.update((rules) => [...rules, rule]);
     return rule;
   }
 
   planVersionChange(ruleId: string, patch: RecurringRulePatch): RecurringRuleVersionChange {
-    const source = this._rules().find(rule => rule.id === ruleId);
+    const source = this._rules().find((rule) => rule.id === ruleId);
     if (!source) {
       throw new Error('Unknown recurring rule');
     }
     this.assertValidAmount(patch.amountCents ?? source.amountCents);
 
     const isUnstartedSuccessor = source.startMonth === this.monthContext.nextSystemMonthKey;
-    const isEnded = source.endMonth !== undefined && source.endMonth < this.monthContext.systemMonthKey;
-    const closedVersion = isUnstartedSuccessor || isEnded
-      ? isEnded ? source : null
-      : { ...source, endMonth: this.monthContext.systemMonthKey };
-    const startMonth = isUnstartedSuccessor ? source.startMonth : this.monthContext.nextSystemMonthKey;
+    const isEnded =
+      source.endMonth !== undefined && source.endMonth < this.monthContext.systemMonthKey;
+    const closedVersion =
+      isUnstartedSuccessor || isEnded
+        ? isEnded
+          ? source
+          : null
+        : { ...source, endMonth: this.monthContext.systemMonthKey };
+    const startMonth = isUnstartedSuccessor
+      ? source.startMonth
+      : this.monthContext.nextSystemMonthKey;
     const endMonth = Object.hasOwn(patch, 'endMonth')
       ? patch.endMonth
       : isEnded && patch.active === true
@@ -78,11 +84,11 @@ export class RecurringRuleService {
 
   commitVersionChange(change: RecurringRuleVersionChange): void {
     const currentRules = this._rules();
-    if (!currentRules.some(rule => rule.id === change.sourceVersionId)) {
+    if (!currentRules.some((rule) => rule.id === change.sourceVersionId)) {
       throw new Error('Unknown recurring rule version');
     }
 
-    const nextRules = currentRules.map(rule => {
+    const nextRules = currentRules.map((rule) => {
       if (rule.id !== change.sourceVersionId) return rule;
       return change.closedVersion ?? change.nextVersion;
     });

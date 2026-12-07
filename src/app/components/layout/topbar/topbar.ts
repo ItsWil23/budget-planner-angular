@@ -25,7 +25,7 @@ export class Topbar {
 
   private readonly leafData = toSignal(
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       map(() => this.getLeafRoute().data),
     ),
     { initialValue: this.getLeafRoute().data },

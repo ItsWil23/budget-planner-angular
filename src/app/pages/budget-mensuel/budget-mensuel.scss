@@ -368,7 +368,9 @@ details[open] > summary.card-head .card-name::before {
 @container budget-card (min-width: 28.5rem) {
   .card-head,
   .line {
-    grid-template-columns: minmax(0, 1fr) var(--track-amount) var(--track-amount) var(--track-progress);
+    grid-template-columns: minmax(0, 1fr) var(--track-amount) var(--track-amount) var(
+        --track-progress
+      );
   }
 
   .line-progress {

@@ -17,7 +17,11 @@ export class MoneyPipe implements PipeTransform {
     type?: CategoryType,
   ): string {
     const signedCents: number = this.signedCents(amountCents, type);
-    const formatted = this.moneyService.formatCents(signedCents, settings, type ? 'always' : 'auto');
+    const formatted = this.moneyService.formatCents(
+      signedCents,
+      settings,
+      type ? 'always' : 'auto',
+    );
 
     // Intl émet un tiret ASCII ; le signe affiché est le moins typographique U+2212 (DESIGN_SYSTEM § 4.1).
     return formatted.replace('-', MINUS_SIGN);

@@ -39,14 +39,20 @@
             ? 'datePicker.previousMonth'
             : view() === 'months'
               ? 'datePicker.previousYear'
-              : 'datePicker.previousYears') | transloco
+              : 'datePicker.previousYears'
+          ) | transloco
         "
         (click)="shift(-1)"
       >
         <span class="picker-nav-icon picker-nav-icon--prev" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="picker-title" [attr.aria-label]="'datePicker.switchView' | transloco" (click)="cycleView()">
+      <button
+        type="button"
+        class="picker-title"
+        [attr.aria-label]="'datePicker.switchView' | transloco"
+        (click)="cycleView()"
+      >
         {{ titleText() }}
       </button>
 
@@ -58,7 +64,8 @@
             ? 'datePicker.nextMonth'
             : view() === 'months'
               ? 'datePicker.nextYear'
-              : 'datePicker.nextYears') | transloco
+              : 'datePicker.nextYears'
+          ) | transloco
         "
         (click)="shift(1)"
       >

@@ -52,7 +52,9 @@
               </svg>
             }
           }
-          <span class="bottom-nav-label">{{ (item.shortLabelKey ?? item.labelKey) | transloco }}</span>
+          <span class="bottom-nav-label">{{
+            item.shortLabelKey ?? item.labelKey | transloco
+          }}</span>
         </a>
       </li>
     }

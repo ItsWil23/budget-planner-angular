@@ -10,7 +10,12 @@ import { provideHttpClient, HttpClient } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID } from '@angular/core';
-import { provideTransloco, TRANSLOCO_LOADER, Translation, TranslocoService } from '@jsverse/transloco';
+import {
+  provideTransloco,
+  TRANSLOCO_LOADER,
+  Translation,
+  TranslocoService,
+} from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { SettingsService } from './services/settings';
 

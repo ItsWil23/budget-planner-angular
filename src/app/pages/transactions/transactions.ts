@@ -1,8 +1,21 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { TransactionList } from '../../components/ui/transaction-list/transaction-list';
 import { CategoryService } from '../../services/category';
-import { RemovedTransaction, TransactionInput, TransactionPresentation } from '../../models/transactions';
+import {
+  RemovedTransaction,
+  TransactionInput,
+  TransactionPresentation,
+} from '../../models/transactions';
 import { Modal } from '../../components/ui/modal/modal';
 import { TransactionForm } from '../../components/ui/transaction-form/transaction-form';
 import { UndoToast } from '../../components/ui/undo-toast/undo-toast';
@@ -18,13 +31,7 @@ interface UndoNotice {
 
 @Component({
   selector: 'app-transactions',
-  imports: [
-    TransactionList,
-    Modal,
-    TransactionForm,
-    UndoToast,
-    TranslocoPipe,
-  ],
+  imports: [TransactionList, Modal, TransactionForm, UndoToast, TranslocoPipe],
   templateUrl: './transactions.html',
   styleUrl: './transactions.scss',
 })
@@ -46,7 +53,7 @@ export class Transactions {
   );
   protected readonly editingTransaction = computed(() => {
     const id = this.editingId();
-    return id ? (this.transactions().find(transaction => transaction.id === id) ?? null) : null;
+    return id ? (this.transactions().find((transaction) => transaction.id === id) ?? null) : null;
   });
   protected readonly categoryService = inject(CategoryService);
   protected readonly categories = this.categoryService.categories;
@@ -93,7 +100,7 @@ export class Transactions {
   }
 
   onTransactionDelete(id: string): void {
-    this.deleteTarget.set(this.transactions().find(transaction => transaction.id === id) ?? null);
+    this.deleteTarget.set(this.transactions().find((transaction) => transaction.id === id) ?? null);
   }
 
   cancelDelete(): void {
@@ -107,8 +114,10 @@ export class Transactions {
     if (!target) return;
     this.deleteTarget.set(null);
 
-    const refused = (): void => this.replaceNotices(this.transloco.translate('transactions.deleteRefused'), null);
-    if (!this.precheck(() => this.budgetService.assertTransactionRemovable(target.id), refused)) return;
+    const refused = (): void =>
+      this.replaceNotices(this.transloco.translate('transactions.deleteRefused'), null);
+    if (!this.precheck(() => this.budgetService.assertTransactionRemovable(target.id), refused))
+      return;
 
     const removed = this.transactionService.remove(target.id);
     this.replaceNotices(
@@ -122,20 +131,24 @@ export class Transactions {
     if (!removed) return;
 
     // Le refus garde la même notification : le bouton reste et le délai initial continue sans redémarrer.
-    const refused = (): void => this.setNoticeMessage(notice.id, this.transloco.translate('transactions.deleteRefused'));
-    if (!this.precheck(() => this.budgetService.assertTransactionRestorable(removed), refused)) return;
+    const refused = (): void =>
+      this.setNoticeMessage(notice.id, this.transloco.translate('transactions.deleteRefused'));
+    if (!this.precheck(() => this.budgetService.assertTransactionRestorable(removed), refused))
+      return;
 
     this.transactionService.restore(removed);
     this.removeNotice(notice.id);
   }
 
   private setNoticeMessage(id: number, message: string): void {
-    this.notices.update(notices => notices.map(notice => (notice.id === id ? { ...notice, message } : notice)));
+    this.notices.update((notices) =>
+      notices.map((notice) => (notice.id === id ? { ...notice, message } : notice)),
+    );
   }
 
   removeNotice(id: number): void {
     const toastHadFocus = this.isFocusInToast();
-    this.notices.update(notices => notices.filter(notice => notice.id !== id));
+    this.notices.update((notices) => notices.filter((notice) => notice.id !== id));
     if (toastHadFocus) this.focusNewButton();
   }
 
@@ -195,8 +208,11 @@ export class Transactions {
   private focusRowMenu(id: string): void {
     afterNextRender(
       () => {
-        const triggers = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-menu-trigger]');
-        Array.from(triggers).find(trigger => trigger.dataset['menuTrigger'] === id)?.focus();
+        const triggers =
+          this.host.nativeElement.querySelectorAll<HTMLElement>('[data-menu-trigger]');
+        Array.from(triggers)
+          .find((trigger) => trigger.dataset['menuTrigger'] === id)
+          ?.focus();
       },
       { injector: this.injector },
     );

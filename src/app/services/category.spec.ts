@@ -39,9 +39,7 @@ describe('CategoryService', () => {
       service.deleteCategory('cat-2');
 
       expect(service.categories().length).toBe(initialCategoriesCount - 1);
-      expect(
-        service.subcategories().some(sub => sub.categoryId === 'cat-2')
-      ).toBe(false);
+      expect(service.subcategories().some((sub) => sub.categoryId === 'cat-2')).toBe(false);
     });
 
     it('should add a new category', () => {
