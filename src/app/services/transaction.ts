@@ -41,7 +41,7 @@ export function assertValidTransactionInput(input: TransactionInput): void {
 }
 
 /**
- * Déduit le type de la transaction (revenu ou dépense) de sa catégorie, après avoir vérifié que la catégorie
+ * Déduit le type de la transaction (revenu, dépense ou épargne) de sa catégorie, après avoir vérifié que la catégorie
  * existe et que la sous-catégorie lui appartient.
  *
  * @throws Error('Category not found') si la catégorie est introuvable

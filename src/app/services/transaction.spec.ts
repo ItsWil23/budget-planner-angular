@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { TransactionInput } from '../models/transactions';
 import { MOCK_TRANSACTIONS } from '../mocks/mock-transactions';
+import { CategoryService } from './category';
 import { TransactionService, todayLocalIsoDate } from './transaction';
 
 describe('TransactionService', () => {
@@ -164,6 +165,47 @@ describe('TransactionService', () => {
       });
 
       expect(created.type).toBe('expense');
+    });
+
+    describe('catégorie de type saving', () => {
+      const savingInput = (): TransactionInput => ({
+        ...addedTransaction,
+        categoryId: 'cat-saving',
+        subcategoryId: 'sub-saving',
+      });
+
+      beforeEach(() => {
+        const categoryService = TestBed.inject(CategoryService);
+        categoryService.addCategory({
+          id: 'cat-saving',
+          name: 'Mise de côté',
+          type: 'saving',
+          color: '#2196F3',
+        });
+        categoryService.addSubcategory({
+          id: 'sub-saving',
+          name: 'Livret',
+          categoryId: 'cat-saving',
+          icon: '',
+        });
+      });
+
+      it('dérive le type saving à l’ajout', () => {
+        expect(service.add(savingInput()).type).toBe('saving');
+      });
+
+      it('dérive le type saving à la modification d’une dépense vers l’épargne', () => {
+        const expense = service.add({
+          ...addedTransaction,
+          categoryId: 'cat-2',
+          subcategoryId: 'sub-2',
+        });
+
+        const updated = service.update(expense.id, savingInput());
+
+        expect(updated.type).toBe('saving');
+        expect(service.transactions().find((item) => item.id === expense.id)?.type).toBe('saving');
+      });
     });
 
     it('refuse une catégorie inconnue sans rien modifier', () => {

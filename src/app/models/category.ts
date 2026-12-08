@@ -1,4 +1,4 @@
-export type CategoryType = 'income' | 'expense';
+export type CategoryType = 'income' | 'expense' | 'saving';
 
 export interface Category {
   id: string;
