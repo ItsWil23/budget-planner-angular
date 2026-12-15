@@ -61,6 +61,7 @@
           class="amount-cell"
           [class.amount-income]="tx.type === 'income'"
           [class.amount-expense]="tx.type === 'expense'"
+          [class.amount-saving]="tx.type === 'saving'"
         >
           @let amount = tx.amountCents | money: settings() : tx.type;
           @for (group of amountGroups(amount); track $index) {

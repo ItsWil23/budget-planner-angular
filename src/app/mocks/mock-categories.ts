@@ -4,7 +4,7 @@ export const MOCK_CATEGORIES: Category[] = [
   { id: 'cat-1', name: 'Revenus', type: 'income', color: '#4CAF50' },
   { id: 'cat-2', name: 'Charges fixes', type: 'expense', color: '#F44336' },
   { id: 'cat-3', name: 'Charges variables', type: 'expense', color: '#FF9800' },
-  { id: 'cat-4', name: 'Epargne', type: 'expense', color: '#2196F3' },
+  { id: 'cat-4', name: 'Epargne', type: 'saving', color: '#2196F3' },
 ];
 
 export const MOCK_SUBCATEGORIES: Subcategory[] = [

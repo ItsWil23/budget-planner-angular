@@ -10,7 +10,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
-import { Subcategory } from '../../models/category';
+import { CategoryType, Subcategory } from '../../models/category';
 import { CategoryCard } from '../../components/ui/category-card/category-card';
 
 @Component({
@@ -46,7 +46,7 @@ export class Categories {
   protected onEditCategory(payload: { id: string; name: string; type: string }) {
     this.categoryService.updateCategory(payload.id, {
       name: payload.name,
-      type: payload.type as 'income' | 'expense',
+      type: payload.type as CategoryType,
     });
   }
 

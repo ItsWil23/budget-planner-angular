@@ -32,6 +32,13 @@
           <p class="equation-value">{{ expenseCents() | money: settings() }}</p>
         </div>
       </div>
+      <div class="equation-term">
+        <span class="equation-operator">−</span>
+        <div class="equation-stack">
+          <p class="equation-label">{{ 'budgetMensuel.allocation.saving' | transloco }}</p>
+          <p class="equation-value">{{ savingCents() | money: settings() }}</p>
+        </div>
+      </div>
       <div class="equation-term equation-result">
         <span class="equation-operator">=</span>
         <div class="equation-stack">

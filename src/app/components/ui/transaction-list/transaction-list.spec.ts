@@ -260,6 +260,67 @@ describe('TransactionList', () => {
     });
   });
 
+  describe('amount display by type', () => {
+    const SAVING_CATEGORY: Category = {
+      id: 'cat-saving',
+      name: 'Épargne',
+      type: 'saving',
+      color: 'blue',
+    };
+    const SAVING_SUBCATEGORY: Subcategory = {
+      id: 'sub-livret',
+      name: 'Livret',
+      categoryId: 'cat-saving',
+      icon: '🐖',
+    };
+    const SAVING_TRANSACTION: TransactionPresentation = {
+      id: 'tx-saving',
+      label: 'Virement livret',
+      categoryId: 'cat-saving',
+      subcategoryId: 'sub-livret',
+      date: '2026-10-03',
+      monthKey: '2026-10',
+      amountCents: 5000,
+      amountEuros: 50,
+      type: 'saving',
+      createdAt: '2026-10-03T08:00:00.000Z',
+    };
+
+    function amountCellOf(id: string): HTMLTableCellElement {
+      const toggle: HTMLButtonElement = fixture.nativeElement.querySelector(
+        `button[aria-controls="transaction-details-${id}"]`,
+      );
+      return (toggle.closest('tr') as HTMLElement).querySelector(
+        'td.amount-cell',
+      ) as HTMLTableCellElement;
+    }
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('categories', [...TEST_CATEGORIES, SAVING_CATEGORY]);
+      fixture.componentRef.setInput('subcategories', [...TEST_SUBCATEGORIES, SAVING_SUBCATEGORY]);
+      fixture.componentRef.setInput('transactions', [...TEST_TRANSACTIONS, SAVING_TRANSACTION]);
+      fixture.detectChanges();
+    });
+
+    it('signs a saving with a minus sign, like an expense', () => {
+      const text = amountCellOf('tx-saving').textContent?.replace(/\s+/g, '') ?? '';
+      expect(text.startsWith('−')).toBe(true);
+      expect(text).toContain('50');
+    });
+
+    it('renders a saving amount in the default text colour, never as income', () => {
+      const cell = amountCellOf('tx-saving');
+      expect(cell.classList.contains('amount-saving')).toBe(true);
+      expect(cell.classList.contains('amount-income')).toBe(false);
+      expect(cell.classList.contains('amount-expense')).toBe(false);
+    });
+
+    it('keeps the income class on an income amount only', () => {
+      expect(amountCellOf('tx-income').classList.contains('amount-income')).toBe(true);
+      expect(amountCellOf('tx-expense').classList.contains('amount-saving')).toBe(false);
+    });
+  });
+
   describe('dépliage mobile', () => {
     function toggleFor(id: string): HTMLButtonElement {
       return fixture.nativeElement.querySelector(

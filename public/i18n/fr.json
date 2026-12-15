@@ -68,11 +68,13 @@
     "namePlaceholder": "Nom de la catégorie",
     "typeOptions": {
       "income": "Entrée d'argent (revenus)",
-      "expense": "Sortie d'argent (dépenses)"
+      "expense": "Sortie d'argent (dépenses)",
+      "saving": "Épargne (mise de côté)"
     },
     "badge": {
       "income": "Entrée",
-      "expense": "Sortie"
+      "expense": "Sortie",
+      "saving": "Épargne"
     },
     "actions": {
       "editCategory": "Modifier la catégorie",
@@ -174,6 +176,7 @@
     "allocation": {
       "income": "Revenus prévus",
       "expense": "Dépenses prévues",
+      "saving": "Épargne prévue",
       "unallocated": "Montant non alloué"
     },
     "budgetedClosingBalance": {

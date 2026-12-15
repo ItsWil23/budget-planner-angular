@@ -185,25 +185,30 @@ export function planCategoryColumns<T extends SizedItem>(
   return { mode: 'columns', columns: merged };
 }
 
-/**
- * Pour un revenu, un statut `under` (encaissé en dessous du prévu) est défavorable et `over` favorable :
- * seul le ton de remplissage est inversé, le statut métier du service reste inchangé.
- */
-function toneOf(status: BudgetLineStatus, type: CategoryType): BudgetLineStatus {
+/** Ce type est-il favorable quand le réel dépasse le prévu ? Vrai pour un revenu et pour l'épargne. */
+function isFavorableWhenAbove(type: CategoryType): boolean {
   switch (type) {
-    case 'expense':
-    case 'saving':
-      // Le sens favorable inversé de l'épargne est traité par TASK-038b.
-      return status;
     case 'income':
-      if (status === 'under') return 'over';
-      if (status === 'over') return 'under';
-      return status;
+    case 'saving':
+      return true;
+    case 'expense':
+      return false;
     default: {
       const unhandled: never = type;
       throw new Error(`Unhandled category type: ${String(unhandled)}`);
     }
   }
+}
+
+/**
+ * Pour un type favorable au-dessus du prévu (revenu, épargne), un statut `under` (en dessous du prévu) est
+ * défavorable et `over` favorable : seul le ton de remplissage est inversé, le statut métier du service reste inchangé.
+ */
+function toneOf(status: BudgetLineStatus, type: CategoryType): BudgetLineStatus {
+  if (!isFavorableWhenAbove(type)) return status;
+  if (status === 'under') return 'over';
+  if (status === 'over') return 'under';
+  return status;
 }
 
 function progressOf(

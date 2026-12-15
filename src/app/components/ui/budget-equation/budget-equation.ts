@@ -17,6 +17,7 @@ export class BudgetEquation {
   readonly openingEditor = input<TemplateRef<unknown> | null>(null);
   readonly incomeCents = input.required<number>();
   readonly expenseCents = input.required<number>();
+  readonly savingCents = input.required<number>();
   readonly unallocatedCents = input.required<number>();
   /** Clôture affichée : montant, `null` hors plage sûre, `'invalid'` si le brouillon est incomplet. */
   readonly closing = input.required<number | null | 'invalid'>();
