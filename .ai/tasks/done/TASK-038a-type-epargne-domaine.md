@@ -4,6 +4,49 @@ Lot : 3 (prérequis du Dashboard)
 Plan : requis — mode Plan ; plan commité dans `.ai/tasks/active/TASK-038a-type-epargne-domaine-plan.md` et transmis
 au PM avant toute implémentation.
 
+### Suivi de livraison — 2026-12-15
+
+- Commits : `a283cd3` (spec et plan), `318ee24` (modèle, services, typage exhaustif, tests), `08fe5d8` (documents de
+  décision), puis le commit d'archivage `docs: archive TASK-038a spec`.
+- Plan : `TASK-038a-type-epargne-domaine-plan.md`, validé par le PM avant l'implémentation (2026-12-08), avec les
+  décisions D1 à D5 ci-dessous.
+- Validation de l'utilisateur : la clôture a été lancée le 2026-12-15 avec le message « plan validé par le PM ». La
+  formule « TASK-038a validée » n'a pas été écrite ; l'utilisateur a relancé `/cloturer-tache TASK-038a` après qu'on
+  lui a signalé l'absence de validation explicite.
+- Revue PM de la branche : aucun retour ni correction communiqué à l'IA dev. Aucun commit de correction.
+- Décisions du PM sur le plan :
+  - D1 : `MoneyPipe` traite `saving` explicitement et renvoie le montant brut ; le signe « − » relève de TASK-038b.
+  - D2 : le cast `payload.type as 'income' | 'expense'` de `categories.ts:49` reste en place ; à traiter en TASK-038b
+    et signalé dans la PR.
+  - D3 : tant que l'équation du Budget Mensuel n'a pas son terme « épargne » (TASK-038b), elle n'est pas juste avec une
+    épargne prévue non nulle ; TASK-038a ne doit pas être livrée seule. Signalé dans la PR.
+  - D4 : dates « Dernière mise à jour » de `domain-model.md`, `product-vision.md` et `roadmap.md` passées au
+    2026-12-08.
+  - D5 : aucun changement de calcul pour `unallocatedCents` ; commentaire ajouté sur la soustraction à trois termes non
+    bornée en BigInt.
+- Écarts avec la spec :
+  - la spec 038a, non suivie dans git, a été commitée avec le plan (`a283cd3`) ;
+  - le point 9 demande d'étendre le typage exhaustif à l'interface « sans modifier le comportement visible » : seuls
+    `money-pipe.ts` et `budget-mensuel.ts` (`toneOf`) ont été modifiés ; les templates `category-card.html` et
+    `transaction-list.html` et le cast de `categories.ts` sont listés dans le plan et laissés pour TASK-038b, car le
+    compilateur ne les vérifie pas.
+- Vérifications faites le 2026-12-08, avant les commits : `npm run lint` réussi ; `npm run format:check` réussi ;
+  `npx ng test --no-watch` : 727 tests sur 727 réussis (711 existants et 16 ajoutés) ; `npm run build` réussi, avec des
+  avertissements de budget de taille (bundle initial et fichiers SCSS), non comparés à ceux de `main` ; `git diff
+  --check` réussi.
+- Vérifications faites le 2026-12-15, à la clôture : branche `feat/TASK-038a-type-epargne-domaine`, arbre propre,
+  `npm run format:check` réussi, `git diff --check main...HEAD` réussi, branche non en retard sur `origin/main`.
+- Contrôle d'identité visuelle : aucun fichier de mock, de template `.html` ni de `.scss` modifié ; aucune vérification
+  dans un navigateur n'a été faite (aucun serveur de développement lancé).
+- Dépendances : aucune nouvelle dépendance npm, `package.json` et le lockfile non modifiés ; `npm audit` non lancé.
+- Constat sur la règle transverse (point 10) : aucune comparaison sur un nom de catégorie ou de sous-catégorie dans le
+  code hors tests.
+- CI : pas encore exécutée au moment de l'archivage (la PR est créée ensuite).
+- Roadmap : statut du lot 3 non modifié à la clôture, sur décision de l'utilisateur. Les § 6 et § 13 avaient déjà été
+  modifiés par la tâche (`08fe5d8`), comme la spec le demandait.
+- Clôture : un premier lancement s'est arrêté au contrôle d'arbre propre (spec TASK-038b non suivie) ; l'utilisateur
+  l'a déplacée hors du dépôt, et la spec 038b n'est pas dans cette PR.
+
 ### Contexte
 
 La revue de conception du Dashboard (2026-12-07) a validé un troisième type de catégorie, `saving`. Il revient sur
