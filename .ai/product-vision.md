@@ -1,7 +1,7 @@
 # Vision produit — Budget Planner v3
 
 > Source de vérité produit. Toute décision de design ou d'implémentation doit pouvoir se justifier par ce document.
-> Dernière mise à jour : 2026-11-16
+> Dernière mise à jour : 2026-12-08
 
 ---
 
@@ -287,6 +287,9 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-11-18 | Transactions : la suppression demande une confirmation et reste annulable (undo) |
 | 2026-11-18 | Transactions : après un ajout, le mois affiché bascule automatiquement sur le mois de la transaction ajoutée |
 | 2026-12-02 | Organisation PM (Claude Web, Opus) / Dev (Claude Code, Sonnet) ; revue PM sur la branche ; clôture par l'IA dev après validation |
+| 2026-12-07 | Type de catégorie `saving` ajouté (pas de `loan`) ; l'épargne est exclue du reste à dépenser et ne compte jamais comme dépassement ; un retrait d'épargne se saisit comme un revenu |
+| 2026-12-07 | Aucun calcul ni affichage ne dépend du nom d'une catégorie |
+| 2026-12-07 | Revue de conception du Dashboard validée (en-tête en équation, dérapages en ligne, prévu/réel par catégorie, donut du réel, carte Revenus seule, graphiques sans bibliothèque) ; détail dans `roadmap.md` § 6 |
 
 ## 14. Évolutions envisagées (hors périmètre v3)
 
@@ -334,5 +337,4 @@ Variante écartée mais séduisante : dériver la composition du fond du mois co
 - Monétisation : gratuit, freemium, payant ?
 - Notifications (dépassement de budget, échéance récurrente) : dans le périmètre v3 ou après ?
 - Onboarding d'un nouvel utilisateur : catégories par défaut proposées, ou table rase ?
-- Gestion de l'épargne : simple catégorie de dépense, ou notion dédiée (objectifs, enveloppes) ?
 - **Nom et logo** : aucun choix arrêté à ce jour. Chantier à planifier — la couleur de marque est posée, l'identité visuelle reste à construire dessus.

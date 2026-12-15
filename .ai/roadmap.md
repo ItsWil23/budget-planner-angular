@@ -3,7 +3,7 @@
 > Plan de livraison. Chaque lot se découpe en tâches assez petites pour être relues en une revue : une tâche = un
 > composant, un service ou une correction ciblée, jamais un lot entier d'un coup.
 > Chaque tâche se termine par une Pull Request relue avant fusion.
-> Dernière mise à jour : 2026-12-04
+> Dernière mise à jour : 2026-12-08
 
 ## 1. Pourquoi cet ordre
 
@@ -174,11 +174,22 @@ Une branche et une PR par tâche, une seule en revue à la fois (`workflow.md` �
 
 ## 6. Lot 3 — Dashboard
 
-- En-tête fixe : chiffre héros « reste à dépenser » + « disponible réel » en secondaire.
-- Cartes KPI (revenus/dépenses du mois).
-- Donut de répartition par catégorie (nécessite la palette catégorielle du lot 4).
-- Résumé prévu vs réel (renvoie vers Budget Mensuel pour le détail par ligne).
-- Dernières transactions (liste courte).
+Décisions de la revue de conception du 2026-12-07.
+
+Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface).
+
+- En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles = reste à dépenser ; l'épargne sur sa propre
+  ligne ; barre globale réel / prévu ; dérapages en une ligne de texte cliquable (message positif s'il n'y en a pas) ;
+  « disponible réel » en secondaire. États : mois non préparé, en cours (« jour N sur M »), terminé (bilan), futur
+  (prévu seul).
+- Une carte KPI « Revenus » (réel principal, prévu en regard).
+- Prévu / réel par catégorie de dépense (barres, dépassements d'abord) ; détail par sous-catégorie via un lien vers
+  Budget Mensuel.
+- Répartition des dépenses réelles en donut (5 ou 6 catégories + « Autres »), légende en tableau accessible.
+- 5 dernières transactions, « Voir tout » et ajout rapide (fenêtre de saisie existante).
+- Palette catégorielle (8 à 10 teintes), avancée depuis le lot 4.
+- Graphiques sans bibliothèque (SVG et CSS), sous réserve d'un essai concluant.
+- v3.1 : widgets réarrangeables, sous-catégories dépliables, échéances à venir, évolution sur 6 mois.
 
 **Contrainte transverse** : chaque bloc est un composant autonome, sans connaissance de sa position — condition
 posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-vision.md` § 14).
@@ -275,6 +286,6 @@ constructeur de graphiques sur mesure, navigation personnalisable. Détail et ju
 
 - Lots 0, 1 et 2 terminés (fondations, Budget Mensuel, Transactions).
 - Lots 3 à 7 à faire : Dashboard, Catégories (reprise), Paramètres, Auth & Landing (restyle), PWA & transverse.
-- Outillage transverse : CI, Dependabot et lint en place ; Prettier à venir (TASK-035).
+- Outillage transverse : CI, Dependabot et lint en place ; Prettier en place (TASK-035).
 - Outillage IA actuel : PM sur Claude Web (Opus), IA dev sur Claude Code (Sonnet) — voir `.ai/workflow.md` § 1.
 - Documents de contrat à la racine : `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `AGENTS.md`, `CLAUDE.md`.

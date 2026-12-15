@@ -51,9 +51,15 @@ function buildFigures(plannedAmountCents: number, actualAmountCents: number): Bu
   };
 }
 
+/** Rend un branchement sur `CategoryType` exhaustif : l'ajout d'un type fait échouer la compilation ici. */
+function assertNever(value: never): never {
+  throw new Error(`Unhandled category type: ${String(value)}`);
+}
+
 interface MonthlyActualTotals {
   incomeCents: number;
   expenseCents: number;
+  savingCents: number;
 }
 
 interface ResolvedMonths {
@@ -63,7 +69,7 @@ interface ResolvedMonths {
 
 /**
  * Levée lorsqu'une mutation ferait dépasser `Number.MAX_SAFE_INTEGER` au total prévu d'une catégorie
- * ou au total prévu mensuel des revenus ou des dépenses. Aucune ligne n'est alors modifiée.
+ * ou au total prévu mensuel des revenus, des dépenses ou de l'épargne. Aucune ligne n'est alors modifiée.
  */
 export class PlannedAggregateOverflowError extends RangeError {
   constructor() {
@@ -76,7 +82,7 @@ const MAX_SAFE_CENTS_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
 
 /**
  * Vérifie en BigInt, donc sans arrondi, que les totaux prévus du mois restent représentables :
- * celui de la catégorie touchée et celui de son type (revenus ou dépenses).
+ * celui de la catégorie touchée et celui de son type (revenus, dépenses ou épargne).
  */
 function assertPlannedTotalsSafe(
   lines: readonly BudgetLine[],
@@ -106,8 +112,9 @@ function assertPlannedTotalsSafe(
   }
 }
 
+/** Net réel du mois : revenus − dépenses − épargne (l'épargne est une sortie du flux suivi). */
 function netCents(totals: MonthlyActualTotals | undefined): number {
-  return totals ? totals.incomeCents - totals.expenseCents : 0;
+  return totals ? totals.incomeCents - totals.expenseCents - totals.savingCents : 0;
 }
 
 function shiftMonthKey(monthKey: string, offset: number): string {
@@ -143,16 +150,20 @@ function isSafeCentsBigInt(value: bigint): boolean {
 }
 
 /**
- * Clôture budgétée : ouverture + revenus prévus − dépenses prévues, calculée en BigInt.
+ * Clôture budgétée : ouverture + revenus prévus − dépenses prévues − épargne prévue, calculée en BigInt.
  * Renvoie `null` si le résultat sort de la plage entière sûre, plutôt qu'une valeur arrondie.
  */
 function budgetedClosingCents(
   openingBalanceCents: number,
   incomePlannedCents: number,
   expensePlannedCents: number,
+  savingPlannedCents: number,
 ): number | null {
   const closing =
-    BigInt(openingBalanceCents) + BigInt(incomePlannedCents) - BigInt(expensePlannedCents);
+    BigInt(openingBalanceCents) +
+    BigInt(incomePlannedCents) -
+    BigInt(expensePlannedCents) -
+    BigInt(savingPlannedCents);
   return isSafeCentsBigInt(closing) ? Number(closing) : null;
 }
 
@@ -195,11 +206,24 @@ type TransactionFootprint = Pick<
   'categoryId' | 'subcategoryId' | 'monthKey' | 'amountCents' | 'type'
 >;
 
+/** Contribution d'une transaction au net du mois : positive pour un revenu, négative pour une dépense ou l'épargne. */
+function signedNetBigInt(type: CategoryType, cents: bigint): bigint {
+  switch (type) {
+    case 'income':
+      return cents;
+    case 'expense':
+    case 'saving':
+      return -cents;
+    default:
+      return assertNever(type);
+  }
+}
+
 function netByMonthKey(transactions: readonly TransactionFootprint[]): Map<string, bigint> {
   const netByKey = new Map<string, bigint>();
   for (const transaction of transactions) {
     const cents = BigInt(transaction.amountCents);
-    const net = transaction.type === 'income' ? cents : -cents;
+    const net = signedNetBigInt(transaction.type, cents);
     netByKey.set(transaction.monthKey, (netByKey.get(transaction.monthKey) ?? BigInt(0)) + net);
   }
   return netByKey;
@@ -225,11 +249,23 @@ export class BudgetService {
   private readonly actualTotalsByMonthKey = computed<Map<string, MonthlyActualTotals>>(() => {
     const totals = new Map<string, MonthlyActualTotals>();
     for (const transaction of this.transactionService.transactions()) {
-      const current = totals.get(transaction.monthKey) ?? { incomeCents: 0, expenseCents: 0 };
-      if (transaction.type === 'income') {
-        current.incomeCents += transaction.amountCents;
-      } else {
-        current.expenseCents += transaction.amountCents;
+      const current = totals.get(transaction.monthKey) ?? {
+        incomeCents: 0,
+        expenseCents: 0,
+        savingCents: 0,
+      };
+      switch (transaction.type) {
+        case 'income':
+          current.incomeCents += transaction.amountCents;
+          break;
+        case 'expense':
+          current.expenseCents += transaction.amountCents;
+          break;
+        case 'saving':
+          current.savingCents += transaction.amountCents;
+          break;
+        default:
+          assertNever(transaction.type);
       }
       totals.set(transaction.monthKey, current);
     }
@@ -309,14 +345,16 @@ export class BudgetService {
       };
     });
 
-    const incomePlannedCents = sumBy(
-      categories.filter((category) => category.categoryType === 'income'),
-      (category) => category.plannedAmountCents,
-    );
-    const expensePlannedCents = sumBy(
-      categories.filter((category) => category.categoryType === 'expense'),
-      (category) => category.plannedAmountCents,
-    );
+    // `Record<CategoryType, …>` : un type de catégorie ajouté sans total prévu ici ne compile plus.
+    const plannedByType: Record<CategoryType, number> = { income: 0, expense: 0, saving: 0 };
+    for (const category of categories) {
+      plannedByType[category.categoryType] += category.plannedAmountCents;
+    }
+    const {
+      income: incomePlannedCents,
+      expense: expensePlannedCents,
+      saving: savingPlannedCents,
+    } = plannedByType;
 
     const openingBalanceCents = this.openingCentsFor(monthKey);
 
@@ -325,13 +363,18 @@ export class BudgetService {
       categories,
       incomePlannedCents,
       expensePlannedCents,
-      unallocatedCents: incomePlannedCents - expensePlannedCents,
+      savingPlannedCents,
+      // Soustraction à trois termes en nombres, non bornée en BigInt contrairement à la clôture budgétée :
+      // chaque total prévu est déjà borné à Number.MAX_SAFE_INTEGER, et le seuil théorique de perte de
+      // précision de cette différence est hors de tout usage réel (décision PM, TASK-038a).
+      unallocatedCents: incomePlannedCents - expensePlannedCents - savingPlannedCents,
       openingBalanceCents,
       actualClosingBalanceCents: this.closingCentsFor(monthKey),
       budgetedClosingBalanceCents: budgetedClosingCents(
         openingBalanceCents,
         incomePlannedCents,
         expensePlannedCents,
+        savingPlannedCents,
       ),
     };
   });
@@ -599,7 +642,8 @@ export class BudgetService {
 
   /**
    * Simule, sans rien modifier, le retrait d'une transaction (`removed`) puis l'ajout d'une autre (`added`).
-   * Vérifie en BigInt les sommes réelles de la sous-catégorie, de la catégorie et du type des clés touchées,
+   * Vérifie en BigInt les sommes réelles de la sous-catégorie, de la catégorie et du type (revenus, dépenses ou
+   * épargne, trois totaux distincts) des clés touchées,
    * puis compare la cascade des soldes d'ouverture et de clôture avant et après.
    */
   private assertTransactionMutationSafe(
@@ -780,6 +824,7 @@ export class BudgetService {
       openingBalanceCents,
       summary.incomePlannedCents,
       summary.expensePlannedCents,
+      summary.savingPlannedCents,
     );
   }
 

@@ -1320,4 +1320,263 @@ describe('Budget Service', () => {
       expect(service.monthSummary().actualClosingBalanceCents).toBe(14761);
     });
   });
+
+  describe('catégorie de type saving', () => {
+    const savingInputOn = (date: string, amountCents: number): TransactionInput => ({
+      label: 'Mise de côté',
+      categoryId: 'cat-saving',
+      subcategoryId: 'sub-saving',
+      date,
+      amountCents,
+    });
+    const clearPlannedFor = (monthKey: string): void => {
+      categoryService
+        .subcategories()
+        .forEach((subcategory) => service.setPlannedAmount(monthKey, subcategory.id, 0));
+    };
+    /** Ouvre juillet puis fixe sa clôture réelle à `target`, en tenant compte de ses transactions. */
+    const pinJulyClosing = (target: number): void => {
+      service.openMonth('2026-07');
+      const julyNet =
+        service.actualClosingBalanceCentsFor('2026-07') - service.openingBalanceCentsFor('2026-07');
+      service.setOpeningBalanceOverride('2026-07', target - julyNet);
+    };
+
+    beforeEach(() => {
+      categoryService.addCategory({
+        id: 'cat-saving',
+        name: 'Mise de côté',
+        type: 'saving',
+        color: '#2196F3',
+      });
+      categoryService.addSubcategory({
+        id: 'sub-saving',
+        name: 'Livret',
+        categoryId: 'cat-saving',
+        icon: '',
+      });
+      monthContext.setMonth('2026-07');
+    });
+
+    describe('prévu', () => {
+      it('vaut 0 sans prévu d’épargne et laisse les autres totaux inchangés', () => {
+        service.setPlannedAmount('2026-07', 'sub-1', 200000);
+        service.setPlannedAmount('2026-07', 'sub-2', 100000);
+        const summary = service.monthSummary();
+
+        expect(summary.savingPlannedCents).toBe(0);
+        expect(summary.expensePlannedCents).toBe(100000);
+        expect(summary.unallocatedCents).toBe(100000);
+      });
+
+      it('n’entre pas dans les dépenses prévues et réduit le montant non alloué', () => {
+        service.setPlannedAmount('2026-07', 'sub-1', 200000);
+        service.setPlannedAmount('2026-07', 'sub-2', 100000);
+        service.setPlannedAmount('2026-07', 'sub-saving', 30000);
+        const summary = service.monthSummary();
+
+        expect(summary.incomePlannedCents).toBe(200000);
+        expect(summary.expensePlannedCents).toBe(100000);
+        expect(summary.savingPlannedCents).toBe(30000);
+        expect(summary.unallocatedCents).toBe(70000);
+        expect(summary.categories.find((item) => item.categoryId === 'cat-saving')).toEqual(
+          expect.objectContaining({ categoryType: 'saving', plannedAmountCents: 30000 }),
+        );
+      });
+
+      it('réduit la clôture budgétée, y compris dans la prévisualisation du brouillon', () => {
+        service.openMonth('2026-07');
+        clearPlannedFor('2026-07');
+        service.setOpeningBalanceOverride('2026-07', 50000);
+        service.setPlannedAmount('2026-07', 'sub-1', 200000);
+        service.setPlannedAmount('2026-07', 'sub-2', 100000);
+        service.setPlannedAmount('2026-07', 'sub-saving', 30000);
+
+        expect(service.monthSummary().budgetedClosingBalanceCents).toBe(120000);
+        expect(service.previewBudgetedClosingBalanceCents(-30000)).toBe(40000);
+      });
+
+      it('expose null quand seule l’épargne fait sortir la clôture budgétée de la plage sûre', () => {
+        service.openMonth('2026-07');
+        clearPlannedFor('2026-07');
+        service.setOpeningBalanceOverride('2026-07', -Number.MAX_SAFE_INTEGER);
+
+        expect(service.monthSummary().budgetedClosingBalanceCents).toBe(-Number.MAX_SAFE_INTEGER);
+
+        service.setPlannedAmount('2026-07', 'sub-saving', 1);
+
+        expect(service.monthSummary().budgetedClosingBalanceCents).toBeNull();
+        expect(service.previewBudgetedClosingBalanceCents(-Number.MAX_SAFE_INTEGER)).toBeNull();
+      });
+    });
+
+    describe('réel et cascade du solde d’ouverture', () => {
+      it('réduit la clôture réelle et l’ouverture automatique du mois suivant', () => {
+        service.openMonth('2026-07');
+        service.openMonth('2026-08');
+
+        transactionService.add(savingInputOn('2026-07-15', 10000));
+
+        expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(150000);
+        expect(service.openingBalanceCentsFor('2026-08')).toBe(150000);
+        expect(service.actualClosingBalanceCentsFor('2026-08')).toBe(170761);
+      });
+
+      it('laisse fixe l’ouverture d’un mois suivant surchargé', () => {
+        service.openMonth('2026-07');
+        service.openMonth('2026-08');
+        service.setOpeningBalanceOverride('2026-08', -5000);
+
+        transactionService.add(savingInputOn('2026-07-15', 10000));
+
+        expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(150000);
+        expect(service.openingBalanceCentsFor('2026-08')).toBe(-5000);
+        expect(service.actualClosingBalanceCentsFor('2026-08')).toBe(15761);
+      });
+
+      it('ne change pas la clôture réelle quand seul le prévu d’épargne change', () => {
+        service.openMonth('2026-07');
+
+        service.setPlannedAmount('2026-07', 'sub-saving', 50000);
+
+        expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(160000);
+      });
+    });
+
+    describe('précontrôle d’une transaction saving', () => {
+      it('accepte un ajout normal sans muter les transactions, puis add() l’enregistre', () => {
+        const input = savingInputOn('2026-07-15', 1000);
+        const before = transactionService.transactions();
+
+        expect(() => service.assertTransactionAddable(input)).not.toThrow();
+        expect(transactionService.transactions()).toBe(before);
+
+        expect(transactionService.add(input).type).toBe('saving');
+      });
+
+      it('refuse sans mutation un ajout qui fait sortir la clôture propagée de la plage sûre vers le bas', () => {
+        transactionService.add(savingInputOn('2026-07-01', 200000));
+        service.openMonth('2026-08');
+        pinJulyClosing(-Number.MAX_SAFE_INTEGER);
+        const before = transactionService.transactions();
+
+        expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(-Number.MAX_SAFE_INTEGER);
+        expect(() => service.assertTransactionAddable(savingInputOn('2026-07-20', 1))).toThrow(
+          TransactionAggregateOverflowError,
+        );
+        expect(transactionService.transactions()).toBe(before);
+        expect(service.actualClosingBalanceCentsFor('2026-07')).toBe(-Number.MAX_SAFE_INTEGER);
+      });
+
+      it('accepte un revenu au même seuil, car il remonte la clôture', () => {
+        transactionService.add(savingInputOn('2026-07-01', 200000));
+        pinJulyClosing(-Number.MAX_SAFE_INTEGER);
+
+        expect(() =>
+          service.assertTransactionAddable({
+            label: 'Retrait d’épargne',
+            categoryId: 'cat-1',
+            subcategoryId: 'sub-1',
+            date: '2026-07-20',
+            amountCents: 1,
+          }),
+        ).not.toThrow();
+      });
+
+      it('contrôle une modification d’épargne contre la cascade, dans les deux sens', () => {
+        transactionService.add(savingInputOn('2026-07-01', 200000));
+        const saving = transactionService.add(savingInputOn('2026-07-02', 1));
+        pinJulyClosing(-Number.MAX_SAFE_INTEGER + 500);
+        const before = transactionService.transactions();
+
+        expect(() =>
+          service.assertTransactionUpdatable(saving.id, savingInputOn('2026-07-02', 400)),
+        ).not.toThrow();
+        expect(() =>
+          service.assertTransactionUpdatable(saving.id, savingInputOn('2026-07-02', 1000)),
+        ).toThrow(TransactionAggregateOverflowError);
+        expect(transactionService.transactions()).toBe(before);
+      });
+
+      it('contrôle le passage d’une dépense à l’épargne contre le total saving, séparé des dépenses', () => {
+        const expense = transactionService.add({
+          label: 'Courses',
+          categoryId: 'cat-2',
+          subcategoryId: 'sub-2',
+          date: '2026-10-09',
+          amountCents: Number.MAX_SAFE_INTEGER - 1000,
+        });
+        const before = transactionService.transactions();
+
+        // L'épargne ne s'additionne pas aux dépenses : leurs totaux de type sont distincts.
+        expect(() =>
+          service.assertTransactionAddable(savingInputOn('2026-10-09', 5000)),
+        ).not.toThrow();
+        expect(() =>
+          service.assertTransactionUpdatable(expense.id, savingInputOn('2026-10-09', 5000)),
+        ).not.toThrow();
+        expect(transactionService.transactions()).toBe(before);
+      });
+
+      it('contrôle une suppression d’épargne contre la cascade : retirer une sortie relève les clôtures suivantes', () => {
+        const saving = transactionService.add(savingInputOn('2026-07-15', 100));
+        // Août (mocks) ajoute 20 761 centimes de net : sa clôture vaut alors Number.MAX_SAFE_INTEGER − 50.
+        pinJulyClosing(Number.MAX_SAFE_INTEGER - 50 - 20761);
+        const before = transactionService.transactions();
+
+        expect(() => service.assertTransactionRemovable(saving.id)).toThrow(
+          TransactionAggregateOverflowError,
+        );
+        expect(transactionService.transactions()).toBe(before);
+
+        pinJulyClosing(Number.MAX_SAFE_INTEGER - 100000);
+
+        expect(() => service.assertTransactionRemovable(saving.id)).not.toThrow();
+      });
+    });
+
+    describe('mois mêlant revenus, dépenses et épargne', () => {
+      it('donne des totaux prévus et réels exacts au centime', () => {
+        monthContext.setMonth('2026-09');
+        service.openMonth('2026-09');
+        clearPlannedFor('2026-09');
+        transactionService.add({
+          label: 'Prime',
+          categoryId: 'cat-1',
+          subcategoryId: 'sub-1',
+          date: '2026-09-03',
+          amountCents: 999,
+        });
+        transactionService.add({
+          label: 'Loyer d’appoint',
+          categoryId: 'cat-2',
+          subcategoryId: 'sub-2',
+          date: '2026-09-10',
+          amountCents: 1234,
+        });
+        transactionService.add(savingInputOn('2026-09-05', 50000));
+        transactionService.add(savingInputOn('2026-09-25', 777));
+        service.setPlannedAmount('2026-09', 'sub-1', 250000);
+        service.setPlannedAmount('2026-09', 'sub-2', 120000);
+        service.setPlannedAmount('2026-09', 'sub-5', 30000);
+        service.setPlannedAmount('2026-09', 'sub-saving', 40001);
+
+        const summary = service.monthSummary();
+        const actualOf = (categoryId: string): number | undefined =>
+          summary.categories.find((item) => item.categoryId === categoryId)?.actualAmountCents;
+
+        expect(actualOf('cat-1')).toBe(245999);
+        expect(actualOf('cat-2')).toBe(1234);
+        expect(actualOf('cat-3')).toBe(9630);
+        expect(actualOf('cat-saving')).toBe(50777);
+        expect(summary.incomePlannedCents).toBe(250000);
+        expect(summary.expensePlannedCents).toBe(150000);
+        expect(summary.savingPlannedCents).toBe(40001);
+        expect(summary.unallocatedCents).toBe(59999);
+        expect(summary.openingBalanceCents).toBe(0);
+        expect(summary.budgetedClosingBalanceCents).toBe(59999);
+        expect(summary.actualClosingBalanceCents).toBe(184358);
+      });
+    });
+  });
 });

@@ -27,7 +27,10 @@ export interface BudgetMonthSummary {
   monthKey: string;
   categories: BudgetCategorySummary[];
   incomePlannedCents: number;
+  /** Somme des lignes des catégories de type `expense` uniquement : l'épargne n'y entre pas. */
   expensePlannedCents: number;
+  /** Somme des lignes des catégories de type `saving` du mois. */
+  savingPlannedCents: number;
   unallocatedCents: number;
   openingBalanceCents: number;
   actualClosingBalanceCents: number;

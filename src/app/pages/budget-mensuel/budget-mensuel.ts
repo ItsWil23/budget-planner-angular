@@ -190,10 +190,20 @@ export function planCategoryColumns<T extends SizedItem>(
  * seul le ton de remplissage est inversé, le statut métier du service reste inchangé.
  */
 function toneOf(status: BudgetLineStatus, type: CategoryType): BudgetLineStatus {
-  if (type !== 'income') return status;
-  if (status === 'under') return 'over';
-  if (status === 'over') return 'under';
-  return status;
+  switch (type) {
+    case 'expense':
+    case 'saving':
+      // Le sens favorable inversé de l'épargne est traité par TASK-038b.
+      return status;
+    case 'income':
+      if (status === 'under') return 'over';
+      if (status === 'over') return 'under';
+      return status;
+    default: {
+      const unhandled: never = type;
+      throw new Error(`Unhandled category type: ${String(unhandled)}`);
+    }
+  }
 }
 
 function progressOf(

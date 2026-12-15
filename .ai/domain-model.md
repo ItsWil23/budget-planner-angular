@@ -1,7 +1,7 @@
 # Modèle de domaine — Budget Planner v3
 
 > Contrat de données de référence. Le front est codé contre ce modèle ; le backend (phase B) devra le respecter.
-> Dernière mise à jour : 2026-11-03
+> Dernière mise à jour : 2026-12-08
 
 ---
 
@@ -29,7 +29,7 @@ Règles qui en découlent :
 Hiérarchie à deux niveaux exactement, pas de récursivité.
 
 ```ts
-type CategoryType = 'income' | 'expense';
+type CategoryType = 'income' | 'expense' | 'saving';
 
 interface Category {
   id: string;
@@ -50,7 +50,9 @@ interface Subcategory {
 
 **Décision** : on conserve deux entités distinctes plutôt que l'auto-référence `parent_id` du schéma v2. Plus explicite, plus simple à typer, et la v2 avait de toute façon les deux mécanismes en parallèle (redondance à ne pas reproduire).
 
-**Épargne et crédits sont des catégories de type `expense`**, pas des types de transaction. Les valeurs `saving` et `credit` du schéma v2 disparaissent.
+**L'épargne est un type de catégorie à part entière (`saving`)** ; les crédits restent des catégories de type `expense`. Les valeurs `saving` et `credit` du schéma v2 portaient sur les transactions ; en v3, le type vient toujours de la catégorie. Un retrait d'épargne vers le compte se saisit comme un revenu.
+
+**Aucun calcul ni affichage ne dépend du nom d'une catégorie ou sous-catégorie** (saisi par l'utilisateur, non traduit, modifiable) : uniquement de `type` ou d'attributs explicites.
 
 **Une catégorie peut exister sans sous-catégorie**, mais elle est alors **inutilisable pour la saisie** : le formulaire de transaction exige une sous-catégorie. La contrainte est au niveau du formulaire, pas du modèle. Garde-fous à implémenter, sous peine d'impasse silencieuse :
 
@@ -184,12 +186,14 @@ revenusPrevus     = Σ BudgetLine  où category.type = 'income'
 revenusReels      = Σ Transaction où type = 'income'
 depensesPrevues   = Σ BudgetLine  où category.type = 'expense'
 depensesReelles   = Σ Transaction où type = 'expense'
-montantNonAlloue  = revenusPrevus - depensesPrevues     // bandeau d'allocation du Budget Mensuel
+epargnePrevue     = Σ BudgetLine  où category.type = 'saving'
+epargneReelle     = Σ Transaction où type = 'saving'
+montantNonAlloue  = revenusPrevus - depensesPrevues - epargnePrevue   // bandeau d'allocation du Budget Mensuel
 
-soldeClotureReel  = openingBalanceCents + revenusReels  - depensesReelles
-soldeCloturePrevu = openingBalanceCents + revenusPrevus - depensesPrevues
+soldeClotureReel  = openingBalanceCents + revenusReels  - depensesReelles  - epargneReelle
+soldeCloturePrevu = openingBalanceCents + revenusPrevus - depensesPrevues - epargnePrevue
 
-resteADepenser    = depensesPrevues - depensesReelles   // « ce qu'il me reste dans mon budget »
+resteADepenser    = depensesPrevues - depensesReelles   // « ce qu'il me reste dans mon budget » ; exclut l'épargne
 disponibleReel    = soldeClotureReel                    // « ce que j'ai réellement en poche »
 
 // Niveau sous-catégorie (BudgetLine) — granularité de saisie
@@ -215,6 +219,8 @@ tauxCategorie(c)    = reelCategorie(c) / prevuCategorie(c)
 | taux > 100 % | `over` — dépassé |
 
 Seuils centralisés dans une constante, jamais en dur dans un composant.
+
+Le statut d'une ligne d'épargne garde ce calcul commun (taux de consommation) mais s'affiche en sens favorable inversé, comme les revenus : une épargne au-dessus du prévu n'est jamais un dépassement.
 
 ## 4. Cycle de vie d'un mois
 
@@ -273,7 +279,7 @@ Services prévus : `CategoryService`, `TransactionService`, `BudgetService`, `Re
 |---|---|---|
 | `accounts` + `solde_initial` | `BudgetMonth.openingBalanceCents` | Multi-comptes hors périmètre ; le solde mensuel suffit |
 | `transactions.is_planned` | supprimé | Le prévu s'exprime en `BudgetLine` |
-| `transactions.type` à 4 valeurs | 2 valeurs | Épargne et crédits sont des catégories de dépense |
+| `transactions.type` à 4 valeurs | 3 types de catégorie (`income`, `expense`, `saving`) | L'épargne n'est pas une dépense ; les crédits sont des catégories de dépense |
 | `budget_lines.actual_amount` | supprimé | Toujours recalculé depuis les transactions |
 | `categories.parent_id` **et** table `subcategories` | `Category` + `Subcategory` | Redondance supprimée |
 | `user_settings.fine_planning_enabled` | supprimé | Pas de mode avancé |

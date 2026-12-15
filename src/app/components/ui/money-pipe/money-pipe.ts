@@ -28,8 +28,19 @@ export class MoneyPipe implements PipeTransform {
   }
 
   private signedCents(amountCents: number, type?: CategoryType): number {
-    if (type === 'income') return Math.abs(amountCents);
-    if (type === 'expense') return -Math.abs(amountCents);
-    return amountCents;
+    switch (type) {
+      case 'income':
+        return Math.abs(amountCents);
+      case 'expense':
+        return -Math.abs(amountCents);
+      case 'saving':
+      case undefined:
+        // Montant brut : sans type, rien à signer ; le signe « − » de l'épargne est traité par TASK-038b.
+        return amountCents;
+      default: {
+        const unhandled: never = type;
+        throw new Error(`Unhandled category type: ${String(unhandled)}`);
+      }
+    }
   }
 }
