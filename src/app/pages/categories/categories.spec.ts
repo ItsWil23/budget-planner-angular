@@ -3,6 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { Categories } from './categories';
 import { CategoryCard } from '../../components/ui/category-card/category-card';
+import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
 
 describe('Categories', () => {
@@ -51,6 +52,26 @@ describe('Categories', () => {
     expect(compiled.textContent).toContain('Loyer');
     expect(compiled.textContent).toContain('Internet');
     expect(compiled.textContent).toContain('Électricité');
+  });
+
+  it('should switch a category to the saving type from the card editor', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const card = compiled.querySelectorAll('app-category-card')[1];
+    (card.querySelector('.category-info .btn-icon') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const select = card.querySelector('select') as HTMLSelectElement;
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      'income',
+      'expense',
+      'saving',
+    ]);
+    select.value = 'saving';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    (card.querySelector('.action-buttons .btn-primary') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(TestBed.inject(CategoryService).categories()[1].type).toBe('saving');
   });
 
   it('should render the add button once in the page header', () => {

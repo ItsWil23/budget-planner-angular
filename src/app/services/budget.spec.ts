@@ -843,7 +843,7 @@ describe('Budget Service', () => {
       );
       expect(findCategory(summary, 'cat-4')).toEqual({
         categoryId: 'cat-4',
-        categoryType: 'expense',
+        categoryType: 'saving',
         plannedAmountCents: 0,
         actualAmountCents: 0,
         varianceCents: 0,

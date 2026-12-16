@@ -68,11 +68,13 @@
     "namePlaceholder": "Category name",
     "typeOptions": {
       "income": "Money in (income)",
-      "expense": "Money out (expenses)"
+      "expense": "Money out (expenses)",
+      "saving": "Savings (set aside)"
     },
     "badge": {
       "income": "Income",
-      "expense": "Expense"
+      "expense": "Expense",
+      "saving": "Savings"
     },
     "actions": {
       "editCategory": "Edit category",
@@ -174,6 +176,7 @@
     "allocation": {
       "income": "Planned income",
       "expense": "Planned expenses",
+      "saving": "Planned savings",
       "unallocated": "Unallocated amount"
     },
     "budgetedClosingBalance": {

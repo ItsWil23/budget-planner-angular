@@ -19,6 +19,16 @@ describe('MoneyPipe', () => {
     expect(pipe.transform(3999, frSettings, 'expense')).toBe('\u221239,99\u00a0€');
   });
 
+  it('should prefix a saving with a typographic minus sign like an expense', () => {
+    expect(pipe.transform(3999, frSettings, 'saving')).toBe('−39,99 €');
+    expect(pipe.transform(123456, enSettings, 'saving')).toBe('−$1,234.56');
+    expect(pipe.transform(0, frSettings, 'saving')).toBe('−0,00 €');
+  });
+
+  it('should use the absolute value for a saving even when the stored amount is negative', () => {
+    expect(pipe.transform(-3999, frSettings, 'saving')).toBe('−39,99 €');
+  });
+
   it('should use the absolute value for an income even when the stored amount is negative', () => {
     expect(pipe.transform(-3999, frSettings, 'income')).toBe('+39,99\u00a0€');
   });

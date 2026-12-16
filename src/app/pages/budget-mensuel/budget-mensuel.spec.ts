@@ -27,6 +27,7 @@ const FR_TRANSLATIONS = {
     allocation: {
       income: 'Revenus prévus',
       expense: 'Dépenses prévues',
+      saving: 'Épargne prévue',
       unallocated: 'Montant non alloué',
     },
     budgetedClosingBalance: { label: 'Clôture budgétée', unavailable: 'Indisponible' },
@@ -88,6 +89,7 @@ const EN_TRANSLATIONS = {
     allocation: {
       income: 'Planned income',
       expense: 'Planned expenses',
+      saving: 'Planned savings',
       unallocated: 'Unallocated amount',
     },
     budgetedClosingBalance: { label: 'Budgeted closing balance', unavailable: 'Unavailable' },
@@ -162,11 +164,32 @@ describe('BudgetMensuel', () => {
     return subcategory.id;
   }
 
+  const SAVING_CATEGORY_ID = 'cat-saving-test';
+  const SAVING_SUBCATEGORY_ID = 'sub-saving-test';
+  const SAVING_LINE_NAME = 'Livret test';
+
+  /** Ajoute une catégorie d'épargne avec une sous-catégorie : le mock « Epargne » n'en a pas. */
+  function addSavingLine(): void {
+    const categoryService = TestBed.inject(CategoryService);
+    categoryService.addCategory({
+      id: SAVING_CATEGORY_ID,
+      name: 'Réserve',
+      type: 'saving',
+      color: '#2196F3',
+    });
+    categoryService.addSubcategory({
+      id: SAVING_SUBCATEGORY_ID,
+      categoryId: SAVING_CATEGORY_ID,
+      name: SAVING_LINE_NAME,
+      icon: '',
+    });
+  }
+
   function expected(amountCents: number, type?: CategoryType): string {
     return pipe.transform(amountCents, TestBed.inject(SettingsService).settings(), type);
   }
 
-  /** Montants de l'équation, dans l'ordre : ouverture, revenus, dépenses, clôture, non alloué. */
+  /** Montants de l'équation, dans l'ordre : ouverture, revenus, dépenses, épargne, clôture, non alloué. */
   function equationValues(): string[] {
     const cells: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.equation-value');
@@ -180,7 +203,7 @@ describe('BudgetMensuel', () => {
     return Array.from(cells, (cell: HTMLElement) => cell.textContent?.trim() ?? '');
   }
 
-  /** Opérateurs de l'équation : case d'ouverture vide, puis +, −, =. */
+  /** Opérateurs de l'équation : case d'ouverture vide, puis +, −, −, =. */
   function equationOperators(): string[] {
     const cells: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.equation-operator');
@@ -310,7 +333,7 @@ describe('BudgetMensuel', () => {
 
     it('renders zero income and expenses without sign', () => {
       const values = equationValues();
-      expect(values).toEqual([expected(0), expected(0), expected(0), expected(0), expected(0)]);
+      expect(values).toEqual(Array.from({ length: 6 }, () => expected(0)));
       expect(values.some((value) => value.includes(MINUS_SIGN))).toBe(false);
       expect(values.some((value) => value.startsWith('+'))).toBe(false);
     });
@@ -329,17 +352,18 @@ describe('BudgetMensuel', () => {
         expected(0),
         expected(300000),
         expected(100000),
+        expected(0),
         expected(200000),
         expected(200000),
       ]);
     });
 
     it('shows the plus and minus operators in the formula', () => {
-      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, '=']);
+      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, MINUS_SIGN, '=']);
     });
 
     it('shows no sign on a positive unallocated amount', () => {
-      const unallocated = equationValues()[4];
+      const unallocated = equationValues()[5];
       expect(unallocated.startsWith('+')).toBe(false);
       expect(unallocated.startsWith(MINUS_SIGN)).toBe(false);
     });
@@ -352,10 +376,11 @@ describe('BudgetMensuel', () => {
         expected(0),
         expected(300000),
         expected(0),
+        expected(0),
         expected(300000),
         expected(300000),
       ]);
-      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, '=']);
+      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, MINUS_SIGN, '=']);
     });
 
     it('keeps the minus sign and the real value on a negative unallocated amount', () => {
@@ -366,7 +391,7 @@ describe('BudgetMensuel', () => {
       );
       fixture.detectChanges();
 
-      const unallocated = equationValues()[4];
+      const unallocated = equationValues()[5];
       expect(unallocated.startsWith(MINUS_SIGN)).toBe(true);
       expect(unallocated).toBe(expected(-200000));
     });
@@ -380,9 +405,57 @@ describe('BudgetMensuel', () => {
         expected(0),
         expected(300000),
         expected(100000),
+        expected(0),
         expected(200000),
         expected(200000),
       ]);
+    });
+  });
+
+  describe('saving term', () => {
+    it('shows the planned savings between expenses and closing balance, even at zero', () => {
+      const values = equationValues();
+      expect(equationLabels().slice(2, 5)).toEqual([
+        'Dépenses prévues',
+        'Épargne prévue',
+        'Clôture budgétée',
+      ]);
+      expect(values[3]).toBe(expected(0));
+      expect(values[3].startsWith(MINUS_SIGN)).toBe(false);
+      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, MINUS_SIGN, '=']);
+    });
+
+    it('subtracts the planned savings so that the equation adds up', () => {
+      addSavingLine();
+      const budget = TestBed.inject(BudgetService);
+      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
+      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      fixture.detectChanges();
+
+      expect(equationValues()).toEqual([
+        expected(0),
+        expected(300000),
+        expected(100000),
+        expected(50000),
+        expected(150000),
+        expected(150000),
+      ]);
+      expect(budgetedClosingCents()).toBe(150000);
+    });
+
+    it('keeps the saving term when the planned savings are reset to zero', () => {
+      addSavingLine();
+      const budget = TestBed.inject(BudgetService);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      fixture.detectChanges();
+      expect(equationValues()[3]).toBe(expected(50000));
+
+      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 0);
+      fixture.detectChanges();
+
+      expect(equationValues()[3]).toBe(expected(0));
+      expect(equationOperators()).toEqual(['', '+', MINUS_SIGN, MINUS_SIGN, '=']);
     });
   });
 
@@ -392,6 +465,7 @@ describe('BudgetMensuel', () => {
         "Solde d'ouverture",
         'Revenus prévus',
         'Dépenses prévues',
+        'Épargne prévue',
         'Clôture budgétée',
         'Montant non alloué',
       ]);
@@ -405,6 +479,7 @@ describe('BudgetMensuel', () => {
         'Opening balance',
         'Planned income',
         'Planned expenses',
+        'Planned savings',
         'Budgeted closing balance',
         'Unallocated amount',
       ]);
@@ -434,7 +509,7 @@ describe('BudgetMensuel', () => {
     it('renders a zero closing balance without sign', () => {
       setPlanned(100000, 100000);
 
-      const closing = equationValues()[3];
+      const closing = equationValues()[4];
       expect(budgetedClosingCents()).toBe(0);
       expect(closing).toBe(expected(0));
       expect(closing.startsWith('+')).toBe(false);
@@ -444,7 +519,7 @@ describe('BudgetMensuel', () => {
     it('renders a negative closing balance with the minus sign', () => {
       setPlanned(100000, 500000);
 
-      const closing = equationValues()[3];
+      const closing = equationValues()[4];
       expect(budgetedClosingCents()).toBe(-400000);
       expect(closing).toBe(expected(-400000));
       expect(closing.startsWith(MINUS_SIGN)).toBe(true);
@@ -452,14 +527,14 @@ describe('BudgetMensuel', () => {
 
     it('follows the displayed month when it changes', () => {
       setPlanned(300000, 100000);
-      expect(equationValues()[3]).toBe(expected(200000));
+      expect(equationValues()[4]).toBe(expected(200000));
 
       TestBed.inject(MonthContextService).setMonth('2026-08');
       fixture.detectChanges();
 
       const budget = TestBed.inject(BudgetService);
-      expect(equationValues()[3]).toBe(expected(budget.openingBalanceCentsFor('2026-08')));
-      expect(equationValues()[3]).not.toBe(expected(200000));
+      expect(equationValues()[4]).toBe(expected(budget.openingBalanceCentsFor('2026-08')));
+      expect(equationValues()[4]).not.toBe(expected(200000));
     });
 
     it('shows the localized unavailable state instead of a rounded value', () => {
@@ -1213,6 +1288,74 @@ describe('BudgetMensuel', () => {
           expect(line?.querySelector('.fill')?.classList.contains('over')).toBe(false);
         });
       });
+
+      describe('saving tone', () => {
+        function savingLine(): HTMLElement | undefined {
+          return lineOf(SAVING_LINE_NAME);
+        }
+
+        function setSavingConsumption(rate: number): void {
+          // Réel fixé à 100,00 € : le prévu est déduit du taux voulu.
+          TestBed.inject(BudgetService).setPlannedAmount(
+            TEST_MONTH,
+            SAVING_SUBCATEGORY_ID,
+            Math.round(10000 / rate),
+          );
+          renderMobile();
+        }
+
+        beforeEach(() => {
+          addSavingLine();
+          TestBed.inject(TransactionService).add({
+            label: 'Test saving',
+            categoryId: SAVING_CATEGORY_ID,
+            subcategoryId: SAVING_SUBCATEGORY_ID,
+            date: `${TEST_MONTH}-15`,
+            amountCents: 10000,
+          });
+        });
+
+        it('derives the transaction type from the saving category', () => {
+          const transactions = TestBed.inject(TransactionService).transactions();
+          expect(transactions.find((item) => item.label === 'Test saving')?.type).toBe('saving');
+        });
+
+        it('shows an under-saved line in the red tone', () => {
+          setSavingConsumption(0.5);
+          const line = savingLine();
+          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '50',
+          );
+          expect(line?.querySelector('.fill')?.classList.contains('over')).toBe(true);
+          expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(false);
+        });
+
+        it('keeps the amber tone for an on-track saving line', () => {
+          setSavingConsumption(0.9);
+          expect(savingLine()?.querySelector('.fill')?.classList.contains('on-track')).toBe(true);
+        });
+
+        it('never shows an over-saved line in the overspending tone', () => {
+          setSavingConsumption(2);
+          const line = savingLine();
+          expect(line?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '100',
+          );
+          expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(true);
+          expect(line?.querySelector('.fill')?.classList.contains('over')).toBe(false);
+        });
+
+        it('formats saving card totals and line amounts as positive values without sign', () => {
+          setSavingConsumption(0.5);
+          const card = cardOf(SAVING_CATEGORY_ID);
+          expect(textsOf(card, '.total-value')).toEqual([expected(20000), expected(10000)]);
+          expect(textsOf(savingLine(), '.amount-value')).toEqual([
+            expected(20000),
+            expected(10000),
+          ]);
+          expect(textsOf(card, '.total-value').join('')).not.toMatch(/[+−-]/);
+        });
+      });
     });
 
     describe('inline planned edit', () => {
@@ -1732,6 +1875,7 @@ describe('BudgetMensuel', () => {
           expected(0),
           expected(245000),
           expected(88999),
+          expected(0),
           expected(156001),
           expected(156001),
         ]);
@@ -1746,13 +1890,7 @@ describe('BudgetMensuel', () => {
         expect(TestBed.inject(BudgetService).isMonthOpened(TEST_MONTH)).toBe(true);
         expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe('Non renseigné');
         expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe('Non renseigné');
-        expect(equationValues()).toEqual([
-          expected(0),
-          expected(0),
-          expected(0),
-          expected(0),
-          expected(0),
-        ]);
+        expect(equationValues()).toEqual(Array.from({ length: 6 }, () => expected(0)));
       });
     });
 
@@ -1868,7 +2006,7 @@ describe('BudgetMensuel', () => {
         expect(fixture.nativeElement.querySelector('.overview-preparation input')).toBeNull();
         expect(
           fixture.nativeElement.querySelectorAll('.equation-formula .equation-value'),
-        ).toHaveLength(3);
+        ).toHaveLength(4);
       });
 
       describe('closing preview while editing the opening balance', () => {
@@ -1896,7 +2034,8 @@ describe('BudgetMensuel', () => {
           ({ raw, cents }) => {
             typeDraft(raw);
             const summary = TestBed.inject(BudgetService).monthSummary();
-            const flowCents = summary.incomePlannedCents - summary.expensePlannedCents;
+            const flowCents =
+              summary.incomePlannedCents - summary.expensePlannedCents - summary.savingPlannedCents;
 
             expect(closingText()).toBe(expected(cents + flowCents));
           },

@@ -32,10 +32,11 @@ export class MoneyPipe implements PipeTransform {
       case 'income':
         return Math.abs(amountCents);
       case 'expense':
-        return -Math.abs(amountCents);
       case 'saving':
+        // L'épargne sort du solde disponible comme une dépense : même signe « − ».
+        return -Math.abs(amountCents);
       case undefined:
-        // Montant brut : sans type, rien à signer ; le signe « − » de l'épargne est traité par TASK-038b.
+        // Montant brut : sans type, rien à signer.
         return amountCents;
       default: {
         const unhandled: never = type;

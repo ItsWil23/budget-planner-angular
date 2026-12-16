@@ -11,7 +11,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Category, Subcategory } from '../../../models/category';
+import { Category, CategoryType, Subcategory } from '../../../models/category';
+
+/** Clé de traduction du badge pour chaque type : seul le revenu porte une couleur (`badge-success`). */
+const BADGE_KEYS: Record<CategoryType, string> = {
+  income: 'categoryCard.badge.income',
+  expense: 'categoryCard.badge.expense',
+  saving: 'categoryCard.badge.saving',
+};
 
 @Component({
   selector: 'app-category-card',
@@ -28,6 +35,8 @@ export class CategoryCard {
   @Output() addSubcategory = new EventEmitter<{ categoryId: string; label: string }>();
   @Output() editSubcategory = new EventEmitter<{ id: string; label: string }>();
   @Output() deleteSubcategory = new EventEmitter<string>();
+
+  protected readonly badgeKeys = BADGE_KEYS;
 
   private readonly injector = inject(Injector);
   private readonly subcategoryInput = viewChild<ElementRef<HTMLInputElement>>('subcategoryInput');

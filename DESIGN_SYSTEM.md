@@ -113,13 +113,14 @@ changement de mois. Voir `product-vision.md` § 14 — à reconsidérer une fois
 
 | Axe | Exprime | Traitement |
 |---|---|---|
-| **Nature** | revenu / dépense | Revenu = `--color-income`, signé « + ». Dépense = `--text-primary` (couleur de texte par défaut), signée « − ». **Aucun token `expense`.** |
+| **Nature** | revenu / dépense / épargne | Revenu = `--color-income`, signé « + ». Dépense = `--text-primary` (couleur de texte par défaut), signée « − ». Épargne = `--text-primary` comme une dépense, signée « − » en transaction ; ses barres de progression suivent le sens favorable inversé, comme les revenus (au-dessus du prévu : favorable). **Aucun token `expense` ni `saving`.** |
 | **Santé budgétaire** | sous le budget / proche / dépassé | Seul axe qui emploie vert / ambre / rouge : `--color-ok`, `--color-warn`, `--color-over` |
 | **Identité de catégorie** | quelle catégorie | Palette catégorielle (`Category.color`), pastilles et graphiques uniquement |
 
 Les signes `+` / `−` ne sont pas décoratifs : ils garantissent que l'information n'est jamais portée par la couleur
 seule (WCAG 1.4.1). Une dépense n'est pas une mauvaise nouvelle — payer son loyer dans l'enveloppe prévue est une
-réussite.
+réussite. De même, aucun affichage ne dépend du nom d'une catégorie : seul son type (revenu, dépense, épargne) pilote
+signe, couleur et sens favorable.
 
 ### 4.2 Échelle de luminance fixe (garantit le contraste par construction)
 
