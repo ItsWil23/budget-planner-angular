@@ -12,13 +12,19 @@ export const MOCK_CATEGORIES: Category[] = [
   { id: 'cat-1', name: 'Salaire', familyId: 'fam-1', icon: 'salary' },
 
   // Charges fixes (3 catégories)
-  { id: 'cat-2', name: 'Loyer', familyId: 'fam-2', icon: 'home' },
-  { id: 'cat-3', name: 'Internet', familyId: 'fam-2', icon: 'wifi' },
-  { id: 'cat-4', name: 'Électricité', familyId: 'fam-2', icon: 'zap' },
+  { id: 'cat-2', name: 'Loyer', familyId: 'fam-2', icon: 'home', regularity: 'fixed' },
+  { id: 'cat-3', name: 'Internet', familyId: 'fam-2', icon: 'wifi', regularity: 'fixed' },
+  { id: 'cat-4', name: 'Électricité', familyId: 'fam-2', icon: 'zap', regularity: 'fixed' },
 
   // Charges variables (2 catégories)
-  { id: 'cat-5', name: 'Courses', familyId: 'fam-3', icon: 'shopping-cart' },
-  { id: 'cat-6', name: 'Carburant', familyId: 'fam-3', icon: 'fuel' },
+  {
+    id: 'cat-5',
+    name: 'Courses',
+    familyId: 'fam-3',
+    icon: 'shopping-cart',
+    regularity: 'everyday',
+  },
+  { id: 'cat-6', name: 'Carburant', familyId: 'fam-3', icon: 'fuel', regularity: 'everyday' },
 
   // Epargne (0 catégorie - pour tester le cas vide)
 ];

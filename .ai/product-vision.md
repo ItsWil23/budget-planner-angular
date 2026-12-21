@@ -291,6 +291,9 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-12-07 | Aucun calcul ni affichage ne dépend du nom d'une catégorie |
 | 2026-12-07 | Revue de conception du Dashboard validée (en-tête en équation, dérapages en ligne, prévu/réel par catégorie, donut du réel, carte Revenus seule, graphiques sans bibliothèque) ; détail dans `roadmap.md` § 6 |
 | 2026-12-15 | Classement renommé **Famille → Catégorie** (auparavant catégorie → sous-catégorie), dans l'interface et dans le code (`Family` / `Category`). Les lignes antérieures de ce tableau gardent l'ancien vocabulaire. |
+| 2026-12-15 | Régularité portée par la catégorie (Fixe / Courante variable ou Au quotidien, à départager par un test / Ponctuelle), dépenses uniquement en v3 ; elle sert aux calculs, jamais au rangement |
+| 2026-12-15 | Charge fixe engagée dès le 1er : reste à dépenser = prévu − réel − réservé aux charges fixes ; mois passé : prévu − réel |
+| 2026-12-15 | Statut « Réglée » d'une charge fixe : simple indication, sans effet sur les calculs |
 
 ## 14. Évolutions envisagées (hors périmètre v3)
 

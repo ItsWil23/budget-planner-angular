@@ -181,7 +181,7 @@ Une branche et une PR par tâche, une seule en revue à la fois (`workflow.md` �
 Décisions de la revue de conception du 2026-12-07.
 
 Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface), TASK-041 (vocabulaire
-Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes).
+Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21).
 
 - En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles = reste à dépenser ; l'épargne sur sa propre
   ligne ; barre globale réel / prévu ; dérapages en une ligne de texte cliquable (message positif s'il n'y en a pas) ;
@@ -221,6 +221,9 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
   du champ annulent (aujourd'hui, Échap et la sortie du champ enregistrent ; constaté en TASK-034).
 - Page Catégories à 320px : cartes rognées à droite et boutons de suppression hors écran
   (défaut constaté pendant TASK-041, déjà présent avant).
+- Suppression d'une catégorie : ses lignes de prévu restent comptées dans la famille (lignes orphelines). Depuis
+  TASK-042, supprimer une catégorie fixe non soldée augmente à tort le reste à dépenser. À corriger avec
+  l'archivage : aucune ligne orpheline, et une catégorie archivée garde sa régularité et sa réserve.
 
 ## 8. Lot 5 — Paramètres
 
