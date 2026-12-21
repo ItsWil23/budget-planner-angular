@@ -1,3 +1,5 @@
+import { Component, computed, input } from '@angular/core';
+
 export type PlanActualTone = 'ok' | 'warn' | 'over' | 'neutral';
 
 export interface PlanActualAmounts {
@@ -44,4 +46,30 @@ export function getPlanActualGeometry({
     reservedPercent: (reservedCents * 100) / scaleCents,
     plannedPercent: (plannedCents * 100) / scaleCents,
   };
+}
+
+// Affichage pur : le ton est fourni par l'appelant, les montants sont écrits en texte à côté de la barre.
+@Component({
+  selector: 'app-plan-actual-bar',
+  templateUrl: './plan-actual-bar.html',
+  styleUrl: './plan-actual-bar.scss',
+  host: {
+    // Sans barre, l'hôte ne doit pas créer d'espace dans un parent en gap.
+    '[style.display]': "geometry() ? null : 'none'",
+  },
+})
+export class PlanActualBar {
+  readonly plannedCents = input.required<number>();
+  readonly actualCents = input.required<number>();
+  readonly reservedCents = input(0);
+  readonly tone = input.required<PlanActualTone>();
+  readonly ariaLabel = input<string>();
+
+  protected readonly geometry = computed(() =>
+    getPlanActualGeometry({
+      plannedCents: this.plannedCents(),
+      actualCents: this.actualCents(),
+      reservedCents: this.reservedCents(),
+    }),
+  );
 }

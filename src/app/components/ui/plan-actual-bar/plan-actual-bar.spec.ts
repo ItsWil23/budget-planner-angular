@@ -1,4 +1,10 @@
-import { getPlanActualGeometry, PlanActualAmounts } from './plan-actual-bar';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  getPlanActualGeometry,
+  PlanActualAmounts,
+  PlanActualBar,
+  PlanActualTone,
+} from './plan-actual-bar';
 
 describe('getPlanActualGeometry', () => {
   // [cas, prévu, réel, réservé, % réel, % réservé, % trait]
@@ -51,5 +57,97 @@ describe('getPlanActualGeometry', () => {
     expect(() =>
       getPlanActualGeometry({ plannedCents: 0, actualCents: 0, reservedCents: -1 }),
     ).toThrowError('reservedCents must be greater than or equal to 0');
+  });
+});
+
+describe('PlanActualBar', () => {
+  let fixture: ComponentFixture<PlanActualBar>;
+  const tones: PlanActualTone[] = ['ok', 'warn', 'over', 'neutral'];
+
+  const host = (): HTMLElement => fixture.nativeElement;
+
+  const query = (selector: string): HTMLElement => {
+    const element = host().querySelector<HTMLElement>(selector);
+    if (!element) {
+      throw new Error(`Missing element: ${selector}`);
+    }
+    return element;
+  };
+
+  const setInputs = (inputs: Record<string, unknown>): void => {
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    fixture.detectChanges();
+  };
+
+  const render = (inputs: Record<string, unknown> = {}): void =>
+    setInputs({ plannedCents: 10000, actualCents: 6000, tone: 'ok', ...inputs });
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PlanActualBar],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(PlanActualBar);
+  });
+
+  it('should render only the actual segment when nothing is reserved', () => {
+    render();
+
+    expect(host().querySelector('.reserved')).toBeNull();
+    expect(query('.actual').classList.contains('before-reserved')).toBe(false);
+    expect(query('.actual').style.width).toBe('60%');
+  });
+
+  it('should render the reserved segment after the actual one', () => {
+    render({ plannedCents: 8000, actualCents: 6000, reservedCents: 2000 });
+
+    expect(query('.actual').style.width).toBe('75%');
+    expect(query('.actual').classList.contains('before-reserved')).toBe(true);
+    expect(query('.actual').nextElementSibling).toBe(query('.reserved'));
+    expect(query('.reserved').style.width).toBe('25%');
+  });
+
+  it('should place the planned marker on the scale', () => {
+    render();
+
+    expect(query('.planned').style.getPropertyValue('--planned-position')).toBe('100%');
+  });
+
+  it.each(tones)('should carry only the %s tone class', (tone) => {
+    render({ tone });
+
+    const carried = tones.filter((candidate) => query('.bar').classList.contains(candidate));
+    expect(carried).toEqual([tone]);
+  });
+
+  it.each([undefined, ''])('should be decorative when ariaLabel is %j', (ariaLabel) => {
+    render({ ariaLabel });
+
+    expect(query('.bar').getAttribute('aria-hidden')).toBe('true');
+    expect(query('.bar').hasAttribute('role')).toBe(false);
+    expect(query('.bar').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('should be a named image when ariaLabel is given', () => {
+    render({ ariaLabel: '62 % engagé' });
+
+    expect(query('.bar').getAttribute('role')).toBe('img');
+    expect(query('.bar').getAttribute('aria-label')).toBe('62 % engagé');
+    expect(query('.bar').hasAttribute('aria-hidden')).toBe(false);
+    expect(host().querySelector('[role="progressbar"]')).toBeNull();
+  });
+
+  it('should show nothing while nothing is planned and come back afterwards', () => {
+    render({ plannedCents: 0 });
+
+    expect(host().querySelector('.bar')).toBeNull();
+    expect(host().style.display).toBe('none');
+
+    setInputs({ plannedCents: 10000 });
+
+    expect(query('.bar')).toBeTruthy();
+    expect(host().style.display).toBe('');
   });
 });
