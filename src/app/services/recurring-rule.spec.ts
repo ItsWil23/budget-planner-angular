@@ -37,7 +37,7 @@ describe('RecurringRuleService', () => {
       service.createRule({
         label: 'Assurance',
         familyId: 'fam-2',
-        subcategoryId: 'sub-2',
+        categoryId: 'cat-2',
         amountCents: 12500,
       });
 
@@ -66,7 +66,7 @@ describe('RecurringRuleService', () => {
       const rule = service.createRule({
         label: 'Assurance temporaire',
         familyId: 'fam-2',
-        subcategoryId: 'sub-2',
+        categoryId: 'cat-2',
         amountCents: 12500,
         endMonth: '2027-02',
       });
@@ -84,7 +84,7 @@ describe('RecurringRuleService', () => {
         service.createRule({
           label: 'Période invalide',
           familyId: 'fam-2',
-          subcategoryId: 'sub-2',
+          categoryId: 'cat-2',
           amountCents: 12500,
           endMonth: '2026-11',
         }),
@@ -98,7 +98,7 @@ describe('RecurringRuleService', () => {
           service.createRule({
             label: 'Montant invalide',
             familyId: 'fam-2',
-            subcategoryId: 'sub-2',
+            categoryId: 'cat-2',
             amountCents,
           }),
         ).toThrow('Invalid recurring rule amount');

@@ -23,7 +23,7 @@ describe('Transactions', () => {
   const incomeInput: TransactionInput = {
     label: 'Salaire test',
     familyId: 'fam-1',
-    subcategoryId: 'sub-1',
+    categoryId: 'cat-1',
     date: '2026-10-09',
     amountCents: 100,
   };
@@ -202,7 +202,7 @@ describe('Transactions', () => {
       return {
         label: original.label,
         familyId: original.familyId,
-        subcategoryId: original.subcategoryId,
+        categoryId: original.categoryId,
         date: original.date,
         amountCents: original.amountCents,
         ...overrides,

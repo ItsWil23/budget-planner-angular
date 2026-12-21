@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { Family, Subcategory } from '../models/category';
-import { MOCK_FAMILIES, MOCK_SUBCATEGORIES } from '../mocks/mock-categories';
+import { Family, Category } from '../models/category';
+import { MOCK_FAMILIES, MOCK_CATEGORIES } from '../mocks/mock-categories';
 
 @Injectable({
   providedIn: 'root',
@@ -8,10 +8,10 @@ import { MOCK_FAMILIES, MOCK_SUBCATEGORIES } from '../mocks/mock-categories';
 export class CategoryService {
   // === ÉTAT INITIAL (signaux en lecture seule exposés) ===
   private readonly _families = signal<Family[]>(MOCK_FAMILIES);
-  private readonly _subcategories = signal<Subcategory[]>(MOCK_SUBCATEGORIES);
+  private readonly _categories = signal<Category[]>(MOCK_CATEGORIES);
 
   readonly families = this._families.asReadonly();
-  readonly subcategories = this._subcategories.asReadonly();
+  readonly categories = this._categories.asReadonly();
 
   // Méthodes de mutation pour les familles
   updateFamily(id: string, payload: { name: string; type: Family['type'] }): void {
@@ -21,32 +21,32 @@ export class CategoryService {
   }
 
   deleteFamily(id: string): void {
-    // Supprimer la famille et toutes ses sous-catégories
+    // Supprimer la famille et toutes ses catégories
     this._families.update((fams) => fams.filter((fam) => fam.id !== id));
-    this._subcategories.update((subs) => subs.filter((sub) => sub.familyId !== id));
+    this._categories.update((cats) => cats.filter((cat) => cat.familyId !== id));
   }
 
   addFamily(family: Family): void {
     this._families.update((fams) => [...fams, family]);
   }
 
-  // Méthodes de mutation pour les sous-catégories
-  addSubcategory(subcategory: Subcategory): void {
-    this._subcategories.update((subs) => [...subs, subcategory]);
+  // Méthodes de mutation pour les catégories
+  addCategory(category: Category): void {
+    this._categories.update((cats) => [...cats, category]);
   }
 
-  updateSubcategory(id: string, payload: { name: string; icon?: string }): void {
-    this._subcategories.update((subs) =>
-      subs.map((sub) => (sub.id === id ? { ...sub, ...payload } : sub)),
+  updateCategory(id: string, payload: { name: string; icon?: string }): void {
+    this._categories.update((cats) =>
+      cats.map((cat) => (cat.id === id ? { ...cat, ...payload } : cat)),
     );
   }
 
-  deleteSubcategory(id: string): void {
-    this._subcategories.update((subs) => subs.filter((sub) => sub.id !== id));
+  deleteCategory(id: string): void {
+    this._categories.update((cats) => cats.filter((cat) => cat.id !== id));
   }
 
-  // Méthode pour filtrer les sous-catégories par famille
-  getSubcategoriesForFamily(familyId: string): Subcategory[] {
-    return this._subcategories().filter((sub) => sub.familyId === familyId);
+  // Méthode pour filtrer les catégories par famille
+  getCategoriesForFamily(familyId: string): Category[] {
+    return this._categories().filter((cat) => cat.familyId === familyId);
   }
 }

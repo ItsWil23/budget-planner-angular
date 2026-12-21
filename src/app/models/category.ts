@@ -7,7 +7,7 @@ export interface Family {
   color: string;
 }
 
-export interface Subcategory {
+export interface Category {
   id: string;
   name: string;
   familyId: string; // FK vers Family.id

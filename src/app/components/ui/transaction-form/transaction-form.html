@@ -18,13 +18,13 @@
   </div>
 
   <div class="form-group">
-    <label for="transactionSubCategory">{{ 'transactionForm.subcategory' | transloco }}</label>
+    <label for="transactionCategory">{{ 'transactionForm.category' | transloco }}</label>
     <app-select-field
-      inputId="transactionSubCategory"
-      formControlName="subcategoryId"
-      [options]="subcategoryOptions"
-      [placeholder]="'transactionForm.subcategoryPlaceholder' | transloco"
-      [invalid]="submitAttempted() && newTransactionForm.controls.subcategoryId.invalid"
+      inputId="transactionCategory"
+      formControlName="categoryId"
+      [options]="categoryOptions"
+      [placeholder]="'transactionForm.categoryPlaceholder' | transloco"
+      [invalid]="submitAttempted() && newTransactionForm.controls.categoryId.invalid"
     />
   </div>
 

@@ -311,17 +311,17 @@ export class BudgetMensuel {
 
   protected readonly families = computed<FamilyView[]>(() => {
     const familyName = nameLookup(this.categoryService.families());
-    const subcategoryName = nameLookup(this.categoryService.subcategories());
+    const categoryName = nameLookup(this.categoryService.categories());
     return this.monthSummary().families.map((family) => ({
       id: family.familyId,
       name: familyName(family.familyId),
       type: family.familyType,
       plannedCents: family.plannedAmountCents,
       actualCents: family.actualAmountCents,
-      rowCount: family.subcategories.length,
-      lines: family.subcategories.map((line) => ({
-        id: line.subcategoryId,
-        name: subcategoryName(line.subcategoryId),
+      rowCount: family.categories.length,
+      lines: family.categories.map((line) => ({
+        id: line.categoryId,
+        name: categoryName(line.categoryId),
         type: line.familyType,
         plannedCents: line.plannedAmountCents,
         actualCents: line.actualAmountCents,
@@ -374,20 +374,20 @@ export class BudgetMensuel {
     return `${CARD_ID_PREFIX}${familyId}`;
   }
 
-  protected plannedButtonId(subcategoryId: string): string {
-    return `budget-planned-${subcategoryId}`;
+  protected plannedButtonId(categoryId: string): string {
+    return `budget-planned-${categoryId}`;
   }
 
-  protected plannedInputId(subcategoryId: string): string {
-    return `budget-planned-input-${subcategoryId}`;
+  protected plannedInputId(categoryId: string): string {
+    return `budget-planned-input-${categoryId}`;
   }
 
-  protected plannedErrorId(subcategoryId: string): string {
-    return `budget-planned-error-${subcategoryId}`;
+  protected plannedErrorId(categoryId: string): string {
+    return `budget-planned-error-${categoryId}`;
   }
 
-  protected isEditing(subcategoryId: string): boolean {
-    return this.editingId() === subcategoryId;
+  protected isEditing(categoryId: string): boolean {
+    return this.editingId() === categoryId;
   }
 
   protected startEdit(line: LineView): void {
@@ -408,10 +408,10 @@ export class BudgetMensuel {
     this.savePlanned(line.id, parsed.cents);
   }
 
-  protected cancelEdit(subcategoryId: string): void {
-    if (!this.isEditing(subcategoryId)) return;
+  protected cancelEdit(categoryId: string): void {
+    if (!this.isEditing(categoryId)) return;
     this.closeEdit();
-    this.focusPlannedButton(subcategoryId);
+    this.focusPlannedButton(categoryId);
   }
 
   /** Geste explicite de réinitialisation : enregistre zéro immédiatement, sans passer par le brouillon. */
@@ -421,16 +421,16 @@ export class BudgetMensuel {
   }
 
   /** Le blur annule l'édition, sauf si le focus reste dans le même contrôle (champ ou croix). */
-  protected cancelOnBlur(subcategoryId: string, event: FocusEvent): void {
-    if (!this.isEditing(subcategoryId)) return;
+  protected cancelOnBlur(categoryId: string, event: FocusEvent): void {
+    if (!this.isEditing(categoryId)) return;
     const editor = event.target instanceof Element ? event.target.closest('.planned-edit') : null;
     if (event.relatedTarget instanceof Node && editor?.contains(event.relatedTarget)) return;
     this.closeEdit();
   }
 
-  private savePlanned(subcategoryId: string, amountCents: number): void {
+  private savePlanned(categoryId: string, amountCents: number): void {
     try {
-      this.budget.setPlannedAmount(this.monthContext.monthKey(), subcategoryId, amountCents);
+      this.budget.setPlannedAmount(this.monthContext.monthKey(), categoryId, amountCents);
     } catch (error) {
       if (error instanceof PlannedAggregateOverflowError) {
         this.editError.set('aggregate');
@@ -439,7 +439,7 @@ export class BudgetMensuel {
       throw error;
     }
     this.closeEdit();
-    this.focusPlannedButton(subcategoryId);
+    this.focusPlannedButton(categoryId);
   }
 
   /** Vide vaut zéro (suppression). Le signe moins est refusé même pour « -0 », que parseEurosInput accepterait. */
@@ -455,13 +455,10 @@ export class BudgetMensuel {
     this.editError.set(null);
   }
 
-  private focusPlannedButton(subcategoryId: string): void {
-    afterNextRender(
-      () => this.document.getElementById(this.plannedButtonId(subcategoryId))?.focus(),
-      {
-        injector: this.injector,
-      },
-    );
+  private focusPlannedButton(categoryId: string): void {
+    afterNextRender(() => this.document.getElementById(this.plannedButtonId(categoryId))?.focus(), {
+      injector: this.injector,
+    });
   }
 
   private draftOf(plannedCents: number): string {

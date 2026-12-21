@@ -10,7 +10,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
-import { FamilyType, Subcategory } from '../../models/category';
+import { FamilyType, Category } from '../../models/category';
 import { FamilyCard } from '../../components/ui/family-card/family-card';
 
 @Component({
@@ -54,13 +54,13 @@ export class Categories {
     this.categoryService.deleteFamily(id);
   }
 
-  // === GESTION DES SOUS-CATÉGORIES ===
+  // === GESTION DES CATÉGORIES ===
 
-  protected onAddSubcategory(payload: { familyId: string; label: string }) {
+  protected onAddCategory(payload: { familyId: string; label: string }) {
     if (!payload.label.trim()) return;
 
-    const newId = `sub-${Date.now()}`; // ID temporaire pour la phase A
-    this.categoryService.addSubcategory({
+    const newId = `cat-${Date.now()}`; // ID temporaire pour la phase A
+    this.categoryService.addCategory({
       id: newId,
       name: payload.label.trim(),
       familyId: payload.familyId,
@@ -68,21 +68,21 @@ export class Categories {
     });
   }
 
-  protected onEditSubcategory(payload: { id: string; label: string }) {
+  protected onEditCategory(payload: { id: string; label: string }) {
     if (!payload.label.trim()) return;
 
-    this.categoryService.updateSubcategory(payload.id, {
+    this.categoryService.updateCategory(payload.id, {
       name: payload.label.trim(),
     });
   }
 
-  protected onDeleteSubcategory(id: string) {
-    this.categoryService.deleteSubcategory(id);
+  protected onDeleteCategory(id: string) {
+    this.categoryService.deleteCategory(id);
   }
 
   // === UTILITAIRE ===
 
-  protected getSubcategoriesForFamily(familyId: string): Subcategory[] {
-    return this.categoryService.getSubcategoriesForFamily(familyId);
+  protected getCategoriesForFamily(familyId: string): Category[] {
+    return this.categoryService.getCategoriesForFamily(familyId);
   }
 }

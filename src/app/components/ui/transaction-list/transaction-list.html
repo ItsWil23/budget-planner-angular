@@ -3,7 +3,7 @@
     <tr class="header-row">
       <th class="col-label">{{ 'transactionList.headers.label' | transloco }}</th>
       <th class="col-family">{{ 'transactionList.headers.family' | transloco }}</th>
-      <th class="col-subcategory">{{ 'transactionList.headers.subcategory' | transloco }}</th>
+      <th class="col-category">{{ 'transactionList.headers.category' | transloco }}</th>
       <th class="col-date">{{ 'transactionList.headers.date' | transloco }}</th>
       <th class="amount-header col-amount">{{ 'transactionList.headers.amount' | transloco }}</th>
       @if (!readOnly) {
@@ -31,7 +31,7 @@
               [style.background-color]="getFamilyById(tx.familyId).color"
             >
               <span class="icon">
-                {{ getSubcategoryById(tx.subcategoryId).icon }}
+                {{ getCategoryById(tx.categoryId).icon }}
               </span>
             </span>
             <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -43,15 +43,13 @@
                 @if (isExpanded(tx.id)) {
                   <span class="detail-family">{{ getFamilyById(tx.familyId).name }}</span>
                 }
-                <span class="detail-subcategory">{{
-                  getSubcategoryById(tx.subcategoryId).name
-                }}</span>
+                <span class="detail-category">{{ getCategoryById(tx.categoryId).name }}</span>
               </div>
             </div>
           </div>
         </td>
         <td class="family-cell">{{ getFamilyById(tx.familyId).name }}</td>
-        <td class="subcategory-cell">{{ getSubcategoryById(tx.subcategoryId).name }}</td>
+        <td class="category-cell">{{ getCategoryById(tx.categoryId).name }}</td>
         <td class="date-cell">
           <time [attr.datetime]="tx.date">{{
             tx.date | date: 'mediumDate' : undefined : settings().locale

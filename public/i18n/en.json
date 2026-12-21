@@ -84,8 +84,8 @@
     },
     "save": "Save",
     "cancel": "Cancel",
-    "emptySubcategories": "No subcategory",
-    "subcategoryPlaceholder": "New subcategory"
+    "emptyCategories": "No category",
+    "categoryPlaceholder": "New category"
   },
   "transactions": {
     "title": "Transactions",
@@ -104,7 +104,7 @@
     "headers": {
       "label": "Label",
       "family": "Group",
-      "subcategory": "Subcategory",
+      "category": "Category",
       "date": "Date",
       "amount": "Amount"
     },
@@ -116,16 +116,16 @@
   "transactionForm": {
     "family": "Group",
     "familyPlaceholder": "— Choose a group —",
-    "familyHint": "A transaction requires a subcategory. Groups without a subcategory: {{familyNames}}.",
-    "familyLink": "Create a subcategory in Categories",
-    "subcategory": "Subcategory",
-    "subcategoryPlaceholder": "— Choose a subcategory —",
+    "familyHint": "A transaction requires a category. Groups without a category: {{familyNames}}.",
+    "familyLink": "Create a category in Categories",
+    "category": "Category",
+    "categoryPlaceholder": "— Choose a category —",
     "label": "Label",
     "amount": "Amount",
     "date": "Date",
     "amountInvalid": "Invalid amount: enter an amount greater than €0, with at most two decimals (e.g. 12.50).",
     "amountTooLarge": "Amount too large to be saved: enter an amount up to €90,071,992,547,409.91.",
-    "aggregateOverflow": "Transaction rejected: the group, subcategory or month total would exceed the application's exact calculation capacity. Enter a smaller amount.",
+    "aggregateOverflow": "Transaction rejected: the group, category or month total would exceed the application's exact calculation capacity. Enter a smaller amount.",
     "submit": "Add",
     "save": "Save",
     "cancel": "Cancel"
@@ -218,8 +218,8 @@
       "label": "Label",
       "family": "Group",
       "familyPlaceholder": "— Choose a group —",
-      "subcategory": "Subcategory",
-      "subcategoryPlaceholder": "— Choose a subcategory —",
+      "category": "Category",
+      "categoryPlaceholder": "— Choose a category —",
       "amount": "Monthly amount",
       "dayOfMonth": "Day of month (optional)",
       "endMonth": "End month (optional)",
@@ -251,16 +251,16 @@
       "dayInvalid": "Enter a day between 1 and 31.",
       "endMonthInvalid": "The end month must be {{month}} or later.",
       "aggregateOverflow": "Synchronization rejected: planned totals would exceed the exact calculation limit. Reduce the amount or choose not to synchronize.",
-      "ruleInvalid": "Check the rule label, group, subcategory, and amount."
+      "ruleInvalid": "Check the rule label, group, category, and amount."
     },
     "table": {
       "label": "Group tracking",
       "columns": {
-        "subcategory": "Subcategories",
+        "category": "Categories",
         "planned": "Planned",
         "actual": "Actual"
       },
-      "noSubcategory": "To complete: no subcategory configured.",
+      "noCategory": "To complete: no category configured.",
       "plannedUnset": "Not set",
       "editPlanned": "Edit planned amount for {{ name }} ({{ value }})",
       "plannedFieldLabel": "Planned amount for {{ name }}",

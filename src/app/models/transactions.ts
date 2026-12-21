@@ -4,7 +4,7 @@ export interface Transaction {
   id: string;
   label: string;
   familyId: string;
-  subcategoryId: string;
+  categoryId: string;
   date: string;
   monthKey: string;
   amountCents: number;

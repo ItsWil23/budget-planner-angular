@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Family, Subcategory } from '../models/category';
+import type { Family, Category } from '../models/category';
 import { CategoryService } from './category';
 
 describe('CategoryService', () => {
@@ -18,12 +18,12 @@ describe('CategoryService', () => {
       expect(families[0].name).toBe('Revenus');
     });
 
-    it('should expose subcategories signal with initial mock data', () => {
-      const subcategories = service.subcategories();
-      expect(subcategories).toBeDefined();
-      expect(subcategories.length).toBe(6); // 1 salaire + 3 charges fixes + 2 charges variables
-      expect(subcategories[0].id).toBe('sub-1');
-      expect(subcategories[0].familyId).toBe('fam-1');
+    it('should expose categories signal with initial mock data', () => {
+      const categories = service.categories();
+      expect(categories).toBeDefined();
+      expect(categories.length).toBe(6); // 1 salaire + 3 charges fixes + 2 charges variables
+      expect(categories[0].id).toBe('cat-1');
+      expect(categories[0].familyId).toBe('fam-1');
     });
   });
 
@@ -33,13 +33,13 @@ describe('CategoryService', () => {
       expect(service.families()[0].name).toBe('Revenus corrigé');
     });
 
-    it('should delete a family and its subcategories', () => {
+    it('should delete a family and its categories', () => {
       const initialFamiliesCount = service.families().length;
 
       service.deleteFamily('fam-2');
 
       expect(service.families().length).toBe(initialFamiliesCount - 1);
-      expect(service.subcategories().some((sub) => sub.familyId === 'fam-2')).toBe(false);
+      expect(service.categories().some((cat) => cat.familyId === 'fam-2')).toBe(false);
     });
 
     it('should add a new family', () => {
@@ -55,27 +55,27 @@ describe('CategoryService', () => {
     });
   });
 
-  describe('Subcategory mutations', () => {
-    it('should add a new subcategory', () => {
-      const newSubcategory: Subcategory = {
-        id: 'sub-99',
-        name: 'Test Subcategory',
+  describe('Category mutations', () => {
+    it('should add a new category', () => {
+      const newCategory: Category = {
+        id: 'cat-99',
+        name: 'Test Category',
         familyId: 'fam-1',
         icon: '',
       };
-      service.addSubcategory(newSubcategory);
-      expect(service.subcategories().length).toBe(7);
+      service.addCategory(newCategory);
+      expect(service.categories().length).toBe(7);
     });
 
-    it('should update a subcategory name', () => {
-      service.updateSubcategory('sub-1', { name: 'Salaire modifié' });
-      expect(service.subcategories()[0].name).toBe('Salaire modifié');
+    it('should update a category name', () => {
+      service.updateCategory('cat-1', { name: 'Salaire modifié' });
+      expect(service.categories()[0].name).toBe('Salaire modifié');
     });
 
-    it('should delete a subcategory', () => {
-      const initialCount = service.subcategories().length;
-      service.deleteSubcategory('sub-1');
-      expect(service.subcategories().length).toBe(initialCount - 1);
+    it('should delete a category', () => {
+      const initialCount = service.categories().length;
+      service.deleteCategory('cat-1');
+      expect(service.categories().length).toBe(initialCount - 1);
     });
   });
 });

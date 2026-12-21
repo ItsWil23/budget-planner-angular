@@ -20,7 +20,7 @@ describe('TransactionService', () => {
     addedTransaction = {
       label: 'Test transaction',
       familyId: 'fam-1',
-      subcategoryId: 'sub-1',
+      categoryId: 'cat-1',
       date: '2026-10-06',
       amountCents: 123,
     };
@@ -148,7 +148,7 @@ describe('TransactionService', () => {
         expect.objectContaining({
           label: 'Test transaction',
           familyId: 'fam-1',
-          subcategoryId: 'sub-1',
+          categoryId: 'cat-1',
           date: '2026-10-06',
           type: 'income',
         }),
@@ -161,7 +161,7 @@ describe('TransactionService', () => {
       const created = service.add({
         ...addedTransaction,
         familyId: 'fam-2',
-        subcategoryId: 'sub-2',
+        categoryId: 'cat-2',
       });
 
       expect(created.type).toBe('expense');
@@ -171,7 +171,7 @@ describe('TransactionService', () => {
       const savingInput = (): TransactionInput => ({
         ...addedTransaction,
         familyId: 'fam-saving',
-        subcategoryId: 'sub-saving',
+        categoryId: 'cat-saving',
       });
 
       beforeEach(() => {
@@ -182,8 +182,8 @@ describe('TransactionService', () => {
           type: 'saving',
           color: '#2196F3',
         });
-        categoryService.addSubcategory({
-          id: 'sub-saving',
+        categoryService.addCategory({
+          id: 'cat-saving',
           name: 'Livret',
           familyId: 'fam-saving',
           icon: '',
@@ -198,7 +198,7 @@ describe('TransactionService', () => {
         const expense = service.add({
           ...addedTransaction,
           familyId: 'fam-2',
-          subcategoryId: 'sub-2',
+          categoryId: 'cat-2',
         });
 
         const updated = service.update(expense.id, savingInput());
@@ -220,11 +220,11 @@ describe('TransactionService', () => {
     it.each([
       ['add', (input: TransactionInput) => service.add(input)],
       ['update', (input: TransactionInput) => service.update(MOCK_TRANSACTIONS[0].id, input)],
-    ])('%s refuse une sous-catégorie d’une autre famille sans rien modifier', (_name, mutate) => {
+    ])('%s refuse une catégorie d’une autre famille sans rien modifier', (_name, mutate) => {
       const before = service.transactions();
 
-      expect(() => mutate({ ...addedTransaction, subcategoryId: 'sub-2' })).toThrow(
-        'Subcategory not in family',
+      expect(() => mutate({ ...addedTransaction, categoryId: 'cat-2' })).toThrow(
+        'Category not in family',
       );
       expect(service.transactions()).toBe(before);
     });
@@ -237,7 +237,7 @@ describe('TransactionService', () => {
       const updated = service.update(original.id, {
         ...addedTransaction,
         familyId: 'fam-2',
-        subcategoryId: 'sub-2',
+        categoryId: 'cat-2',
         date: '2026-11-02',
       });
 

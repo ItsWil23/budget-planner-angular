@@ -84,8 +84,8 @@
     },
     "save": "Valider",
     "cancel": "Annuler",
-    "emptySubcategories": "Aucune sous-catégorie",
-    "subcategoryPlaceholder": "Nouvelle sous-catégorie"
+    "emptyCategories": "Aucune catégorie",
+    "categoryPlaceholder": "Nouvelle catégorie"
   },
   "transactions": {
     "title": "Transactions",
@@ -104,7 +104,7 @@
     "headers": {
       "label": "Libellé",
       "family": "Famille",
-      "subcategory": "Sous-catégorie",
+      "category": "Catégorie",
       "date": "Date",
       "amount": "Montant"
     },
@@ -116,16 +116,16 @@
   "transactionForm": {
     "family": "Famille",
     "familyPlaceholder": "— Choisir une famille —",
-    "familyHint": "Une transaction requiert une sous-catégorie. Familles sans sous-catégorie : {{familyNames}}.",
-    "familyLink": "Créer une sous-catégorie dans Catégories",
-    "subcategory": "Sous-Catégorie",
-    "subcategoryPlaceholder": "— Choisir une sous-catégorie —",
+    "familyHint": "Une transaction requiert une catégorie. Familles sans catégorie : {{familyNames}}.",
+    "familyLink": "Créer une catégorie dans Catégories",
+    "category": "Catégorie",
+    "categoryPlaceholder": "— Choisir une catégorie —",
     "label": "Libellé",
     "amount": "Montant",
     "date": "Date",
     "amountInvalid": "Montant invalide : saisissez un montant supérieur à 0 €, avec deux décimales maximum (ex. 12,50).",
     "amountTooLarge": "Montant trop grand pour être enregistré : saisissez un montant inférieur ou égal à 90 071 992 547 409,91 €.",
-    "aggregateOverflow": "Transaction refusée : le total de la famille, de la sous-catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.",
+    "aggregateOverflow": "Transaction refusée : le total de la famille, de la catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.",
     "submit": "Ajouter",
     "save": "Enregistrer",
     "cancel": "Annuler"
@@ -218,8 +218,8 @@
       "label": "Libellé",
       "family": "Famille",
       "familyPlaceholder": "— Choisir une famille —",
-      "subcategory": "Sous-catégorie",
-      "subcategoryPlaceholder": "— Choisir une sous-catégorie —",
+      "category": "Catégorie",
+      "categoryPlaceholder": "— Choisir une catégorie —",
       "amount": "Montant mensuel",
       "dayOfMonth": "Jour du mois (facultatif)",
       "endMonth": "Fin de période (facultative)",
@@ -251,16 +251,16 @@
       "dayInvalid": "Saisissez un jour compris entre 1 et 31.",
       "endMonthInvalid": "La fin doit être égale ou postérieure à {{month}}.",
       "aggregateOverflow": "Synchronisation refusée : les totaux prévus dépasseraient la capacité de calcul exacte. Réduisez le montant ou choisissez de ne pas synchroniser.",
-      "ruleInvalid": "Vérifiez le libellé, la famille, la sous-catégorie et le montant de la règle."
+      "ruleInvalid": "Vérifiez le libellé, la famille, la catégorie et le montant de la règle."
     },
     "table": {
       "label": "Suivi par famille",
       "columns": {
-        "subcategory": "Sous-catégories",
+        "category": "Catégories",
         "planned": "Prévu",
         "actual": "Réel"
       },
-      "noSubcategory": "À compléter : aucune sous-catégorie configurée.",
+      "noCategory": "À compléter : aucune catégorie configurée.",
       "plannedUnset": "Non renseigné",
       "editPlanned": "Modifier le prévu pour {{ name }} ({{ value }})",
       "plannedFieldLabel": "Prévu pour {{ name }}",

@@ -1,9 +1,9 @@
 import { BudgetLineStatus } from './budget-status';
 import { FamilyType } from './category';
 
-export interface BudgetSubcategorySummary {
+export interface BudgetCategorySummary {
   familyId: string;
-  subcategoryId: string;
+  categoryId: string;
   familyType: FamilyType;
   plannedAmountCents: number;
   actualAmountCents: number;
@@ -20,7 +20,7 @@ export interface BudgetFamilySummary {
   varianceCents: number;
   consumptionRate: number | undefined;
   status: BudgetLineStatus | undefined;
-  subcategories: BudgetSubcategorySummary[];
+  categories: BudgetCategorySummary[];
 }
 
 export interface BudgetMonthSummary {

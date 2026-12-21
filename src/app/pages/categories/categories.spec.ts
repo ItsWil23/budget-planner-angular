@@ -45,10 +45,10 @@ describe('Categories', () => {
     expect(cardElements.length).toBe(4);
   });
 
-  it('should render subcategories for charges fixes family', async () => {
+  it('should render categories for charges fixes family', async () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    // La famille "Charges fixes" (fam-2) devrait avoir 3 sous-catégories rendues
+    // La famille "Charges fixes" (fam-2) devrait avoir 3 catégories rendues
     expect(compiled.textContent).toContain('Loyer');
     expect(compiled.textContent).toContain('Internet');
     expect(compiled.textContent).toContain('Électricité');

@@ -16,7 +16,7 @@ describe('FamilyCard', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
-              familyCard: { emptySubcategories: 'Aucune sous-catégorie' },
+              familyCard: { emptyCategories: 'Aucune catégorie' },
             },
           },
           translocoConfig: { availableLangs: ['fr', 'en'], defaultLang: 'fr' },
@@ -36,9 +36,9 @@ describe('FamilyCard', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the French empty state when there is no subcategory', () => {
+  it('should render the French empty state when there is no category', () => {
     const emptyState: HTMLElement = fixture.nativeElement.querySelector('.empty-state');
-    expect(emptyState.textContent?.trim()).toBe('Aucune sous-catégorie');
+    expect(emptyState.textContent?.trim()).toBe('Aucune catégorie');
   });
 
   describe('family type', () => {
@@ -92,15 +92,15 @@ describe('FamilyCard', () => {
     });
   });
 
-  it('should focus the subcategory input every time inline editing starts', async () => {
-    fixture.componentRef.setInput('subcategories', [
-      { id: 'sub-1', familyId: '1', name: 'Courses', icon: '' },
+  it('should focus the category input every time inline editing starts', async () => {
+    fixture.componentRef.setInput('categories', [
+      { id: 'cat-1', familyId: '1', name: 'Courses', icon: '' },
     ]);
     fixture.detectChanges();
     const editButton = (): HTMLButtonElement =>
-      fixture.nativeElement.querySelector('.subcategory-item .btn-icon-sm');
+      fixture.nativeElement.querySelector('.category-item .btn-icon-sm');
     const input = (): HTMLInputElement =>
-      fixture.nativeElement.querySelector('.subcategory-item input');
+      fixture.nativeElement.querySelector('.category-item input');
 
     for (let opening = 0; opening < 2; opening++) {
       editButton().click();

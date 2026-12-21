@@ -42,13 +42,13 @@ export function assertValidTransactionInput(input: TransactionInput): void {
 
 /**
  * Déduit le type de la transaction (revenu, dépense ou épargne) de sa famille, après avoir vérifié que la famille
- * existe et que la sous-catégorie lui appartient.
+ * existe et que la catégorie lui appartient.
  *
  * @throws Error('Family not found') si la famille est introuvable
- * @throws Error('Subcategory not in family') si la sous-catégorie est introuvable ou d'une autre famille
+ * @throws Error('Category not in family') si la catégorie est introuvable ou d'une autre famille
  */
 export function resolveTransactionType(
-  input: Pick<TransactionInput, 'familyId' | 'subcategoryId'>,
+  input: Pick<TransactionInput, 'familyId' | 'categoryId'>,
   categoryService: CategoryService,
 ): FamilyType {
   const family = categoryService.families().find((fam) => fam.id === input.familyId);
@@ -56,9 +56,9 @@ export function resolveTransactionType(
     throw new Error('Family not found');
   }
 
-  const subcategory = categoryService.subcategories().find((sub) => sub.id === input.subcategoryId);
-  if (!subcategory || subcategory.familyId !== family.id) {
-    throw new Error('Subcategory not in family');
+  const category = categoryService.categories().find((cat) => cat.id === input.categoryId);
+  if (!category || category.familyId !== family.id) {
+    throw new Error('Category not in family');
   }
 
   return family.type;
@@ -91,7 +91,7 @@ export class TransactionService {
       id: crypto.randomUUID(),
       label: input.label,
       familyId: input.familyId,
-      subcategoryId: input.subcategoryId,
+      categoryId: input.categoryId,
       date: input.date,
       monthKey: input.date.slice(0, 7),
       amountCents: input.amountCents,
@@ -113,7 +113,7 @@ export class TransactionService {
       id: current.id,
       label: input.label,
       familyId: input.familyId,
-      subcategoryId: input.subcategoryId,
+      categoryId: input.categoryId,
       date: input.date,
       monthKey: input.date.slice(0, 7),
       amountCents: input.amountCents,

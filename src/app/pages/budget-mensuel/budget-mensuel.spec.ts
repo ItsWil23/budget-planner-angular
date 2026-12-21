@@ -33,8 +33,8 @@ const FR_TRANSLATIONS = {
     budgetedClosingBalance: { label: 'Clôture budgétée', unavailable: 'Indisponible' },
     table: {
       label: 'Suivi par famille',
-      columns: { subcategory: 'Sous-catégories', planned: 'Prévu', actual: 'Réel' },
-      noSubcategory: 'À compléter : aucune sous-catégorie configurée.',
+      columns: { category: 'Catégories', planned: 'Prévu', actual: 'Réel' },
+      noCategory: 'À compléter : aucune catégorie configurée.',
       plannedUnset: 'Non renseigné',
       editPlanned: 'Modifier le prévu pour {{ name }} ({{ value }})',
       plannedFieldLabel: 'Prévu pour {{ name }}',
@@ -95,8 +95,8 @@ const EN_TRANSLATIONS = {
     budgetedClosingBalance: { label: 'Budgeted closing balance', unavailable: 'Unavailable' },
     table: {
       label: 'Group tracking',
-      columns: { subcategory: 'Subcategories', planned: 'Planned', actual: 'Actual' },
-      noSubcategory: 'To complete: no subcategory configured.',
+      columns: { category: 'Categories', planned: 'Planned', actual: 'Actual' },
+      noCategory: 'To complete: no category configured.',
       plannedUnset: 'Not set',
       editPlanned: 'Edit planned amount for {{ name }} ({{ value }})',
       plannedFieldLabel: 'Planned amount for {{ name }}',
@@ -152,23 +152,21 @@ describe('BudgetMensuel', () => {
   let fixture: ComponentFixture<BudgetMensuel>;
   let pipe: MoneyPipe;
 
-  function subcategoryIdOf(type: FamilyType): string {
+  function categoryIdOf(type: FamilyType): string {
     const categoryService = TestBed.inject(CategoryService);
     const family = categoryService.families().find((item) => item.type === type);
-    const subcategory = family
-      ? categoryService.getSubcategoriesForFamily(family.id)[0]
-      : undefined;
-    if (!subcategory) {
-      throw new Error(`No subcategory for type ${type}`);
+    const category = family ? categoryService.getCategoriesForFamily(family.id)[0] : undefined;
+    if (!category) {
+      throw new Error(`No category for type ${type}`);
     }
-    return subcategory.id;
+    return category.id;
   }
 
   const SAVING_FAMILY_ID = 'fam-saving-test';
-  const SAVING_SUBCATEGORY_ID = 'sub-saving-test';
+  const SAVING_CATEGORY_ID = 'cat-saving-test';
   const SAVING_LINE_NAME = 'Livret test';
 
-  /** Ajoute une famille d'épargne avec une sous-catégorie : le mock « Epargne » n'en a pas. */
+  /** Ajoute une famille d'épargne avec une catégorie : le mock « Epargne » n'en a pas. */
   function addSavingLine(): void {
     const categoryService = TestBed.inject(CategoryService);
     categoryService.addFamily({
@@ -177,8 +175,8 @@ describe('BudgetMensuel', () => {
       type: 'saving',
       color: '#2196F3',
     });
-    categoryService.addSubcategory({
-      id: SAVING_SUBCATEGORY_ID,
+    categoryService.addCategory({
+      id: SAVING_CATEGORY_ID,
       familyId: SAVING_FAMILY_ID,
       name: SAVING_LINE_NAME,
       icon: '',
@@ -342,8 +340,8 @@ describe('BudgetMensuel', () => {
   describe('with planned lines', () => {
     beforeEach(() => {
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
       fixture.detectChanges();
     });
 
@@ -369,7 +367,7 @@ describe('BudgetMensuel', () => {
     });
 
     it('keeps the operators fixed when planned expenses are reset to zero', () => {
-      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
       fixture.detectChanges();
 
       expect(equationValues()).toEqual([
@@ -384,11 +382,7 @@ describe('BudgetMensuel', () => {
     });
 
     it('keeps the minus sign and the real value on a negative unallocated amount', () => {
-      TestBed.inject(BudgetService).setPlannedAmount(
-        TEST_MONTH,
-        subcategoryIdOf('expense'),
-        500000,
-      );
+      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 500000);
       fixture.detectChanges();
 
       const unallocated = equationValues()[5];
@@ -428,9 +422,9 @@ describe('BudgetMensuel', () => {
     it('subtracts the planned savings so that the equation adds up', () => {
       addSavingLine();
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 50000);
       fixture.detectChanges();
 
       expect(equationValues()).toEqual([
@@ -447,11 +441,11 @@ describe('BudgetMensuel', () => {
     it('keeps the saving term when the planned savings are reset to zero', () => {
       addSavingLine();
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 50000);
       fixture.detectChanges();
       expect(equationValues()[3]).toBe(expected(50000));
 
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 0);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 0);
       fixture.detectChanges();
 
       expect(equationValues()[3]).toBe(expected(0));
@@ -489,8 +483,8 @@ describe('BudgetMensuel', () => {
   describe('budgeted closing balance', () => {
     function setPlanned(incomeCents: number, expenseCents: number): void {
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), incomeCents);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), expenseCents);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), incomeCents);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), expenseCents);
       fixture.detectChanges();
     }
 
@@ -499,10 +493,10 @@ describe('BudgetMensuel', () => {
       const categoryService = TestBed.inject(CategoryService);
       budget.openMonth(TEST_MONTH);
       categoryService
-        .subcategories()
-        .forEach((subcategory) => budget.setPlannedAmount(TEST_MONTH, subcategory.id, 0));
+        .categories()
+        .forEach((category) => budget.setPlannedAmount(TEST_MONTH, category.id, 0));
       budget.setOpeningBalanceOverride(TEST_MONTH, -Number.MAX_SAFE_INTEGER);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 1);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 1);
       fixture.detectChanges();
     }
 
@@ -655,10 +649,10 @@ describe('BudgetMensuel', () => {
       return family.id;
     }
 
-    function subcategoryNameOf(id: string): string {
+    function categoryNameOf(id: string): string {
       return (
         TestBed.inject(CategoryService)
-          .subcategories()
+          .categories()
           .find((item) => item.id === id)?.name ?? ''
       );
     }
@@ -861,8 +855,8 @@ describe('BudgetMensuel', () => {
     describe('desktop', () => {
       beforeEach(() => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
         renderWith({ desktop: true, width: familyCount() * 256 });
       });
 
@@ -920,12 +914,12 @@ describe('BudgetMensuel', () => {
     describe('desktop with three columns', () => {
       const THREE_COLUMNS_MIN_WIDTH_PX = 992;
 
-      function addSyntheticFamily(id: string, name: string, subcategoryCount: number): void {
+      function addSyntheticFamily(id: string, name: string, categoryCount: number): void {
         const categoryService = TestBed.inject(CategoryService);
         categoryService.addFamily({ id, name, type: 'expense', color: '#777777' });
-        for (let index = 1; index <= subcategoryCount; index += 1) {
-          categoryService.addSubcategory({
-            id: `${id}-sub-${index}`,
+        for (let index = 1; index <= categoryCount; index += 1) {
+          categoryService.addCategory({
+            id: `${id}-cat-${index}`,
             name: `${name} ${index}`,
             familyId: id,
             icon: 'home',
@@ -989,8 +983,8 @@ describe('BudgetMensuel', () => {
     describe('mobile', () => {
       beforeEach(() => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
         renderMobile();
       });
 
@@ -1046,7 +1040,7 @@ describe('BudgetMensuel', () => {
         expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
       });
 
-      it('shows a note on a family without subcategories', () => {
+      it('shows a note on a family without categories', () => {
         TestBed.inject(CategoryService).addFamily({
           id: 'empty-family',
           name: 'Vide',
@@ -1056,49 +1050,39 @@ describe('BudgetMensuel', () => {
         renderMobile();
         const card = cardOf('empty-family');
         expect(card?.querySelector('.lines')).toBeNull();
-        expect(textsOf(card, 'p.note')).toEqual([
-          'À compléter : aucune sous-catégorie configurée.',
-        ]);
+        expect(textsOf(card, 'p.note')).toEqual(['À compléter : aucune catégorie configurée.']);
       });
 
       it('formats expense card totals and line amounts as positive values through MoneyPipe', () => {
         const card = cardOf(familyIdOf('expense'));
         expect(textsOf(card, '.total-value')).toEqual([expected(100000), expected(85000)]);
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         expect(textsOf(line, '.amount-value')).toEqual([expected(100000), expected(85000)]);
         expect(textsOf(card, '.total-value').join('')).not.toMatch(/[+\u2212-]/);
       });
 
       it('keeps the plus sign on positive income card totals and line amounts', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('income'),
-          300000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
         renderMobile();
         const summary = TestBed.inject(BudgetService).monthSummary();
         const incomeFamily = summary.families.find(
           (item) => item.familyId === familyIdOf('income'),
         );
-        const incomeLine = incomeFamily?.subcategories.find(
-          (item) => item.subcategoryId === subcategoryIdOf('income'),
+        const incomeLine = incomeFamily?.categories.find(
+          (item) => item.categoryId === categoryIdOf('income'),
         );
         const card = cardOf(familyIdOf('income'));
         expect(textsOf(card, '.total-value')[0]).toBe(
           expected(incomeFamily?.plannedAmountCents ?? 0, 'income'),
         );
-        expect(
-          textsOf(lineOf(subcategoryNameOf(subcategoryIdOf('income'))), '.amount-value')[0],
-        ).toBe(expected(incomeLine?.plannedAmountCents ?? 0, 'income'));
+        expect(textsOf(lineOf(categoryNameOf(categoryIdOf('income'))), '.amount-value')[0]).toBe(
+          expected(incomeLine?.plannedAmountCents ?? 0, 'income'),
+        );
         expect(textsOf(card, '.total-value')[0].startsWith('+')).toBe(true);
       });
 
       it('updates card totals when a planned amount changes', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          200000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 200000);
         fixture.detectChanges();
         expect(textsOf(cardOf(familyIdOf('expense')), '.total-value')[0]).toBe(expected(200000));
       });
@@ -1114,7 +1098,7 @@ describe('BudgetMensuel', () => {
 
       it('renders a visually hidden Planned and Actual label on each line', () => {
         renderMobile();
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         const labels = Array.from(line?.querySelectorAll<HTMLElement>('.amount-label') ?? []);
         expect(labels.map((label) => label.textContent?.trim())).toEqual(['Prévu', 'Réel']);
         expect(labels.every((label) => label.classList.contains('visually-hidden'))).toBe(true);
@@ -1123,7 +1107,7 @@ describe('BudgetMensuel', () => {
       it('aligns the card head and the lines on the same track template', () => {
         renderMobile();
         const head = document.querySelector<HTMLElement>('.card-head');
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         expect(head).not.toBeNull();
         expect(line).toBeDefined();
         const headTracks = getComputedStyle(head as HTMLElement).gridTemplateColumns;
@@ -1149,40 +1133,32 @@ describe('BudgetMensuel', () => {
 
     describe('line progress', () => {
       beforeEach(() => {
-        // Mock data already spends 850 € on this subcategory this month.
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          100000,
-        );
+        // Mock data already spends 850 € on this category this month.
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
       });
 
       function addActual(amountCents: number): void {
         TestBed.inject(TransactionService).add({
           label: 'Test',
           familyId: familyIdOf('expense'),
-          subcategoryId: subcategoryIdOf('expense'),
+          categoryId: categoryIdOf('expense'),
           date: `${TEST_MONTH}-15`,
           amountCents,
         });
       }
 
       function expenseLine(): HTMLElement | undefined {
-        return lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        return lineOf(categoryNameOf(categoryIdOf('expense')));
       }
 
       it('reports under-consumption below 80 percent of the planned amount', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          170000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 170000);
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
         expect(bar?.getAttribute('aria-valuenow')).toBe('50');
         expect(bar?.getAttribute('aria-label')).toBe(
-          `Progression de ${subcategoryNameOf(subcategoryIdOf('expense'))}`,
+          `Progression de ${categoryNameOf(categoryIdOf('expense'))}`,
         );
         expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(true);
       });
@@ -1197,11 +1173,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('reports overspending and caps the progress value at 100', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          50000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 50000);
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
@@ -1213,7 +1185,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('shows Not set in the planned cell without a progress bar when the planned amount is zero', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         addActual(5000);
         renderMobile();
         const line = expenseLine();
@@ -1225,14 +1197,14 @@ describe('BudgetMensuel', () => {
 
       describe('income tone', () => {
         function incomeLine(): HTMLElement | undefined {
-          return lineOf(subcategoryNameOf(subcategoryIdOf('income')));
+          return lineOf(categoryNameOf(categoryIdOf('income')));
         }
 
         function incomeActualCents(): number {
           const summary = TestBed.inject(BudgetService).monthSummary();
           const family = summary.families.find((item) => item.familyId === familyIdOf('income'));
           return (
-            family?.subcategories.find((item) => item.subcategoryId === subcategoryIdOf('income'))
+            family?.categories.find((item) => item.categoryId === categoryIdOf('income'))
               ?.actualAmountCents ?? 0
           );
         }
@@ -1241,7 +1213,7 @@ describe('BudgetMensuel', () => {
           const plannedCents = Math.round(incomeActualCents() / rate);
           TestBed.inject(BudgetService).setPlannedAmount(
             TEST_MONTH,
-            subcategoryIdOf('income'),
+            categoryIdOf('income'),
             plannedCents,
           );
           renderMobile();
@@ -1251,7 +1223,7 @@ describe('BudgetMensuel', () => {
           TestBed.inject(TransactionService).add({
             label: 'Test income',
             familyId: familyIdOf('income'),
-            subcategoryId: subcategoryIdOf('income'),
+            categoryId: categoryIdOf('income'),
             date: `${TEST_MONTH}-15`,
             amountCents: 10000,
           });
@@ -1296,7 +1268,7 @@ describe('BudgetMensuel', () => {
           // Réel fixé à 100,00 € : le prévu est déduit du taux voulu.
           TestBed.inject(BudgetService).setPlannedAmount(
             TEST_MONTH,
-            SAVING_SUBCATEGORY_ID,
+            SAVING_CATEGORY_ID,
             Math.round(10000 / rate),
           );
           renderMobile();
@@ -1307,7 +1279,7 @@ describe('BudgetMensuel', () => {
           TestBed.inject(TransactionService).add({
             label: 'Test saving',
             familyId: SAVING_FAMILY_ID,
-            subcategoryId: SAVING_SUBCATEGORY_ID,
+            categoryId: SAVING_CATEGORY_ID,
             date: `${TEST_MONTH}-15`,
             amountCents: 10000,
           });
@@ -1358,16 +1330,12 @@ describe('BudgetMensuel', () => {
 
     describe('inline planned edit', () => {
       beforeEach(() => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          1050,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 1050);
         renderMobile();
       });
 
       function expenseLine(): HTMLElement | undefined {
-        return lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        return lineOf(categoryNameOf(categoryIdOf('expense')));
       }
 
       function plannedButton(): HTMLButtonElement | null {
@@ -1414,7 +1382,7 @@ describe('BudgetMensuel', () => {
         input.value = '12,5';
         press(input, 'Enter');
         await fixture.whenStable();
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 1250);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 1250);
         expect(plannedInput()).toBeNull();
         expect(plannedButton()?.textContent?.trim()).toBe(expected(1250));
         expect(document.activeElement).toBe(plannedButton());
@@ -1425,7 +1393,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = '0,01';
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 1);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 1);
       });
 
       it.each([
@@ -1438,7 +1406,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = raw;
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), cents);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), cents);
       });
 
       it('accepts the largest safe amount in cents and shows it back exactly', () => {
@@ -1448,7 +1416,7 @@ describe('BudgetMensuel', () => {
         press(input, 'Enter');
         expect(spy).toHaveBeenCalledWith(
           TEST_MONTH,
-          subcategoryIdOf('expense'),
+          categoryIdOf('expense'),
           Number.MAX_SAFE_INTEGER,
         );
         expect(plannedInput()).toBeNull();
@@ -1460,7 +1428,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = raw;
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
       });
 
@@ -1490,8 +1458,8 @@ describe('BudgetMensuel', () => {
 
       it('keeps the editor open with the localized error when the aggregate would overflow, without throwing', () => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
-        budget.setPlannedAmount(TEST_MONTH, 'sub-3', Number.MAX_SAFE_INTEGER);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
+        budget.setPlannedAmount(TEST_MONTH, 'cat-3', Number.MAX_SAFE_INTEGER);
         fixture.detectChanges();
         const errorSpy = vi.spyOn(console, 'error');
         const linesBefore = budget.lines();
@@ -1502,7 +1470,7 @@ describe('BudgetMensuel', () => {
 
         expect(errorSpy).not.toHaveBeenCalled();
         expect(budget.lines()).toBe(linesBefore);
-        expect(budget.plannedCentsFor(TEST_MONTH, subcategoryIdOf('expense'))).toBe(0);
+        expect(budget.plannedCentsFor(TEST_MONTH, categoryIdOf('expense'))).toBe(0);
         expect(plannedInput()?.value).toBe('0,01');
         expect(plannedInput()?.getAttribute('aria-invalid')).toBe('true');
         expect(document.activeElement).toBe(plannedInput());
@@ -1513,8 +1481,8 @@ describe('BudgetMensuel', () => {
 
       it('closes the editor on Escape after an aggregate refusal, without saving', async () => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
-        budget.setPlannedAmount(TEST_MONTH, 'sub-3', Number.MAX_SAFE_INTEGER);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
+        budget.setPlannedAmount(TEST_MONTH, 'cat-3', Number.MAX_SAFE_INTEGER);
         fixture.detectChanges();
         const spy = spyOnSetPlannedAmount();
 
@@ -1555,7 +1523,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('labels the controls in French and English', async () => {
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         const value = expected(1050);
         expect(plannedButton()?.getAttribute('aria-label')).toBe(
           `Modifier le prévu pour ${name} (${value})`,
@@ -1568,7 +1536,7 @@ describe('BudgetMensuel', () => {
           `Edit planned amount for ${name} (${value})`,
         );
 
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         fixture.detectChanges();
         expect(plannedButton()?.textContent?.trim()).toBe('Not set');
       });
@@ -1582,7 +1550,7 @@ describe('BudgetMensuel', () => {
       it('shows the clear control only while editing', () => {
         expect(clearButton()).toBeNull();
         openEditor();
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         expect(clearButton()?.getAttribute('aria-label')).toBe(`Effacer le prévu pour ${name}`);
       });
 
@@ -1601,7 +1569,7 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(spy).toHaveBeenCalledTimes(1);
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedInput()).toBeNull();
         expect(clearButton()).toBeNull();
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
@@ -1621,7 +1589,7 @@ describe('BudgetMensuel', () => {
         await fixture.whenStable();
 
         expect(spy).toHaveBeenCalledTimes(1);
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
       });
 
@@ -1634,7 +1602,7 @@ describe('BudgetMensuel', () => {
         clearButton()?.click();
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(spy).toHaveBeenLastCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenLastCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(elementOf<HTMLElement>('[role="alert"]')).toBeNull();
         expect(plannedInput()).toBeNull();
       });
@@ -1660,7 +1628,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('keeps the unset label on one line and the resting control without a solid fill', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         fixture.detectChanges();
         const label = plannedButton()?.querySelector<HTMLElement>('.amount-value');
         expect(label).not.toBeNull();
@@ -1705,7 +1673,7 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         openEditor();
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         expect(clearButton()?.getAttribute('aria-label')).toBe(`Clear planned amount for ${name}`);
       });
     });
@@ -1857,8 +1825,8 @@ describe('BudgetMensuel', () => {
     });
 
     describe('preparation with recurring rules', () => {
-      function plannedButtonFor(subcategoryId: string): HTMLButtonElement | null {
-        return fixture.nativeElement.querySelector(`#budget-planned-${subcategoryId}`);
+      function plannedButtonFor(categoryId: string): HTMLButtonElement | null {
+        return fixture.nativeElement.querySelector(`#budget-planned-${categoryId}`);
       }
 
       it('shows active recurring rules as planned lines after preparation', async () => {
@@ -1866,9 +1834,9 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe(expected(245000, 'income'));
-        expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe(expected(85000));
-        expect(plannedButtonFor('sub-3')?.textContent?.trim()).toBe(expected(3999));
+        expect(plannedButtonFor('cat-1')?.textContent?.trim()).toBe(expected(245000, 'income'));
+        expect(plannedButtonFor('cat-2')?.textContent?.trim()).toBe(expected(85000));
+        expect(plannedButtonFor('cat-3')?.textContent?.trim()).toBe(expected(3999));
         expect(equationValues()).toEqual([
           expected(0),
           expected(245000),
@@ -1886,8 +1854,8 @@ describe('BudgetMensuel', () => {
         await fixture.whenStable();
 
         expect(TestBed.inject(BudgetService).isMonthOpened(TEST_MONTH)).toBe(true);
-        expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe('Non renseigné');
-        expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe('Non renseigné');
+        expect(plannedButtonFor('cat-1')?.textContent?.trim()).toBe('Non renseigné');
+        expect(plannedButtonFor('cat-2')?.textContent?.trim()).toBe('Non renseigné');
         expect(equationValues()).toEqual(Array.from({ length: 6 }, () => expected(0)));
       });
     });
@@ -1899,7 +1867,7 @@ describe('BudgetMensuel', () => {
           seriesId: 'series-big',
           label: 'Grosse règle',
           familyId: 'fam-2',
-          subcategoryId: 'sub-2',
+          categoryId: 'cat-2',
           amountCents: Number.MAX_SAFE_INTEGER - 100,
           startMonth: TEST_MONTH,
           active: true,
@@ -1909,7 +1877,7 @@ describe('BudgetMensuel', () => {
           seriesId: 'series-over',
           label: 'Règle qui dépasse',
           familyId: 'fam-2',
-          subcategoryId: 'sub-3',
+          categoryId: 'cat-3',
           amountCents: 200,
           startMonth: TEST_MONTH,
           active: true,

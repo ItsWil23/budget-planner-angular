@@ -57,7 +57,7 @@ export class Transactions {
   });
   protected readonly categoryService = inject(CategoryService);
   protected readonly families = this.categoryService.families;
-  protected readonly subcategories = this.categoryService.subcategories;
+  protected readonly categories = this.categoryService.categories;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 

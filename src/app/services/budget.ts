@@ -7,7 +7,7 @@ import { RecurringRuleSuppression } from '../models/recurring-rule-suppression';
 import {
   BudgetFamilySummary,
   BudgetMonthSummary,
-  BudgetSubcategorySummary,
+  BudgetCategorySummary,
 } from '../models/budget-summary';
 import { RecurringRule, RecurringRuleVersionChange } from '../models/recurring-rule';
 import { RemovedTransaction, Transaction, TransactionInput } from '../models/transactions';
@@ -203,7 +203,7 @@ function computeMonthBalances(
 /** Ce qui détermine les totaux et la cascade d'une transaction pendant le précontrôle. */
 type TransactionFootprint = Pick<
   Transaction,
-  'familyId' | 'subcategoryId' | 'monthKey' | 'amountCents' | 'type'
+  'familyId' | 'categoryId' | 'monthKey' | 'amountCents' | 'type'
 >;
 
 /** Contribution d'une transaction au net du mois : positive pour un revenu, négative pour une dépense ou l'épargne. */
@@ -305,7 +305,7 @@ export class BudgetService {
     const monthTransactions: Transaction[] = this.transactionService
       .transactions()
       .filter((transaction) => transaction.monthKey === monthKey);
-    const subcategories = this.categoryService.subcategories();
+    const categories = this.categoryService.categories();
 
     const families = this.categoryService.families().map((family): BudgetFamilySummary => {
       const familyLines = monthLines.filter((line) => line.familyId === family.id);
@@ -313,22 +313,20 @@ export class BudgetService {
         (transaction) => transaction.familyId === family.id,
       );
 
-      const subcategorySummaries = subcategories
-        .filter((subcategory) => subcategory.familyId === family.id)
-        .map((subcategory): BudgetSubcategorySummary => {
+      const categorySummaries = categories
+        .filter((category) => category.familyId === family.id)
+        .map((category): BudgetCategorySummary => {
           const plannedAmountCents = sumBy(
-            monthLines.filter((line) => line.subcategoryId === subcategory.id),
+            monthLines.filter((line) => line.categoryId === category.id),
             (line) => line.plannedAmountCents,
           );
           const actualAmountCents = sumBy(
-            familyTransactions.filter(
-              (transaction) => transaction.subcategoryId === subcategory.id,
-            ),
+            familyTransactions.filter((transaction) => transaction.categoryId === category.id),
             (transaction) => transaction.amountCents,
           );
           return {
             familyId: family.id,
-            subcategoryId: subcategory.id,
+            categoryId: category.id,
             familyType: family.type,
             ...buildFigures(plannedAmountCents, actualAmountCents),
           };
@@ -341,7 +339,7 @@ export class BudgetService {
           sumBy(familyLines, (line) => line.plannedAmountCents),
           sumBy(familyTransactions, (transaction) => transaction.amountCents),
         ),
-        subcategories: subcategorySummaries,
+        categories: categorySummaries,
       };
     });
 
@@ -380,25 +378,19 @@ export class BudgetService {
   });
 
   /**
-   * Enregistre le prévu d'une sous-catégorie en centimes entiers sûrs. Zéro supprime la ligne.
+   * Enregistre le prévu d'une catégorie en centimes entiers sûrs. Zéro supprime la ligne.
    * La mutation est refusée sans rien modifier si elle ferait dépasser `Number.MAX_SAFE_INTEGER`
    * au total prévu de la famille ou au total prévu mensuel des revenus ou des dépenses.
    *
    * @throws Error('Invalid amount') si le montant n'est pas un entier sûr positif ou nul
    * @throws PlannedAggregateOverflowError si l'agrégat prévu ne serait plus représentable
    */
-  setPlannedAmount(
-    monthKey: string,
-    subcategoryId: string,
-    amountCents: number,
-  ): BudgetLine | null {
+  setPlannedAmount(monthKey: string, categoryId: string, amountCents: number): BudgetLine | null {
     this.assertValidMonthKey(monthKey);
 
-    const subcategory = this.categoryService
-      .subcategories()
-      .find((sub) => sub.id === subcategoryId);
-    if (!subcategory) {
-      throw new Error('Unknown subcategory');
+    const category = this.categoryService.categories().find((cat) => cat.id === categoryId);
+    if (!category) {
+      throw new Error('Unknown category');
     }
 
     if (!Number.isSafeInteger(amountCents) || amountCents < 0) {
@@ -407,7 +399,7 @@ export class BudgetService {
 
     const currentLines = this._lines();
     const existing = currentLines.find(
-      (line) => line.monthKey === monthKey && line.subcategoryId === subcategoryId,
+      (line) => line.monthKey === monthKey && line.categoryId === categoryId,
     );
     const sourceRule = existing?.sourceRuleId
       ? this.recurringRuleService.rules().find((rule) => rule.id === existing.sourceRuleId)
@@ -418,15 +410,15 @@ export class BudgetService {
         sourceRule ??
         this.recurringRuleService
           .activeRulesForMonth(monthKey)
-          .find((rule) => rule.subcategoryId === subcategoryId);
+          .find((rule) => rule.categoryId === categoryId);
       const nextLines = currentLines.filter(
-        (line) => line.monthKey !== monthKey || line.subcategoryId !== subcategoryId,
+        (line) => line.monthKey !== monthKey || line.categoryId !== categoryId,
       );
       const nextSuppressions = this._recurringRuleSuppressions().filter(
-        (item) => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId,
+        (item) => item.monthKey !== monthKey || item.categoryId !== categoryId,
       );
       if (existing && activeRule) {
-        nextSuppressions.push({ monthKey, seriesId: activeRule.seriesId, subcategoryId });
+        nextSuppressions.push({ monthKey, seriesId: activeRule.seriesId, categoryId });
       }
       this._lines.set(nextLines);
       this._recurringRuleSuppressions.set(nextSuppressions);
@@ -438,20 +430,18 @@ export class BudgetService {
       : {
           id: crypto.randomUUID(),
           monthKey,
-          familyId: subcategory.familyId,
-          subcategoryId,
+          familyId: category.familyId,
+          categoryId,
           plannedAmountCents: amountCents,
         };
 
     const nextLines = existing
       ? currentLines.map((current) => (current === existing ? line : current))
       : [...currentLines, line];
-    this.assertPlannedAggregatesSafe(nextLines, monthKey, [subcategory.familyId]);
+    this.assertPlannedAggregatesSafe(nextLines, monthKey, [category.familyId]);
     this._lines.set(nextLines);
     this._recurringRuleSuppressions.update((suppressions) =>
-      suppressions.filter(
-        (item) => item.monthKey !== monthKey || item.subcategoryId !== subcategoryId,
-      ),
+      suppressions.filter((item) => item.monthKey !== monthKey || item.categoryId !== categoryId),
     );
 
     return line;
@@ -480,11 +470,11 @@ export class BudgetService {
       throw new Error('Invalid recurring rule amount');
     }
 
-    const subcategory = this.categoryService
-      .subcategories()
-      .find((item) => item.id === change.nextVersion.subcategoryId);
-    if (!subcategory || subcategory.familyId !== change.nextVersion.familyId) {
-      throw new Error('Invalid recurring rule subcategory');
+    const category = this.categoryService
+      .categories()
+      .find((item) => item.id === change.nextVersion.categoryId);
+    if (!category || category.familyId !== change.nextVersion.familyId) {
+      throw new Error('Invalid recurring rule category');
     }
 
     const seriesId = change.nextVersion.seriesId;
@@ -523,19 +513,18 @@ export class BudgetService {
         (item) =>
           item.monthKey === month.monthKey &&
           item.seriesId === seriesId &&
-          item.subcategoryId === change.nextVersion.subcategoryId,
+          item.categoryId === change.nextVersion.categoryId,
       );
       const slotOccupied = nextLines.some(
         (line) =>
-          line.monthKey === month.monthKey &&
-          line.subcategoryId === change.nextVersion.subcategoryId,
+          line.monthKey === month.monthKey && line.categoryId === change.nextVersion.categoryId,
       );
       if (change.nextVersion.active && !isSuppressed && !slotOccupied) {
         nextLines.push({
           id: crypto.randomUUID(),
           monthKey: month.monthKey,
           familyId: change.nextVersion.familyId,
-          subcategoryId: change.nextVersion.subcategoryId,
+          categoryId: change.nextVersion.categoryId,
           plannedAmountCents: change.nextVersion.amountCents,
           sourceRuleId: change.nextVersion.id,
         });
@@ -573,7 +562,7 @@ export class BudgetService {
    * Précontrôle synchrone et sans mutation d'un ajout de transaction. Doit être suivi immédiatement, sans attente,
    * de `TransactionService.add()` avec la même saisie.
    *
-   * @throws Error si la date, le montant, la famille ou la sous-catégorie ne sont pas valides
+   * @throws Error si la date, le montant, la famille ou la catégorie ne sont pas valides
    * @throws TransactionAggregateOverflowError si un total réel ou un solde propagé ne serait plus sûr
    */
   assertTransactionAddable(input: TransactionInput): void {
@@ -633,7 +622,7 @@ export class BudgetService {
   private footprintOfInput(input: TransactionInput): TransactionFootprint {
     return {
       familyId: input.familyId,
-      subcategoryId: input.subcategoryId,
+      categoryId: input.categoryId,
       monthKey: input.date.slice(0, 7),
       amountCents: input.amountCents,
       type: resolveTransactionType(input, this.categoryService),
@@ -642,7 +631,7 @@ export class BudgetService {
 
   /**
    * Simule, sans rien modifier, le retrait d'une transaction (`removed`) puis l'ajout d'une autre (`added`).
-   * Vérifie en BigInt les sommes réelles de la sous-catégorie, de la famille et du type (revenus, dépenses ou
+   * Vérifie en BigInt les sommes réelles de la catégorie, de la famille et du type (revenus, dépenses ou
    * épargne, trois totaux distincts) des clés touchées,
    * puis compare la cascade des soldes d'ouverture et de clôture avant et après.
    */
@@ -669,9 +658,8 @@ export class BudgetService {
       const sameMonth = (transaction: TransactionFootprint): boolean =>
         transaction.monthKey === footprint.monthKey;
 
-      const subcategoryTotal = sumWhere(
-        (transaction) =>
-          sameMonth(transaction) && transaction.subcategoryId === footprint.subcategoryId,
+      const categoryTotal = sumWhere(
+        (transaction) => sameMonth(transaction) && transaction.categoryId === footprint.categoryId,
       );
       const familyTotal = sumWhere(
         (transaction) => sameMonth(transaction) && transaction.familyId === footprint.familyId,
@@ -680,7 +668,7 @@ export class BudgetService {
         (transaction) => sameMonth(transaction) && transaction.type === footprint.type,
       );
       if (
-        subcategoryTotal > MAX_SAFE_CENTS_BIGINT ||
+        categoryTotal > MAX_SAFE_CENTS_BIGINT ||
         familyTotal > MAX_SAFE_CENTS_BIGINT ||
         typeTotal > MAX_SAFE_CENTS_BIGINT
       ) {
@@ -720,9 +708,9 @@ export class BudgetService {
     return this._lines().filter((line) => line.monthKey === monthKey);
   }
 
-  plannedCentsFor(monthKey: string, subcategoryId: string): number {
+  plannedCentsFor(monthKey: string, categoryId: string): number {
     const line = this._lines().find(
-      (current) => current.monthKey === monthKey && current.subcategoryId === subcategoryId,
+      (current) => current.monthKey === monthKey && current.categoryId === categoryId,
     );
     return line?.plannedAmountCents ?? 0;
   }
@@ -741,28 +729,28 @@ export class BudgetService {
       return result;
     }
 
-    const subcategories = this.categoryService.subcategories();
-    const handledSubcategoryIds = new Set<string>();
+    const categories = this.categoryService.categories();
+    const handledCategoryIds = new Set<string>();
     const generatedLines: BudgetLine[] = [];
 
     for (const rule of this.recurringRuleService.activeRulesForMonth(monthKey)) {
-      const subcategory = subcategories.find((sub) => sub.id === rule.subcategoryId);
-      if (!subcategory || subcategory.familyId !== rule.familyId || !this.isValidRuleAmount(rule)) {
+      const category = categories.find((cat) => cat.id === rule.categoryId);
+      if (!category || category.familyId !== rule.familyId || !this.isValidRuleAmount(rule)) {
         result.ignoredRuleIds.push(rule.id);
         continue;
       }
 
-      if (handledSubcategoryIds.has(subcategory.id)) {
+      if (handledCategoryIds.has(category.id)) {
         result.ignoredRuleIds.push(rule.id);
         continue;
       }
-      handledSubcategoryIds.add(subcategory.id);
+      handledCategoryIds.add(category.id);
 
       const isSuppressed = this._recurringRuleSuppressions().some(
         (item) =>
           item.monthKey === monthKey &&
           item.seriesId === rule.seriesId &&
-          item.subcategoryId === subcategory.id,
+          item.categoryId === category.id,
       );
       if (isSuppressed) {
         result.skipped++;
@@ -770,7 +758,7 @@ export class BudgetService {
       }
 
       const alreadyExists = this._lines().some(
-        (line) => line.monthKey === monthKey && line.subcategoryId === subcategory.id,
+        (line) => line.monthKey === monthKey && line.categoryId === category.id,
       );
       if (alreadyExists) {
         result.skipped++;
@@ -780,8 +768,8 @@ export class BudgetService {
       generatedLines.push({
         id: crypto.randomUUID(),
         monthKey,
-        familyId: subcategory.familyId,
-        subcategoryId: subcategory.id,
+        familyId: category.familyId,
+        categoryId: category.id,
         plannedAmountCents: rule.amountCents,
         sourceRuleId: rule.id,
       });
