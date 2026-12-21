@@ -221,6 +221,9 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
   du champ annulent (aujourd'hui, Échap et la sortie du champ enregistrent ; constaté en TASK-034).
 - Page Catégories à 320px : cartes rognées à droite et boutons de suppression hors écran
   (défaut constaté pendant TASK-041, déjà présent avant).
+- Suppression d'une catégorie : ses lignes de prévu restent comptées dans la famille (lignes orphelines). Depuis
+  TASK-042, supprimer une catégorie fixe non soldée augmente à tort le reste à dépenser. À corriger avec
+  l'archivage : aucune ligne orpheline, et une catégorie archivée garde sa régularité et sa réserve.
 
 ## 8. Lot 5 — Paramètres
 

@@ -208,7 +208,7 @@ soldeClotureReel  = openingBalanceCents + revenusReels  - depensesReelles  - epa
 soldeCloturePrevu = openingBalanceCents + revenusPrevus - depensesPrevues - epargnePrevue
 
 reserveChargesFixes(m) = Σ max(prévu − réel, 0) sur les catégories fixes des familles de dépense ; 0 si m est passé
-resteADepenser         = depensesPrevues − depensesReelles − reserveChargesFixes
+resteADepenser         = depensesPrevues − depensesReelles − reserveChargesFixes   // « ce qu'il me reste dans mon budget » ; exclut l'épargne
 disponibleReel    = soldeClotureReel                    // « ce que j'ai réellement en poche »
 
 // Niveau catégorie (BudgetLine) — granularité de saisie
