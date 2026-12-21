@@ -215,7 +215,8 @@ seule (WCAG 1.4.1). Une dépense n'est pas une mauvaise nouvelle — payer son l
 réussite. De même, aucun affichage ne dépend du nom d'une famille ou d'une catégorie : seul le type de la famille (revenu, dépense, épargne) pilote
 signe, couleur et sens favorable.
 
-`--color-over` sert aussi aux erreurs de saisie et au texte d'une action destructive.
+Le rouge sert aussi aux erreurs de saisie et au texte d'une action destructive, par le token `--color-danger` (alias de
+`--color-over`, § 4.3).
 
 ### 4.2 Échelle de luminance fixe (garantit le contraste par construction)
 
@@ -265,6 +266,15 @@ Le contraste des tokens clairs sur `--surface-card: #ffffff` est ≥ 4.5:1 pour 
 varient selon le thème, mais restent invariants quelle que soit la palette. `--color-warn` représente le statut métier
 `on-track` (plus de 80 % et jusqu'à 100 % inclus ; `domain-model.md` § 3) et a été validé visuellement en thème clair
 et sombre le 2026-11-03. Les statuts d'affichage, où 100 % exactement est en gris neutre, sont au § 2.1.
+
+**Alias pour les erreurs et les actions destructives**, définis dans `src/styles.scss` (bloc « Pont temporaire ») ; ils
+suivent le thème comme leur source :
+
+| Token | Alias de | Rôle |
+|---|---|---|
+| `--color-danger` | `--color-over` | erreurs de saisie (texte et bordure du champ), texte d'une action destructive |
+| `--color-danger-hover` | `--color-over` | fond au survol d'une action destructive |
+| `--color-danger-soft` | `--color-over-soft` | fond atténué d'une action destructive ; aucun emploi à ce jour |
 
 ### 4.4 Palettes — choix utilisateur
 
@@ -507,8 +517,9 @@ compression — le défilement n'est pas un problème à éviter.
 | **Erreur** | Message inline au plus près du champ concerné ; jamais uniquement une couleur (§ 4.1). |
 | **Incomplet** (famille sans catégorie) | Signalé explicitement dans l'écran Catégories, pas un état vide neutre — voir `domain-model.md` § 2. |
 
-**Survol.** Un survol posé est visible et garde un contraste du texte ≥ 4.5:1. _Code non conforme (sélecteur de mois
-de la topbar, navigation latérale, boutons primaires, « Déconnexion »), voir PR._ Couleurs appliquées, hors écrans
+**Survol.** Un survol posé est visible et garde un contraste du texte ≥ 4.5:1. _Code non conforme, voir PR : sélecteur
+de mois de la topbar, navigation latérale, « Déconnexion », et boutons primaires de Transactions
+(`--color-accent-hover` vaut `--color-accent` : au survol, rien ne change)._ Couleurs appliquées, hors écrans
 Catégories, Auth et Landing (lots 4 et 6) :
 
 - bordure `--color-accent` : déclencheurs des listes déroulantes, du calendrier journalier et du sélecteur de mois des
@@ -517,8 +528,8 @@ Catégories, Auth et Landing (lots 4 et 6) :
 - bordure `--text-muted` : saisie du prévu ;
 - bordure `--border` : jour du calendrier.
 
-**Message d'erreur.** `--text-caption` en `--color-over`, au plus près du champ, `role="alert"` ; le champ est signalé
-par sa bordure en `--color-over` (saisie du prévu, sans bordure : par son texte). _Code non conforme (erreur globale du
+**Message d'erreur.** `--text-caption` en `--color-danger`, au plus près du champ, `role="alert"` ; le champ est signalé
+par sa bordure en `--color-danger` (saisie du prévu, sans bordure : par son texte). _Code non conforme (erreur globale du
 dialogue des règles), voir PR._
 
 **Chargement.** Aucun écran livré n'affiche encore de squelette (données mockées).
@@ -565,7 +576,7 @@ Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
 | **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. Non livré (lot 5). |
 | **Menu d'actions de ligne** (« ⋯ ») | Composant partagé. Déclencheur de 44×44px, distinct du bouton de dépliage de la ligne. Un seul menu ouvert à la fois ; Échap, clic extérieur et Tab le ferment ; le focus revient au déclencheur (après « Modifier », il va au formulaire). Entrée ou Espace ouvre sur le premier item ; flèches, Début, Fin. S'ouvre vers le haut faute de place. Panneau `--surface-card`, bordure `--border`, `--radius-lg`, 12rem de large au moins ; items de 44px. Absent en lecture seule. |
 | **Édition d'une transaction** | Même formulaire que l'ajout, en modale, avec son titre et son libellé de bouton ; le focus revient au « ⋯ » de la ligne. Après un ajout ou une modification, le mois affiché bascule sur celui de la transaction. Date proposée à l'ajout : aujourd'hui, en heure locale. |
-| **Suppression** | Confirmée en modale ; « Supprimer » en texte `--color-over`. « Annuler », × et Échap ne modifient rien. |
+| **Suppression** | Confirmée en modale ; « Supprimer » en texte `--color-danger`. « Annuler », × et Échap ne modifient rien. |
 | **Notification d'annulation** | `--surface-card`, bordure `--border`, `--radius-md`, 10 secondes, `role="status"`, sans bouton de fermeture ; une seule à la fois, la nouvelle remplace la précédente. Sous 768px, au-dessus de la barre du bas ; dès 768px, en bas à droite, 28rem au plus. Barre de temps décorative `--color-accent` sur le bord inférieur, qui se vide de droite à gauche (fixe en mouvement réduit). Après une suppression, focus sur le bouton d'annulation ; à la disparition, sur « Nouvelle transaction » s'il y était. Aucun texte ne cite la durée. |
 | **Liste déroulante** | Composant partagé (formulaire de transaction, règles récurrentes). Présentée comme un champ, place du chevron réservée ; panneau `--surface-card` avec bordure `--border`, hauteur bornée et défilement, items de 44px en `--text-body`, option choisie en `--color-accent-soft` et graisse 600 ; s'ouvre vers le haut faute de place. Clavier : flèches, Début, Fin, Entrée ou Espace, Échap, Tab, saisie du libellé ; Échap ne ferme pas la modale. |
 | **Calendrier journalier** | Trois niveaux : jours, mois, années, depuis l'en-tête. Naviguer ne change pas la valeur ; seul le choix d'un jour l'enregistre et ferme le panneau ; Échap garde la date. Aujourd'hui (bordure) et jour choisi (fond et graisse 600) ne reposent pas sur la seule couleur. Navigation au clavier ; 7 colonnes tiennent à 375px. |
