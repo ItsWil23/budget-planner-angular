@@ -193,3 +193,40 @@ choix selon la largeur ; sans `matchMedia`, libellés complets.
   survol de « Déconnecter »), captures avant / après du sombre pour confirmer que seuls D2, D5 et D7 changent.
 - Résultats (ratios, mesures, mouvement réduit, police) notés pour la description de la PR. La clôture attend la
   validation explicite de l'utilisateur.
+
+## Résultats et notes pour la PR (2026-12-21)
+
+**Mesures au navigateur**
+
+- Libellés complets de la barre du bas : aucun tronqué à 360 et 375px, FR et EN. Libellés courts à 320px : aucun tronqué.
+- « Aujourd'hui » : texte court dès 390px (FR) et 422px (EN), icône seule en dessous. Flèches fixes sur 12 mois.
+- Topbar : 62px, aucun débordement ni chevauchement de 320 à 1024px, avec et sans barre de défilement.
+- Mouvement réduit : `transition-duration` à `0s` (sidebar, entrées, « Déconnecter », hamburger, chevron, bascule de
+  thème) ; la sidebar s'ouvre et se ferme toujours.
+- Police : « 1 875,00 € » rendu par Plus Jakarta Sans seule aux graisses 400, 500 et 600. 285 glyphes avant et après,
+  229 → 230 caractères, mêmes axes ; seule la table `cmap` change.
+- Aucune dépendance ajoutée.
+
+**À noter dans la PR**
+
+- `--color-warn` clair sur son fond atténué, sur `--surface-app` : **4,52:1** au navigateur (le plan annonçait 4,54).
+  Conforme, sous la cible de 4,6:1 ; inchangé.
+- Pastilles au navigateur : ok 4,81 / 4,67 ; dépassé 4,85 / 4,70 (carte / `--surface-app`).
+- D6 et D11 changent aussi le thème sombre, en plus de D2, D5 et D7.
+
+**Écarts au plan**
+
+- `nav-icon.scss` ajouté (le plan ne listait que le `.ts` et le `.html`).
+- Sous 360px, l'emplacement de l'avatar a une largeur nulle mais garde sa hauteur : le masquer aurait réduit la topbar
+  sur les pages sans sélecteur de mois.
+- Review Focus 2 sans objet : Catégories n'a pas de sélecteur de mois.
+- Pas de captures « avant » du sombre : remplacées par la relecture du diff (seul token sombre ajouté :
+  `--border-field`) et les mesures au navigateur.
+- Revue finale faite par l'agent lui-même (plan sans sous-agent).
+- § 7 de `DESIGN_SYSTEM.md` : aucun écart « sans icônes » à retirer ; la mention « navigation latérale » qui reste vise
+  le survol invisible.
+
+**Constaté, non corrigé**
+
+- Le bouton d'ajout de Catégories dans la topbar (500 à 767px) fait moins de 44px de haut (lot 4).
+- À 360px, il ne reste que 2px entre le sélecteur de mois et l'emplacement vide de l'avatar (lot 5).
