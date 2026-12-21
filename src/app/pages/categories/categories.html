@@ -10,7 +10,7 @@
         d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"
       />
     </svg>
-    {{ 'categories.newCategory' | transloco }}
+    {{ 'categories.newFamily' | transloco }}
   </button>
 </ng-template>
 
@@ -22,17 +22,17 @@
     </div>
   </header>
 
-  <!-- Grille de catégories -->
-  <div class="categories-grid">
-    @for (category of categories(); track category.id) {
-      <app-category-card
-        [category]="category"
-        [subcategories]="getSubcategoriesForCategory(category.id)"
+  <!-- Grille de familles -->
+  <div class="families-grid">
+    @for (family of families(); track family.id) {
+      <app-family-card
+        [family]="family"
+        [categories]="getCategoriesForFamily(family.id)"
+        (editFamily)="onEditFamily($event)"
+        (deleteFamily)="onDeleteFamily($event)"
+        (addCategory)="onAddCategory($event)"
         (editCategory)="onEditCategory($event)"
         (deleteCategory)="onDeleteCategory($event)"
-        (addSubcategory)="onAddSubcategory($event)"
-        (editSubcategory)="onEditSubcategory($event)"
-        (deleteSubcategory)="onDeleteSubcategory($event)"
       />
     } @empty {
       <p class="empty-state">{{ 'categories.empty' | transloco }}</p>

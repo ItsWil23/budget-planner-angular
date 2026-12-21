@@ -1,15 +1,15 @@
-export type CategoryType = 'income' | 'expense' | 'saving';
+export type FamilyType = 'income' | 'expense' | 'saving';
+
+export interface Family {
+  id: string;
+  name: string;
+  type: FamilyType;
+  color: string;
+}
 
 export interface Category {
   id: string;
   name: string;
-  type: CategoryType;
-  color: string;
-}
-
-export interface Subcategory {
-  id: string;
-  name: string;
-  categoryId: string; // FK vers Category.id
+  familyId: string; // FK vers Family.id
   icon: string;
 }

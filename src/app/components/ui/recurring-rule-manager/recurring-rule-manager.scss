@@ -43,7 +43,7 @@
 }
 
 .effective-date,
-.rule-category,
+.rule-family,
 .rule-period,
 .rule-history {
   font: var(--text-caption);
@@ -184,7 +184,7 @@ button.rule-summary {
   min-width: 0;
 }
 
-.rule-category {
+.rule-family {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -246,7 +246,7 @@ button:hover {
     justify-self: end;
   }
 
-  .rule-category {
+  .rule-family {
     grid-column: 1;
     grid-row: 2;
   }

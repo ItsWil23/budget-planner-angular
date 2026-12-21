@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, inject } from '@angular/core';
-import { CategoryType } from '../models/category';
+import { FamilyType } from '../models/category';
 import {
   RemovedTransaction,
   Transaction,
@@ -41,27 +41,27 @@ export function assertValidTransactionInput(input: TransactionInput): void {
 }
 
 /**
- * Déduit le type de la transaction (revenu, dépense ou épargne) de sa catégorie, après avoir vérifié que la catégorie
- * existe et que la sous-catégorie lui appartient.
+ * Déduit le type de la transaction (revenu, dépense ou épargne) de sa famille, après avoir vérifié que la famille
+ * existe et que la catégorie lui appartient.
  *
- * @throws Error('Category not found') si la catégorie est introuvable
- * @throws Error('Subcategory not in category') si la sous-catégorie est introuvable ou d'une autre catégorie
+ * @throws Error('Family not found') si la famille est introuvable
+ * @throws Error('Category not in family') si la catégorie est introuvable ou d'une autre famille
  */
 export function resolveTransactionType(
-  input: Pick<TransactionInput, 'categoryId' | 'subcategoryId'>,
+  input: Pick<TransactionInput, 'familyId' | 'categoryId'>,
   categoryService: CategoryService,
-): CategoryType {
+): FamilyType {
+  const family = categoryService.families().find((fam) => fam.id === input.familyId);
+  if (!family) {
+    throw new Error('Family not found');
+  }
+
   const category = categoryService.categories().find((cat) => cat.id === input.categoryId);
-  if (!category) {
-    throw new Error('Category not found');
+  if (!category || category.familyId !== family.id) {
+    throw new Error('Category not in family');
   }
 
-  const subcategory = categoryService.subcategories().find((sub) => sub.id === input.subcategoryId);
-  if (!subcategory || subcategory.categoryId !== category.id) {
-    throw new Error('Subcategory not in category');
-  }
-
-  return category.type;
+  return family.type;
 }
 
 @Injectable({
@@ -90,8 +90,8 @@ export class TransactionService {
     const transaction: Transaction = {
       id: crypto.randomUUID(),
       label: input.label,
+      familyId: input.familyId,
       categoryId: input.categoryId,
-      subcategoryId: input.subcategoryId,
       date: input.date,
       monthKey: input.date.slice(0, 7),
       amountCents: input.amountCents,
@@ -112,8 +112,8 @@ export class TransactionService {
     const transaction: Transaction = {
       id: current.id,
       label: input.label,
+      familyId: input.familyId,
       categoryId: input.categoryId,
-      subcategoryId: input.subcategoryId,
       date: input.date,
       monthKey: input.date.slice(0, 7),
       amountCents: input.amountCents,

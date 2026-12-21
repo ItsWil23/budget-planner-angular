@@ -1,30 +1,30 @@
 <form [formGroup]="newTransactionForm" (ngSubmit)="onSubmitTransactionForm()">
   <div class="form-group">
+    <label for="transactionFamily">{{ 'transactionForm.family' | transloco }}</label>
+    <app-select-field
+      inputId="transactionFamily"
+      formControlName="familyId"
+      [options]="familyOptions"
+      [placeholder]="'transactionForm.familyPlaceholder' | transloco"
+      [describedBy]="unselectableFamilyNames() ? familyHintId : null"
+      [invalid]="submitAttempted() && newTransactionForm.controls.familyId.invalid"
+    />
+    @if (unselectableFamilyNames(); as familyNames) {
+      <p [id]="familyHintId" class="family-hint">
+        {{ 'transactionForm.familyHint' | transloco: { familyNames } }}
+        <a routerLink="/categories">{{ 'transactionForm.familyLink' | transloco }}</a>
+      </p>
+    }
+  </div>
+
+  <div class="form-group">
     <label for="transactionCategory">{{ 'transactionForm.category' | transloco }}</label>
     <app-select-field
       inputId="transactionCategory"
       formControlName="categoryId"
       [options]="categoryOptions"
       [placeholder]="'transactionForm.categoryPlaceholder' | transloco"
-      [describedBy]="unselectableCategoryNames() ? categoryHintId : null"
       [invalid]="submitAttempted() && newTransactionForm.controls.categoryId.invalid"
-    />
-    @if (unselectableCategoryNames(); as categoryNames) {
-      <p [id]="categoryHintId" class="category-hint">
-        {{ 'transactionForm.categoryHint' | transloco: { categoryNames } }}
-        <a routerLink="/categories">{{ 'transactionForm.categoryLink' | transloco }}</a>
-      </p>
-    }
-  </div>
-
-  <div class="form-group">
-    <label for="transactionSubCategory">{{ 'transactionForm.subcategory' | transloco }}</label>
-    <app-select-field
-      inputId="transactionSubCategory"
-      formControlName="subcategoryId"
-      [options]="subcategoryOptions"
-      [placeholder]="'transactionForm.subcategoryPlaceholder' | transloco"
-      [invalid]="submitAttempted() && newTransactionForm.controls.subcategoryId.invalid"
     />
   </div>
 

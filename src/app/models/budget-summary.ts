@@ -1,10 +1,10 @@
 import { BudgetLineStatus } from './budget-status';
-import { CategoryType } from './category';
+import { FamilyType } from './category';
 
-export interface BudgetSubcategorySummary {
+export interface BudgetCategorySummary {
+  familyId: string;
   categoryId: string;
-  subcategoryId: string;
-  categoryType: CategoryType;
+  familyType: FamilyType;
   plannedAmountCents: number;
   actualAmountCents: number;
   varianceCents: number;
@@ -12,24 +12,24 @@ export interface BudgetSubcategorySummary {
   status: BudgetLineStatus | undefined;
 }
 
-export interface BudgetCategorySummary {
-  categoryId: string;
-  categoryType: CategoryType;
+export interface BudgetFamilySummary {
+  familyId: string;
+  familyType: FamilyType;
   plannedAmountCents: number;
   actualAmountCents: number;
   varianceCents: number;
   consumptionRate: number | undefined;
   status: BudgetLineStatus | undefined;
-  subcategories: BudgetSubcategorySummary[];
+  categories: BudgetCategorySummary[];
 }
 
 export interface BudgetMonthSummary {
   monthKey: string;
-  categories: BudgetCategorySummary[];
+  families: BudgetFamilySummary[];
   incomePlannedCents: number;
-  /** Somme des lignes des catégories de type `expense` uniquement : l'épargne n'y entre pas. */
+  /** Somme des lignes des familles de type `expense` uniquement : l'épargne n'y entre pas. */
   expensePlannedCents: number;
-  /** Somme des lignes des catégories de type `saving` du mois. */
+  /** Somme des lignes des familles de type `saving` du mois. */
   savingPlannedCents: number;
   unallocatedCents: number;
   openingBalanceCents: number;

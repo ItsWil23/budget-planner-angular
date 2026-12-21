@@ -3,7 +3,11 @@
 > Plan de livraison. Chaque lot se découpe en tâches assez petites pour être relues en une revue : une tâche = un
 > composant, un service ou une correction ciblée, jamais un lot entier d'un coup.
 > Chaque tâche se termine par une Pull Request relue avant fusion.
-> Dernière mise à jour : 2026-12-08
+> Dernière mise à jour : 2026-12-21
+>
+> Vocabulaire (décision du 2026-12-15) : la **Famille** (`Family`) est le niveau haut, la **Catégorie**
+> (`Category`) le niveau fin. Avant cette date, ces niveaux s'appelaient catégorie et sous-catégorie.
+> Les § 3 à 5 (lots terminés) gardent l'ancien vocabulaire.
 
 ## 1. Pourquoi cet ordre
 
@@ -176,44 +180,47 @@ Une branche et une PR par tâche, une seule en revue à la fois (`workflow.md` �
 
 Décisions de la revue de conception du 2026-12-07.
 
-Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface).
+Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface), TASK-041 (vocabulaire
+Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes).
 
 - En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles = reste à dépenser ; l'épargne sur sa propre
   ligne ; barre globale réel / prévu ; dérapages en une ligne de texte cliquable (message positif s'il n'y en a pas) ;
   « disponible réel » en secondaire. États : mois non préparé, en cours (« jour N sur M »), terminé (bilan), futur
   (prévu seul).
 - Une carte KPI « Revenus » (réel principal, prévu en regard).
-- Prévu / réel par catégorie de dépense (barres, dépassements d'abord) ; détail par sous-catégorie via un lien vers
+- Prévu / réel par famille de dépense (barres, dépassements d'abord) ; détail par catégorie via un lien vers
   Budget Mensuel.
-- Répartition des dépenses réelles en donut (5 ou 6 catégories + « Autres »), légende en tableau accessible.
+- Répartition des dépenses réelles en donut (5 ou 6 familles + « Autres »), légende en tableau accessible.
 - 5 dernières transactions, « Voir tout » et ajout rapide (fenêtre de saisie existante).
 - Palette catégorielle (8 à 10 teintes), avancée depuis le lot 4.
 - Graphiques sans bibliothèque (SVG et CSS), sous réserve d'un essai concluant.
-- v3.1 : widgets réarrangeables, sous-catégories dépliables, échéances à venir, évolution sur 6 mois.
+- v3.1 : widgets réarrangeables, catégories dépliables, échéances à venir, évolution sur 6 mois.
 
 **Contrainte transverse** : chaque bloc est un composant autonome, sans connaissance de sa position — condition
 posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-vision.md` § 14).
 
 ## 7. Lot 4 — Catégories (reprise)
 
-- Catégorie sans sous-catégorie signalée comme **incomplète**, pas un état vide neutre (`domain-model.md` § 2).
-- Sous-catégorie proposée par défaut à la création d'une catégorie (champ pré-rempli, supprimable).
+- Famille sans catégorie signalée comme **incomplète**, pas un état vide neutre (`domain-model.md` § 2).
+- Catégorie proposée par défaut à la création d'une famille (champ pré-rempli, supprimable).
 - Palette catégorielle à produire : 8 à 10 teintes distinctes, contraste vérifié sur `--surface-card` dans les deux
   thèmes (`DESIGN_SYSTEM.md` § 4.5 — actuellement seulement 3 couleurs de maquette).
 - Restyle selon le nouveau design system (îles, tokens).
 
 Écarts relevés en revue de code du 2026-10-22, à corriger dans ce lot :
 
-- Suppression bloquée et remplacée par un archivage (`archived`) quand la catégorie ou la sous-catégorie porte au
+- Suppression bloquée et remplacée par un archivage (`archived`) quand la famille ou la catégorie porte au
   moins une transaction, avec message explicite (`domain-model.md` § 2, décision du 2026-10-22).
-- `addSubcategory` génère son id dans le composant (`sub-${Date.now()}`) plutôt que dans `CategoryService` ; à
+- `addCategory` génère son id dans le composant (`cat-${Date.now()}`) plutôt que dans `CategoryService` ; à
   déplacer dans le service à cette occasion.
-- Renommage `Subcategory.name` → `label`, ajout de `Category.icon?`, pour correspondre à `domain-model.md` § 2.
+- Renommage `Category.name` → `label`, ajout de `Family.icon?`, pour correspondre à `domain-model.md` § 2.
 - Remplacement des `$any($event.target)` du template par un typage explicite (`HTMLInputElement` /
   `HTMLSelectElement`).
 - Token CSS manquant `--color-accent-surface` (anneau de focus invisible) à définir ou remplacer avant le restyle.
-- Édition en ligne d'une sous-catégorie à aligner sur la convention de TASK-013 : Entrée enregistre ; Échap et sortie
+- Édition en ligne d'une catégorie à aligner sur la convention de TASK-013 : Entrée enregistre ; Échap et sortie
   du champ annulent (aujourd'hui, Échap et la sortie du champ enregistrent ; constaté en TASK-034).
+- Page Catégories à 320px : cartes rognées à droite et boutons de suppression hors écran
+  (défaut constaté pendant TASK-041, déjà présent avant).
 
 ## 8. Lot 5 — Paramètres
 
@@ -267,7 +274,7 @@ et pour la landing — pattern hero + aperçu produit (amélioration déjà not�
 | Mode simple / mode avancé (planification fine) | ❌ Abandonné — un seul parcours |
 | Transactions prévisionnelles (`is_planned`) | ❌ Abandonné — remplacé par `BudgetLine` |
 | Comptes (`accounts`, solde initial) | ❌ Abandonné — remplacé par `BudgetMonth.openingBalanceCents` |
-| Catégories/sous-catégories personnalisées | Repris (lot 4), invariant sous-catégorie obligatoire ajouté |
+| Familles/catégories personnalisées | Repris (lot 4), invariant catégorie obligatoire ajouté |
 | Transactions : saisie réelle, catégorisation | Repris (lot 2) |
 | Paramètres : switch planification fine | ❌ Abandonné avec le mode avancé |
 | Mode sombre | Repris et étendu (5 palettes au lieu d'un thème unique) |

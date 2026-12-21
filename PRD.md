@@ -30,10 +30,10 @@ temps qu'ouvrir l'application.
 ## Core features (v3)
 
 - Authentification (email + mot de passe, OAuth Google en option)
-- Gestion des catégories et sous-catégories personnalisées
+- Gestion des familles et des catégories personnalisées
 - **Budget Mensuel** : construction du prévisionnel par catégorie, suivi de l'écart prévu/réel (écran cœur du
   produit, à construire en priorité)
-- Saisie et gestion des transactions réelles (catégorie + sous-catégorie obligatoires)
+- Saisie et gestion des transactions réelles (famille + catégorie obligatoires)
 - Dépenses récurrentes alimentant le prévisionnel (jamais le réel)
 - **Dashboard** : chiffre héros, KPI, graphiques, dernières transactions (page d'atterrissage après connexion)
 - Paramètres : thème (sombre par défaut), langue (FR/EN), palette, devise, réinitialisation des données
@@ -44,7 +44,7 @@ temps qu'ouvrir l'application.
 1. **Connexion → Dashboard** : vue d'ensemble du mois en cours.
 2. **Ouverture d'un mois → Budget Mensuel** : les lignes prévues des récurrences actives sont proposées ; l'utilisateur
    ajuste, ajoute, supprime.
-3. **Saisie d'une dépense → Transactions** : catégorie → sous-catégorie (obligatoire) → montant → le Budget Mensuel
+3. **Saisie d'une dépense → Transactions** : famille → catégorie (obligatoire) → montant → le Budget Mensuel
    et le Dashboard se mettent à jour automatiquement.
 4. **Changement de mois** : le solde d'ouverture est reporté automatiquement du mois précédent (ajustable à la main).
 

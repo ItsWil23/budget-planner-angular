@@ -17,8 +17,8 @@
 <div class="transactions-list-card">
   <app-transaction-list
     [transactions]="transactions()"
+    [families]="families()"
     [categories]="categories()"
-    [subcategories]="subcategories()"
     (editTransaction)="openEdit($event.id)"
     (deleteTransaction)="onTransactionDelete($event)"
   />
@@ -63,8 +63,8 @@
       (closed)="onModalClosed()"
     >
       <app-transaction-form
+        [formFamilies]="families()"
         [formCategories]="categories()"
-        [formSubcategories]="subcategories()"
         [aggregateOverflow]="aggregateOverflow()"
         [transaction]="editingTransaction()"
         (transactionSubmit)="onTransactionSubmit($event)"

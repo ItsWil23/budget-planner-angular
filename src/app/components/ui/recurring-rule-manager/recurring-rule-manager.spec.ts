@@ -18,10 +18,10 @@ const TRANSLATIONS = {
         createTitle: 'Nouvelle règle',
         editTitle: 'Modifier la règle',
         label: 'Libellé',
+        family: 'Famille',
+        familyPlaceholder: 'Choisir une famille',
         category: 'Catégorie',
         categoryPlaceholder: 'Choisir une catégorie',
-        subcategory: 'Sous-catégorie',
-        subcategoryPlaceholder: 'Choisir une sous-catégorie',
         amount: 'Montant',
         dayOfMonth: 'Jour du mois',
         endMonth: 'Fin de période (facultative)',
@@ -65,10 +65,10 @@ const TRANSLATIONS = {
         createTitle: 'New rule',
         editTitle: 'Edit rule',
         label: 'Label',
+        family: 'Group',
+        familyPlaceholder: 'Choose a group',
         category: 'Category',
         categoryPlaceholder: 'Choose a category',
-        subcategory: 'Subcategory',
-        subcategoryPlaceholder: 'Choose a subcategory',
         amount: 'Amount',
         dayOfMonth: 'Day of month',
         endMonth: 'End month (optional)',
@@ -158,15 +158,15 @@ describe('RecurringRuleManager', () => {
     click(`[data-key="${monthKey}"]`);
   }
 
-  function setFormValue(control: 'categoryId' | 'subcategoryId', value: string): void {
+  function setFormValue(control: 'familyId' | 'categoryId', value: string): void {
     fixture.componentInstance['form'].controls[control].setValue(value);
     fixture.detectChanges();
   }
 
   function fillNewRule(amount = '125.00', day = '', endMonth = ''): void {
     setValue('#recurring-rule-label', 'Assurance');
-    setFormValue('categoryId', 'cat-3');
-    setFormValue('subcategoryId', 'sub-5');
+    setFormValue('familyId', 'fam-3');
+    setFormValue('categoryId', 'cat-5');
     setValue('#recurring-rule-amount', amount);
     setValue('#recurring-rule-day', day);
     if (endMonth) pickEndMonth(endMonth);
@@ -241,13 +241,13 @@ describe('RecurringRuleManager', () => {
     expect(monthContext.monthKey()).not.toBe(monthContext.nextSystemMonthKey);
   });
 
-  it('filters subcategories by category and clears an obsolete selection', async () => {
+  it('filters categories by family and clears an obsolete selection', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
-    setFormValue('categoryId', 'cat-1');
+    setFormValue('familyId', 'fam-1');
 
-    const options: SelectFieldOption[] = fixture.componentInstance['subcategoryOptions']();
-    expect(options.map((option) => option.value)).toEqual(['sub-1']);
+    const options: SelectFieldOption[] = fixture.componentInstance['categoryOptions']();
+    expect(options.map((option) => option.value)).toEqual(['cat-1']);
   });
 
   it('gives each row action disclosure an accessible rule-specific name', async () => {
@@ -278,28 +278,28 @@ describe('RecurringRuleManager', () => {
     ).toBe('true');
   });
 
-  it('marks the category and subcategory invalid when a rule is refused without them, then clears them', async () => {
+  it('marks the family and category invalid when a rule is refused without them, then clears them', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
     setValue('#recurring-rule-label', 'Assurance');
     setValue('#recurring-rule-amount', '125.00');
     click('[data-action="save-rule"]');
 
+    expect(element('#recurring-rule-family').getAttribute('aria-invalid')).toBe('true');
     expect(element('#recurring-rule-category').getAttribute('aria-invalid')).toBe('true');
-    expect(element('#recurring-rule-subcategory').getAttribute('aria-invalid')).toBe('true');
 
-    setFormValue('categoryId', 'cat-3');
-    setFormValue('subcategoryId', 'sub-5');
+    setFormValue('familyId', 'fam-3');
+    setFormValue('categoryId', 'cat-5');
 
+    expect(element('#recurring-rule-family').hasAttribute('aria-invalid')).toBe(false);
     expect(element('#recurring-rule-category').hasAttribute('aria-invalid')).toBe(false);
-    expect(element('#recurring-rule-subcategory').hasAttribute('aria-invalid')).toBe(false);
   });
 
-  it('does not mark the category invalid before a save is attempted', async () => {
+  it('does not mark the family invalid before a save is attempted', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
 
-    expect(element('#recurring-rule-category').hasAttribute('aria-invalid')).toBe(false);
+    expect(element('#recurring-rule-family').hasAttribute('aria-invalid')).toBe(false);
   });
 
   it('starts closed and emits a close event when the dialog is dismissed', async () => {
@@ -365,7 +365,7 @@ describe('RecurringRuleManager', () => {
     expect(fixture.nativeElement.textContent).toContain('Le jour doit être compris entre 1 et 31.');
   });
 
-  it('orders the creation fields from category to amount before the optional end', async () => {
+  it('orders the creation fields from family to amount before the optional end', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
 
@@ -375,8 +375,8 @@ describe('RecurringRuleManager', () => {
       ) as NodeListOf<HTMLLabelElement>,
     ).map((label) => label.textContent?.trim());
     expect(labels).toEqual([
+      'Famille',
       'Catégorie',
-      'Sous-catégorie',
       'Libellé',
       'Montant',
       'Jour du mois',
@@ -465,7 +465,7 @@ describe('RecurringRuleManager', () => {
     click('[data-action="save-rule"]');
     click('[data-action="future-only"]');
 
-    expect(budgetService.plannedCentsFor('2026-07', 'sub-2')).toBe(85000);
+    expect(budgetService.plannedCentsFor('2026-07', 'cat-2')).toBe(85000);
     expect(
       recurringRuleService
         .activeRulesForMonth('2026-12')
@@ -478,8 +478,8 @@ describe('RecurringRuleManager', () => {
     budgetService.openMonth('2026-07');
     budgetService.openMonth('2026-08');
     budgetService.openMonth('2026-09');
-    budgetService.setPlannedAmount('2026-07', 'sub-2', 91000);
-    budgetService.setPlannedAmount('2026-09', 'sub-2', 0);
+    budgetService.setPlannedAmount('2026-07', 'cat-2', 91000);
+    budgetService.setPlannedAmount('2026-09', 'cat-2', 0);
 
     click('[data-action="open-manager"]');
     click('[data-action="row-actions-series-2"]');
@@ -488,13 +488,13 @@ describe('RecurringRuleManager', () => {
     click('[data-action="save-rule"]');
     click('[data-action="sync-prepared"]');
 
-    expect(budgetService.plannedCentsFor('2026-07', 'sub-2')).toBe(91000);
-    expect(budgetService.plannedCentsFor('2026-08', 'sub-2')).toBe(90000);
-    expect(budgetService.plannedCentsFor('2026-09', 'sub-2')).toBe(0);
+    expect(budgetService.plannedCentsFor('2026-07', 'cat-2')).toBe(91000);
+    expect(budgetService.plannedCentsFor('2026-08', 'cat-2')).toBe(90000);
+    expect(budgetService.plannedCentsFor('2026-09', 'cat-2')).toBe(0);
     expect(budgetService.recurringRuleSuppressions()).toContainEqual({
       monthKey: '2026-09',
       seriesId: 'series-2',
-      subcategoryId: 'sub-2',
+      categoryId: 'cat-2',
     });
   });
 
@@ -525,7 +525,7 @@ describe('RecurringRuleManager', () => {
   it('retains the editor and shows an alert when synchronization exceeds aggregate capacity', async () => {
     await createFixture();
     budgetService.openMonth('2026-07');
-    budgetService.setPlannedAmount('2026-07', 'sub-3', Number.MAX_SAFE_INTEGER - 85000);
+    budgetService.setPlannedAmount('2026-07', 'cat-3', Number.MAX_SAFE_INTEGER - 85000);
     click('[data-action="open-manager"]');
     click('[data-action="row-actions-series-2"]');
     click('[data-action="edit-series-2"]');

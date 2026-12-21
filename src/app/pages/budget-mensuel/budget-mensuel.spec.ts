@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MoneyPipe } from '../../components/ui/money-pipe/money-pipe';
-import { CategoryType } from '../../models/category';
+import { FamilyType } from '../../models/category';
 import { RecurringRule } from '../../models/recurring-rule';
 import { BudgetService } from '../../services/budget';
 import { CategoryService } from '../../services/category';
@@ -12,9 +12,9 @@ import { SettingsService } from '../../services/settings';
 import { TransactionService } from '../../services/transaction';
 import {
   BudgetMensuel,
-  buildCategoryColumns,
+  buildFamilyColumns,
   maxColumnsFor,
-  planCategoryColumns,
+  planFamilyColumns,
   sizeGroupOf,
   type ColumnSpec,
 } from './budget-mensuel';
@@ -32,18 +32,18 @@ const FR_TRANSLATIONS = {
     },
     budgetedClosingBalance: { label: 'Clôture budgétée', unavailable: 'Indisponible' },
     table: {
-      label: 'Suivi par catégorie',
-      columns: { subcategory: 'Sous-catégories', planned: 'Prévu', actual: 'Réel' },
-      noSubcategory: 'À compléter : aucune sous-catégorie configurée.',
+      label: 'Suivi par famille',
+      columns: { category: 'Catégories', planned: 'Prévu', actual: 'Réel' },
+      noCategory: 'À compléter : aucune catégorie configurée.',
       plannedUnset: 'Non renseigné',
       editPlanned: 'Modifier le prévu pour {{ name }} ({{ value }})',
       plannedFieldLabel: 'Prévu pour {{ name }}',
       amountInvalid:
         'Montant invalide : saisissez 0 ou un montant d’au moins 0,01 €, avec deux décimales maximum.',
       amountAggregateOverflow:
-        'Montant refusé : le total prévu de la catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
+        'Montant refusé : le total prévu de la famille ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
       clearPlanned: 'Effacer le prévu pour {{ name }}',
-      shortcuts: 'Accès rapide aux catégories',
+      shortcuts: 'Accès rapide aux familles',
       progress: {
         label: 'Progression de {{ name }}',
         value: 'Réel {{ actual }} sur {{ planned }} prévus',
@@ -94,18 +94,18 @@ const EN_TRANSLATIONS = {
     },
     budgetedClosingBalance: { label: 'Budgeted closing balance', unavailable: 'Unavailable' },
     table: {
-      label: 'Category tracking',
-      columns: { subcategory: 'Subcategories', planned: 'Planned', actual: 'Actual' },
-      noSubcategory: 'To complete: no subcategory configured.',
+      label: 'Group tracking',
+      columns: { category: 'Categories', planned: 'Planned', actual: 'Actual' },
+      noCategory: 'To complete: no category configured.',
       plannedUnset: 'Not set',
       editPlanned: 'Edit planned amount for {{ name }} ({{ value }})',
       plannedFieldLabel: 'Planned amount for {{ name }}',
       amountInvalid:
         'Invalid amount: enter 0 or an amount of at least €0.01, with at most two decimals.',
       amountAggregateOverflow:
-        "Amount rejected: the planned total of the category or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
+        "Amount rejected: the planned total of the group or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
       clearPlanned: 'Clear planned amount for {{ name }}',
-      shortcuts: 'Quick access to categories',
+      shortcuts: 'Quick access to groups',
       progress: {
         label: 'Progress of {{ name }}',
         value: 'Actual {{ actual }} of {{ planned }} planned',
@@ -152,40 +152,38 @@ describe('BudgetMensuel', () => {
   let fixture: ComponentFixture<BudgetMensuel>;
   let pipe: MoneyPipe;
 
-  function subcategoryIdOf(type: CategoryType): string {
+  function categoryIdOf(type: FamilyType): string {
     const categoryService = TestBed.inject(CategoryService);
-    const category = categoryService.categories().find((item) => item.type === type);
-    const subcategory = category
-      ? categoryService.getSubcategoriesForCategory(category.id)[0]
-      : undefined;
-    if (!subcategory) {
-      throw new Error(`No subcategory for type ${type}`);
+    const family = categoryService.families().find((item) => item.type === type);
+    const category = family ? categoryService.getCategoriesForFamily(family.id)[0] : undefined;
+    if (!category) {
+      throw new Error(`No category for type ${type}`);
     }
-    return subcategory.id;
+    return category.id;
   }
 
+  const SAVING_FAMILY_ID = 'fam-saving-test';
   const SAVING_CATEGORY_ID = 'cat-saving-test';
-  const SAVING_SUBCATEGORY_ID = 'sub-saving-test';
   const SAVING_LINE_NAME = 'Livret test';
 
-  /** Ajoute une catégorie d'épargne avec une sous-catégorie : le mock « Epargne » n'en a pas. */
+  /** Ajoute une famille d'épargne avec une catégorie : le mock « Epargne » n'en a pas. */
   function addSavingLine(): void {
     const categoryService = TestBed.inject(CategoryService);
-    categoryService.addCategory({
-      id: SAVING_CATEGORY_ID,
+    categoryService.addFamily({
+      id: SAVING_FAMILY_ID,
       name: 'Réserve',
       type: 'saving',
       color: '#2196F3',
     });
-    categoryService.addSubcategory({
-      id: SAVING_SUBCATEGORY_ID,
-      categoryId: SAVING_CATEGORY_ID,
+    categoryService.addCategory({
+      id: SAVING_CATEGORY_ID,
+      familyId: SAVING_FAMILY_ID,
       name: SAVING_LINE_NAME,
       icon: '',
     });
   }
 
-  function expected(amountCents: number, type?: CategoryType): string {
+  function expected(amountCents: number, type?: FamilyType): string {
     return pipe.transform(amountCents, TestBed.inject(SettingsService).settings(), type);
   }
 
@@ -342,8 +340,8 @@ describe('BudgetMensuel', () => {
   describe('with planned lines', () => {
     beforeEach(() => {
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
       fixture.detectChanges();
     });
 
@@ -369,7 +367,7 @@ describe('BudgetMensuel', () => {
     });
 
     it('keeps the operators fixed when planned expenses are reset to zero', () => {
-      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
       fixture.detectChanges();
 
       expect(equationValues()).toEqual([
@@ -384,11 +382,7 @@ describe('BudgetMensuel', () => {
     });
 
     it('keeps the minus sign and the real value on a negative unallocated amount', () => {
-      TestBed.inject(BudgetService).setPlannedAmount(
-        TEST_MONTH,
-        subcategoryIdOf('expense'),
-        500000,
-      );
+      TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 500000);
       fixture.detectChanges();
 
       const unallocated = equationValues()[5];
@@ -428,9 +422,9 @@ describe('BudgetMensuel', () => {
     it('subtracts the planned savings so that the equation adds up', () => {
       addSavingLine();
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 50000);
       fixture.detectChanges();
 
       expect(equationValues()).toEqual([
@@ -447,11 +441,11 @@ describe('BudgetMensuel', () => {
     it('keeps the saving term when the planned savings are reset to zero', () => {
       addSavingLine();
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 50000);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 50000);
       fixture.detectChanges();
       expect(equationValues()[3]).toBe(expected(50000));
 
-      budget.setPlannedAmount(TEST_MONTH, SAVING_SUBCATEGORY_ID, 0);
+      budget.setPlannedAmount(TEST_MONTH, SAVING_CATEGORY_ID, 0);
       fixture.detectChanges();
 
       expect(equationValues()[3]).toBe(expected(0));
@@ -489,8 +483,8 @@ describe('BudgetMensuel', () => {
   describe('budgeted closing balance', () => {
     function setPlanned(incomeCents: number, expenseCents: number): void {
       const budget = TestBed.inject(BudgetService);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), incomeCents);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), expenseCents);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), incomeCents);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), expenseCents);
       fixture.detectChanges();
     }
 
@@ -499,10 +493,10 @@ describe('BudgetMensuel', () => {
       const categoryService = TestBed.inject(CategoryService);
       budget.openMonth(TEST_MONTH);
       categoryService
-        .subcategories()
-        .forEach((subcategory) => budget.setPlannedAmount(TEST_MONTH, subcategory.id, 0));
+        .categories()
+        .forEach((category) => budget.setPlannedAmount(TEST_MONTH, category.id, 0));
       budget.setOpeningBalanceOverride(TEST_MONTH, -Number.MAX_SAFE_INTEGER);
-      budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 1);
+      budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 1);
       fixture.detectChanges();
     }
 
@@ -645,30 +639,30 @@ describe('BudgetMensuel', () => {
       return nodes.map((node) => node.textContent?.trim() ?? '');
     }
 
-    function categoryIdOf(type: CategoryType): string {
-      const category = TestBed.inject(CategoryService)
-        .categories()
+    function familyIdOf(type: FamilyType): string {
+      const family = TestBed.inject(CategoryService)
+        .families()
         .find((item) => item.type === type);
-      if (!category) {
-        throw new Error(`No category for type ${type}`);
+      if (!family) {
+        throw new Error(`No family for type ${type}`);
       }
-      return category.id;
+      return family.id;
     }
 
-    function subcategoryNameOf(id: string): string {
+    function categoryNameOf(id: string): string {
       return (
         TestBed.inject(CategoryService)
-          .subcategories()
+          .categories()
           .find((item) => item.id === id)?.name ?? ''
       );
     }
 
-    function categoryCount(): number {
-      return TestBed.inject(CategoryService).categories().length;
+    function familyCount(): number {
+      return TestBed.inject(CategoryService).families().length;
     }
 
-    function cardOf(categoryId: string): HTMLElement | null {
-      return elementOf<HTMLElement>(`#budget-category-${categoryId}`);
+    function cardOf(familyId: string): HTMLElement | null {
+      return elementOf<HTMLElement>(`#budget-family-${familyId}`);
     }
 
     function lineOf(name: string): HTMLElement | undefined {
@@ -701,27 +695,27 @@ describe('BudgetMensuel', () => {
         ]);
       });
 
-      it('packs at most three small categories per column', () => {
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(2, 2, 2, 2)))).toEqual([[2, 2, 2], [2]]);
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(3, 5)))).toEqual([[3, 5]]);
+      it('packs at most three small families per column', () => {
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(2, 2, 2, 2)))).toEqual([[2, 2, 2], [2]]);
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(3, 5)))).toEqual([[3, 5]]);
       });
 
-      it('pairs medium categories when both fit within the 18-row capacity', () => {
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(8, 8)))).toEqual([[8, 8]]);
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(8, 10)))).toEqual([[8, 10]]);
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(6, 6, 6)))).toEqual([[6, 6], [6]]);
+      it('pairs medium families when both fit within the 18-row capacity', () => {
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(8, 8)))).toEqual([[8, 8]]);
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(8, 10)))).toEqual([[8, 10]]);
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(6, 6, 6)))).toEqual([[6, 6], [6]]);
       });
 
       it('splits a medium pair that exceeds the capacity into single columns', () => {
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(10, 10)))).toEqual([[10], [10]]);
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(10, 10)))).toEqual([[10], [10]]);
       });
 
-      it('sorts large categories by ascending row count, one per column', () => {
-        expect(rowsByColumn(buildCategoryColumns(itemsOf(12, 11, 20)))).toEqual([[11], [12], [20]]);
+      it('sorts large families by ascending row count, one per column', () => {
+        expect(rowsByColumn(buildFamilyColumns(itemsOf(12, 11, 20)))).toEqual([[11], [12], [20]]);
       });
 
-      it('keeps the input order for ties among large categories', () => {
-        const columns = buildCategoryColumns([
+      it('keeps the input order for ties among large families', () => {
+        const columns = buildFamilyColumns([
           { id: 'first', rowCount: 12 },
           { id: 'second', rowCount: 12 },
         ]);
@@ -729,7 +723,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('orders groups small, then medium, then large', () => {
-        const columns = buildCategoryColumns([
+        const columns = buildFamilyColumns([
           { id: 'large', rowCount: 12 },
           { id: 'medium', rowCount: 6 },
           { id: 'small', rowCount: 2 },
@@ -737,9 +731,9 @@ describe('BudgetMensuel', () => {
         expect(columns.map((column) => column.size)).toEqual(['small', 'medium', 'large']);
       });
 
-      it('never produces an empty column and keeps every category', () => {
+      it('never produces an empty column and keeps every family', () => {
         const source = itemsOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19);
-        const columns = buildCategoryColumns(source);
+        const columns = buildFamilyColumns(source);
         expect(columns.every((column) => column.items.length > 0)).toBe(true);
         expect(
           columns.every(
@@ -763,7 +757,7 @@ describe('BudgetMensuel', () => {
             id: `item-${index}`,
             rowCount: nextRowCount(),
           }));
-          const columns = buildCategoryColumns(source);
+          const columns = buildFamilyColumns(source);
 
           expect(columns.reduce((sum, column) => sum + column.items.length, 0)).toBe(count);
           expect(columns.every((column) => column.items.length > 0)).toBe(true);
@@ -789,7 +783,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('merges adjacent columns of the same group down to the maximum column count', () => {
-        const plan = planCategoryColumns(itemsOf(1, 1, 1, 1, 6, 6, 6, 6), 3);
+        const plan = planFamilyColumns(itemsOf(1, 1, 1, 1, 6, 6, 6, 6), 3);
         expect(plan.mode).toBe('columns');
         if (plan.mode === 'columns') {
           expect(rowsByColumn(plan.columns)).toEqual([
@@ -800,8 +794,8 @@ describe('BudgetMensuel', () => {
         }
       });
 
-      it('never merges large categories', () => {
-        const plan = planCategoryColumns(itemsOf(12, 13, 14), 3);
+      it('never merges large families', () => {
+        const plan = planFamilyColumns(itemsOf(12, 13, 14), 3);
         expect(plan.mode).toBe('columns');
         if (plan.mode === 'columns') {
           expect(plan.columns.map((column) => column.size)).toEqual(['large', 'large', 'large']);
@@ -809,14 +803,14 @@ describe('BudgetMensuel', () => {
         }
       });
 
-      it('switches to balanced when the large categories and groups cannot fit the column count', () => {
-        expect(planCategoryColumns(itemsOf(12, 13, 14, 15, 16, 17), 5).mode).toBe('balanced');
-        expect(planCategoryColumns(itemsOf(1, 12, 13), 2).mode).toBe('balanced');
-        expect(planCategoryColumns(itemsOf(1, 1, 12), 2).mode).toBe('columns');
+      it('switches to balanced when the large families and groups cannot fit the column count', () => {
+        expect(planFamilyColumns(itemsOf(12, 13, 14, 15, 16, 17), 5).mode).toBe('balanced');
+        expect(planFamilyColumns(itemsOf(1, 12, 13), 2).mode).toBe('balanced');
+        expect(planFamilyColumns(itemsOf(1, 1, 12), 2).mode).toBe('columns');
       });
 
       it('switches to balanced below two columns', () => {
-        expect(planCategoryColumns(itemsOf(1, 2), 1).mode).toBe('balanced');
+        expect(planFamilyColumns(itemsOf(1, 2), 1).mode).toBe('balanced');
       });
 
       it('keeps the merged layout invariants across many generated compositions', () => {
@@ -834,8 +828,8 @@ describe('BudgetMensuel', () => {
             id: `item-${index}`,
             rowCount: nextRowCount(),
           }));
-          const plan = planCategoryColumns(source, maxColumns);
-          const columns = buildCategoryColumns(source);
+          const plan = planFamilyColumns(source, maxColumns);
+          const columns = buildFamilyColumns(source);
           const largeCount = columns.filter((column) => column.size === 'large').length;
           const groupCount = new Set(
             columns.filter((column) => column.size !== 'large').map((column) => column.size),
@@ -861,9 +855,9 @@ describe('BudgetMensuel', () => {
     describe('desktop', () => {
       beforeEach(() => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
-        renderWith({ desktop: true, width: categoryCount() * 256 });
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
+        renderWith({ desktop: true, width: familyCount() * 256 });
       });
 
       it('renders grouped columns without accordions or shortcuts', () => {
@@ -871,7 +865,7 @@ describe('BudgetMensuel', () => {
         expect(elementOf('.balanced')).toBeNull();
         expect(elementsOf('details')).toHaveLength(0);
         expect(elementOf('.shortcuts-nav')).toBeNull();
-        expect(elementsOf('article.card')).toHaveLength(categoryCount());
+        expect(elementsOf('article.card')).toHaveLength(familyCount());
       });
 
       it('sets the column count and fills every column', () => {
@@ -883,13 +877,13 @@ describe('BudgetMensuel', () => {
         );
         expect(
           columns.reduce((sum, column) => sum + column.querySelectorAll('article.card').length, 0),
-        ).toBe(categoryCount());
+        ).toBe(familyCount());
       });
 
       it('does not show internal size groups or row counts', () => {
         expect(elementOf('.column-title')).toBeNull();
         expect(elementOf('.column-rows')).toBeNull();
-        expect(fixture.nativeElement.textContent).not.toContain('Petites catégories');
+        expect(fixture.nativeElement.textContent).not.toContain('Petites familles');
         expect(fixture.nativeElement.textContent).not.toContain('Lignes :');
       });
 
@@ -911,7 +905,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('uses the balanced layout below the desktop breakpoint', () => {
-        renderWith({ desktop: false, width: categoryCount() * 256 });
+        renderWith({ desktop: false, width: familyCount() * 256 });
         expect(elementOf('.columns')).toBeNull();
         expect(elementOf('.balanced')).not.toBeNull();
       });
@@ -920,37 +914,37 @@ describe('BudgetMensuel', () => {
     describe('desktop with three columns', () => {
       const THREE_COLUMNS_MIN_WIDTH_PX = 992;
 
-      function addSyntheticCategory(id: string, name: string, subcategoryCount: number): void {
+      function addSyntheticFamily(id: string, name: string, categoryCount: number): void {
         const categoryService = TestBed.inject(CategoryService);
-        categoryService.addCategory({ id, name, type: 'expense', color: '#777777' });
-        for (let index = 1; index <= subcategoryCount; index += 1) {
-          categoryService.addSubcategory({
-            id: `${id}-sub-${index}`,
+        categoryService.addFamily({ id, name, type: 'expense', color: '#777777' });
+        for (let index = 1; index <= categoryCount; index += 1) {
+          categoryService.addCategory({
+            id: `${id}-cat-${index}`,
             name: `${name} ${index}`,
-            categoryId: id,
+            familyId: id,
             icon: 'home',
           });
         }
       }
 
       /**
-       * Jeu synthétique : une colonne de petites catégories (2 + 2 lignes, empaquetées) et deux grandes
-       * catégories (11 et 12 lignes) isolées. Les catégories d'origine sont retirées car quatre petites
-       * catégories produiraient déjà deux colonnes « petites » à elles seules.
+       * Jeu synthétique : une colonne de petites familles (2 + 2 lignes, empaquetées) et deux grandes
+       * familles (11 et 12 lignes) isolées. Les familles d'origine sont retirées car quatre petites
+       * familles produiraient déjà deux colonnes « petites » à elles seules.
        */
       beforeEach(() => {
         const categoryService = TestBed.inject(CategoryService);
-        for (const category of categoryService.categories()) {
-          categoryService.deleteCategory(category.id);
+        for (const family of categoryService.families()) {
+          categoryService.deleteFamily(family.id);
         }
-        addSyntheticCategory('small-a', 'Petite A', 2);
-        addSyntheticCategory('small-b', 'Petite B', 2);
-        addSyntheticCategory('large-a', 'Grande A', 11);
-        addSyntheticCategory('large-b', 'Grande B', 12);
+        addSyntheticFamily('small-a', 'Petite A', 2);
+        addSyntheticFamily('small-b', 'Petite B', 2);
+        addSyntheticFamily('large-a', 'Grande A', 11);
+        addSyntheticFamily('large-b', 'Grande B', 12);
         renderWith({ desktop: true, width: THREE_COLUMNS_MIN_WIDTH_PX });
       });
 
-      it('renders three columns: the small categories, then one large category per column', () => {
+      it('renders three columns: the small families, then one large family per column', () => {
         const columns = elementsOf<HTMLElement>('.column');
         expect(elementOf<HTMLElement>('.columns')?.style.getPropertyValue('--column-count')).toBe(
           '3',
@@ -961,12 +955,12 @@ describe('BudgetMensuel', () => {
         expect(textsOf(columns[2], '.card-name')).toEqual(['Grande B']);
       });
 
-      it('renders every category exactly once', () => {
+      it('renders every family exactly once', () => {
         const names = textsOf(fixture.nativeElement, '.card-name');
         expect(names).toEqual(['Petite A', 'Petite B', 'Grande A', 'Grande B']);
         expect(elementsOf('article.card')).toHaveLength(4);
         for (const id of ['small-a', 'small-b', 'large-a', 'large-b']) {
-          expect(elementsOf(`#budget-category-${id}`)).toHaveLength(1);
+          expect(elementsOf(`#budget-family-${id}`)).toHaveLength(1);
         }
       });
 
@@ -989,20 +983,20 @@ describe('BudgetMensuel', () => {
     describe('mobile', () => {
       beforeEach(() => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('income'), 300000);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 100000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
         renderMobile();
       });
 
       it('opens every card on first render', () => {
         const cards = elementsOf<HTMLDetailsElement>('details.card');
-        expect(cards).toHaveLength(categoryCount());
+        expect(cards).toHaveLength(familyCount());
         expect(cards.every((card) => card.open)).toBe(true);
       });
 
-      it('keeps each category name whole in its clamped text element', () => {
+      it('keeps each family name whole in its clamped text element', () => {
         const names = elementsOf<HTMLElement>('.card-head .card-name');
-        expect(elementsOf('.card-head .card-name-text')).toHaveLength(categoryCount());
+        expect(elementsOf('.card-head .card-name-text')).toHaveLength(familyCount());
         for (const name of names) {
           expect(name.querySelector('.card-name-text')?.textContent?.trim()).toBe(
             name.textContent?.trim(),
@@ -1012,7 +1006,7 @@ describe('BudgetMensuel', () => {
 
       it('gives each shortcut a target card', () => {
         const shortcuts = elementsOf<HTMLAnchorElement>('a.shortcut');
-        expect(shortcuts).toHaveLength(categoryCount());
+        expect(shortcuts).toHaveLength(familyCount());
         for (const shortcut of shortcuts) {
           expect(elementOf(shortcut.getAttribute('href') ?? '')).not.toBeNull();
         }
@@ -1046,65 +1040,55 @@ describe('BudgetMensuel', () => {
         expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
       });
 
-      it('shows a note on a category without subcategories', () => {
-        TestBed.inject(CategoryService).addCategory({
-          id: 'empty-category',
+      it('shows a note on a family without categories', () => {
+        TestBed.inject(CategoryService).addFamily({
+          id: 'empty-family',
           name: 'Vide',
           type: 'expense',
           color: '#777777',
         });
         renderMobile();
-        const card = cardOf('empty-category');
+        const card = cardOf('empty-family');
         expect(card?.querySelector('.lines')).toBeNull();
-        expect(textsOf(card, 'p.note')).toEqual([
-          'À compléter : aucune sous-catégorie configurée.',
-        ]);
+        expect(textsOf(card, 'p.note')).toEqual(['À compléter : aucune catégorie configurée.']);
       });
 
       it('formats expense card totals and line amounts as positive values through MoneyPipe', () => {
-        const card = cardOf(categoryIdOf('expense'));
+        const card = cardOf(familyIdOf('expense'));
         expect(textsOf(card, '.total-value')).toEqual([expected(100000), expected(85000)]);
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         expect(textsOf(line, '.amount-value')).toEqual([expected(100000), expected(85000)]);
         expect(textsOf(card, '.total-value').join('')).not.toMatch(/[+\u2212-]/);
       });
 
       it('keeps the plus sign on positive income card totals and line amounts', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('income'),
-          300000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('income'), 300000);
         renderMobile();
         const summary = TestBed.inject(BudgetService).monthSummary();
-        const incomeCategory = summary.categories.find(
+        const incomeFamily = summary.families.find(
+          (item) => item.familyId === familyIdOf('income'),
+        );
+        const incomeLine = incomeFamily?.categories.find(
           (item) => item.categoryId === categoryIdOf('income'),
         );
-        const incomeLine = incomeCategory?.subcategories.find(
-          (item) => item.subcategoryId === subcategoryIdOf('income'),
-        );
-        const card = cardOf(categoryIdOf('income'));
+        const card = cardOf(familyIdOf('income'));
         expect(textsOf(card, '.total-value')[0]).toBe(
-          expected(incomeCategory?.plannedAmountCents ?? 0, 'income'),
+          expected(incomeFamily?.plannedAmountCents ?? 0, 'income'),
         );
-        expect(
-          textsOf(lineOf(subcategoryNameOf(subcategoryIdOf('income'))), '.amount-value')[0],
-        ).toBe(expected(incomeLine?.plannedAmountCents ?? 0, 'income'));
+        expect(textsOf(lineOf(categoryNameOf(categoryIdOf('income'))), '.amount-value')[0]).toBe(
+          expected(incomeLine?.plannedAmountCents ?? 0, 'income'),
+        );
         expect(textsOf(card, '.total-value')[0].startsWith('+')).toBe(true);
       });
 
       it('updates card totals when a planned amount changes', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          200000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 200000);
         fixture.detectChanges();
-        expect(textsOf(cardOf(categoryIdOf('expense')), '.total-value')[0]).toBe(expected(200000));
+        expect(textsOf(cardOf(familyIdOf('expense')), '.total-value')[0]).toBe(expected(200000));
       });
 
       it('renders the card head totals with the Planned and Actual labels', () => {
-        expect(textsOf(cardOf(categoryIdOf('expense')), '.total-label')).toEqual(['Prévu', 'Réel']);
+        expect(textsOf(cardOf(familyIdOf('expense')), '.total-label')).toEqual(['Prévu', 'Réel']);
       });
 
       it('renders no aggregate progress bar in any card head', () => {
@@ -1114,7 +1098,7 @@ describe('BudgetMensuel', () => {
 
       it('renders a visually hidden Planned and Actual label on each line', () => {
         renderMobile();
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         const labels = Array.from(line?.querySelectorAll<HTMLElement>('.amount-label') ?? []);
         expect(labels.map((label) => label.textContent?.trim())).toEqual(['Prévu', 'Réel']);
         expect(labels.every((label) => label.classList.contains('visually-hidden'))).toBe(true);
@@ -1123,7 +1107,7 @@ describe('BudgetMensuel', () => {
       it('aligns the card head and the lines on the same track template', () => {
         renderMobile();
         const head = document.querySelector<HTMLElement>('.card-head');
-        const line = lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        const line = lineOf(categoryNameOf(categoryIdOf('expense')));
         expect(head).not.toBeNull();
         expect(line).toBeDefined();
         const headTracks = getComputedStyle(head as HTMLElement).gridTemplateColumns;
@@ -1135,12 +1119,12 @@ describe('BudgetMensuel', () => {
         TestBed.inject(TranslocoService).setActiveLang('en');
         fixture.detectChanges();
         expect(elementOf('section.table-section')?.getAttribute('aria-label')).toBe(
-          'Category tracking',
+          'Group tracking',
         );
         expect(elementOf('.shortcuts-nav')?.getAttribute('aria-label')).toBe(
-          'Quick access to categories',
+          'Quick access to groups',
         );
-        expect(textsOf(cardOf(categoryIdOf('expense')), '.total-label')).toEqual([
+        expect(textsOf(cardOf(familyIdOf('expense')), '.total-label')).toEqual([
           'Planned',
           'Actual',
         ]);
@@ -1149,40 +1133,32 @@ describe('BudgetMensuel', () => {
 
     describe('line progress', () => {
       beforeEach(() => {
-        // Mock data already spends 850 € on this subcategory this month.
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          100000,
-        );
+        // Mock data already spends 850 € on this category this month.
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 100000);
       });
 
       function addActual(amountCents: number): void {
         TestBed.inject(TransactionService).add({
           label: 'Test',
+          familyId: familyIdOf('expense'),
           categoryId: categoryIdOf('expense'),
-          subcategoryId: subcategoryIdOf('expense'),
           date: `${TEST_MONTH}-15`,
           amountCents,
         });
       }
 
       function expenseLine(): HTMLElement | undefined {
-        return lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        return lineOf(categoryNameOf(categoryIdOf('expense')));
       }
 
       it('reports under-consumption below 80 percent of the planned amount', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          170000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 170000);
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
         expect(bar?.getAttribute('aria-valuenow')).toBe('50');
         expect(bar?.getAttribute('aria-label')).toBe(
-          `Progression de ${subcategoryNameOf(subcategoryIdOf('expense'))}`,
+          `Progression de ${categoryNameOf(categoryIdOf('expense'))}`,
         );
         expect(line?.querySelector('.fill')?.classList.contains('under')).toBe(true);
       });
@@ -1197,11 +1173,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('reports overspending and caps the progress value at 100', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          50000,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 50000);
         renderMobile();
         const line = expenseLine();
         const bar = line?.querySelector('[role="progressbar"]');
@@ -1213,7 +1185,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('shows Not set in the planned cell without a progress bar when the planned amount is zero', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         addActual(5000);
         renderMobile();
         const line = expenseLine();
@@ -1225,16 +1197,14 @@ describe('BudgetMensuel', () => {
 
       describe('income tone', () => {
         function incomeLine(): HTMLElement | undefined {
-          return lineOf(subcategoryNameOf(subcategoryIdOf('income')));
+          return lineOf(categoryNameOf(categoryIdOf('income')));
         }
 
         function incomeActualCents(): number {
           const summary = TestBed.inject(BudgetService).monthSummary();
-          const category = summary.categories.find(
-            (item) => item.categoryId === categoryIdOf('income'),
-          );
+          const family = summary.families.find((item) => item.familyId === familyIdOf('income'));
           return (
-            category?.subcategories.find((item) => item.subcategoryId === subcategoryIdOf('income'))
+            family?.categories.find((item) => item.categoryId === categoryIdOf('income'))
               ?.actualAmountCents ?? 0
           );
         }
@@ -1243,7 +1213,7 @@ describe('BudgetMensuel', () => {
           const plannedCents = Math.round(incomeActualCents() / rate);
           TestBed.inject(BudgetService).setPlannedAmount(
             TEST_MONTH,
-            subcategoryIdOf('income'),
+            categoryIdOf('income'),
             plannedCents,
           );
           renderMobile();
@@ -1252,8 +1222,8 @@ describe('BudgetMensuel', () => {
         beforeEach(() => {
           TestBed.inject(TransactionService).add({
             label: 'Test income',
+            familyId: familyIdOf('income'),
             categoryId: categoryIdOf('income'),
-            subcategoryId: subcategoryIdOf('income'),
             date: `${TEST_MONTH}-15`,
             amountCents: 10000,
           });
@@ -1298,7 +1268,7 @@ describe('BudgetMensuel', () => {
           // Réel fixé à 100,00 € : le prévu est déduit du taux voulu.
           TestBed.inject(BudgetService).setPlannedAmount(
             TEST_MONTH,
-            SAVING_SUBCATEGORY_ID,
+            SAVING_CATEGORY_ID,
             Math.round(10000 / rate),
           );
           renderMobile();
@@ -1308,14 +1278,14 @@ describe('BudgetMensuel', () => {
           addSavingLine();
           TestBed.inject(TransactionService).add({
             label: 'Test saving',
+            familyId: SAVING_FAMILY_ID,
             categoryId: SAVING_CATEGORY_ID,
-            subcategoryId: SAVING_SUBCATEGORY_ID,
             date: `${TEST_MONTH}-15`,
             amountCents: 10000,
           });
         });
 
-        it('derives the transaction type from the saving category', () => {
+        it('derives the transaction type from the saving family', () => {
           const transactions = TestBed.inject(TransactionService).transactions();
           expect(transactions.find((item) => item.label === 'Test saving')?.type).toBe('saving');
         });
@@ -1347,7 +1317,7 @@ describe('BudgetMensuel', () => {
 
         it('formats saving card totals and line amounts as positive values without sign', () => {
           setSavingConsumption(0.5);
-          const card = cardOf(SAVING_CATEGORY_ID);
+          const card = cardOf(SAVING_FAMILY_ID);
           expect(textsOf(card, '.total-value')).toEqual([expected(20000), expected(10000)]);
           expect(textsOf(savingLine(), '.amount-value')).toEqual([
             expected(20000),
@@ -1360,16 +1330,12 @@ describe('BudgetMensuel', () => {
 
     describe('inline planned edit', () => {
       beforeEach(() => {
-        TestBed.inject(BudgetService).setPlannedAmount(
-          TEST_MONTH,
-          subcategoryIdOf('expense'),
-          1050,
-        );
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 1050);
         renderMobile();
       });
 
       function expenseLine(): HTMLElement | undefined {
-        return lineOf(subcategoryNameOf(subcategoryIdOf('expense')));
+        return lineOf(categoryNameOf(categoryIdOf('expense')));
       }
 
       function plannedButton(): HTMLButtonElement | null {
@@ -1416,7 +1382,7 @@ describe('BudgetMensuel', () => {
         input.value = '12,5';
         press(input, 'Enter');
         await fixture.whenStable();
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 1250);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 1250);
         expect(plannedInput()).toBeNull();
         expect(plannedButton()?.textContent?.trim()).toBe(expected(1250));
         expect(document.activeElement).toBe(plannedButton());
@@ -1427,7 +1393,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = '0,01';
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 1);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 1);
       });
 
       it.each([
@@ -1440,7 +1406,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = raw;
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), cents);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), cents);
       });
 
       it('accepts the largest safe amount in cents and shows it back exactly', () => {
@@ -1450,7 +1416,7 @@ describe('BudgetMensuel', () => {
         press(input, 'Enter');
         expect(spy).toHaveBeenCalledWith(
           TEST_MONTH,
-          subcategoryIdOf('expense'),
+          categoryIdOf('expense'),
           Number.MAX_SAFE_INTEGER,
         );
         expect(plannedInput()).toBeNull();
@@ -1462,7 +1428,7 @@ describe('BudgetMensuel', () => {
         const input = openEditor();
         input.value = raw;
         press(input, 'Enter');
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
       });
 
@@ -1492,8 +1458,8 @@ describe('BudgetMensuel', () => {
 
       it('keeps the editor open with the localized error when the aggregate would overflow, without throwing', () => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
-        budget.setPlannedAmount(TEST_MONTH, 'sub-3', Number.MAX_SAFE_INTEGER);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
+        budget.setPlannedAmount(TEST_MONTH, 'cat-3', Number.MAX_SAFE_INTEGER);
         fixture.detectChanges();
         const errorSpy = vi.spyOn(console, 'error');
         const linesBefore = budget.lines();
@@ -1504,19 +1470,19 @@ describe('BudgetMensuel', () => {
 
         expect(errorSpy).not.toHaveBeenCalled();
         expect(budget.lines()).toBe(linesBefore);
-        expect(budget.plannedCentsFor(TEST_MONTH, subcategoryIdOf('expense'))).toBe(0);
+        expect(budget.plannedCentsFor(TEST_MONTH, categoryIdOf('expense'))).toBe(0);
         expect(plannedInput()?.value).toBe('0,01');
         expect(plannedInput()?.getAttribute('aria-invalid')).toBe('true');
         expect(document.activeElement).toBe(plannedInput());
         expect(elementOf<HTMLElement>('[role="alert"]')?.textContent?.trim()).toBe(
-          'Montant refusé : le total prévu de la catégorie ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
+          'Montant refusé : le total prévu de la famille ou du mois dépasserait la capacité de calcul exacte de l’application. Saisissez un montant plus petit.',
         );
       });
 
       it('closes the editor on Escape after an aggregate refusal, without saving', async () => {
         const budget = TestBed.inject(BudgetService);
-        budget.setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
-        budget.setPlannedAmount(TEST_MONTH, 'sub-3', Number.MAX_SAFE_INTEGER);
+        budget.setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
+        budget.setPlannedAmount(TEST_MONTH, 'cat-3', Number.MAX_SAFE_INTEGER);
         fixture.detectChanges();
         const spy = spyOnSetPlannedAmount();
 
@@ -1557,7 +1523,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('labels the controls in French and English', async () => {
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         const value = expected(1050);
         expect(plannedButton()?.getAttribute('aria-label')).toBe(
           `Modifier le prévu pour ${name} (${value})`,
@@ -1570,7 +1536,7 @@ describe('BudgetMensuel', () => {
           `Edit planned amount for ${name} (${value})`,
         );
 
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         fixture.detectChanges();
         expect(plannedButton()?.textContent?.trim()).toBe('Not set');
       });
@@ -1584,7 +1550,7 @@ describe('BudgetMensuel', () => {
       it('shows the clear control only while editing', () => {
         expect(clearButton()).toBeNull();
         openEditor();
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         expect(clearButton()?.getAttribute('aria-label')).toBe(`Effacer le prévu pour ${name}`);
       });
 
@@ -1603,7 +1569,7 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(spy).toHaveBeenCalledTimes(1);
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedInput()).toBeNull();
         expect(clearButton()).toBeNull();
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
@@ -1623,7 +1589,7 @@ describe('BudgetMensuel', () => {
         await fixture.whenStable();
 
         expect(spy).toHaveBeenCalledTimes(1);
-        expect(spy).toHaveBeenCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(plannedButton()?.textContent?.trim()).toBe('Non renseigné');
       });
 
@@ -1636,7 +1602,7 @@ describe('BudgetMensuel', () => {
         clearButton()?.click();
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(spy).toHaveBeenLastCalledWith(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        expect(spy).toHaveBeenLastCalledWith(TEST_MONTH, categoryIdOf('expense'), 0);
         expect(elementOf<HTMLElement>('[role="alert"]')).toBeNull();
         expect(plannedInput()).toBeNull();
       });
@@ -1662,7 +1628,7 @@ describe('BudgetMensuel', () => {
       });
 
       it('keeps the unset label on one line and the resting control without a solid fill', () => {
-        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, subcategoryIdOf('expense'), 0);
+        TestBed.inject(BudgetService).setPlannedAmount(TEST_MONTH, categoryIdOf('expense'), 0);
         fixture.detectChanges();
         const label = plannedButton()?.querySelector<HTMLElement>('.amount-value');
         expect(label).not.toBeNull();
@@ -1707,7 +1673,7 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         openEditor();
-        const name = subcategoryNameOf(subcategoryIdOf('expense'));
+        const name = categoryNameOf(categoryIdOf('expense'));
         expect(clearButton()?.getAttribute('aria-label')).toBe(`Clear planned amount for ${name}`);
       });
     });
@@ -1859,8 +1825,8 @@ describe('BudgetMensuel', () => {
     });
 
     describe('preparation with recurring rules', () => {
-      function plannedButtonFor(subcategoryId: string): HTMLButtonElement | null {
-        return fixture.nativeElement.querySelector(`#budget-planned-${subcategoryId}`);
+      function plannedButtonFor(categoryId: string): HTMLButtonElement | null {
+        return fixture.nativeElement.querySelector(`#budget-planned-${categoryId}`);
       }
 
       it('shows active recurring rules as planned lines after preparation', async () => {
@@ -1868,9 +1834,9 @@ describe('BudgetMensuel', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe(expected(245000, 'income'));
-        expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe(expected(85000));
-        expect(plannedButtonFor('sub-3')?.textContent?.trim()).toBe(expected(3999));
+        expect(plannedButtonFor('cat-1')?.textContent?.trim()).toBe(expected(245000, 'income'));
+        expect(plannedButtonFor('cat-2')?.textContent?.trim()).toBe(expected(85000));
+        expect(plannedButtonFor('cat-3')?.textContent?.trim()).toBe(expected(3999));
         expect(equationValues()).toEqual([
           expected(0),
           expected(245000),
@@ -1888,8 +1854,8 @@ describe('BudgetMensuel', () => {
         await fixture.whenStable();
 
         expect(TestBed.inject(BudgetService).isMonthOpened(TEST_MONTH)).toBe(true);
-        expect(plannedButtonFor('sub-1')?.textContent?.trim()).toBe('Non renseigné');
-        expect(plannedButtonFor('sub-2')?.textContent?.trim()).toBe('Non renseigné');
+        expect(plannedButtonFor('cat-1')?.textContent?.trim()).toBe('Non renseigné');
+        expect(plannedButtonFor('cat-2')?.textContent?.trim()).toBe('Non renseigné');
         expect(equationValues()).toEqual(Array.from({ length: 6 }, () => expected(0)));
       });
     });
@@ -1900,8 +1866,8 @@ describe('BudgetMensuel', () => {
           id: 'rule-big',
           seriesId: 'series-big',
           label: 'Grosse règle',
+          familyId: 'fam-2',
           categoryId: 'cat-2',
-          subcategoryId: 'sub-2',
           amountCents: Number.MAX_SAFE_INTEGER - 100,
           startMonth: TEST_MONTH,
           active: true,
@@ -1910,8 +1876,8 @@ describe('BudgetMensuel', () => {
           id: 'rule-over',
           seriesId: 'series-over',
           label: 'Règle qui dépasse',
-          categoryId: 'cat-2',
-          subcategoryId: 'sub-3',
+          familyId: 'fam-2',
+          categoryId: 'cat-3',
           amountCents: 200,
           startMonth: TEST_MONTH,
           active: true,

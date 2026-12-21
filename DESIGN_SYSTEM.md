@@ -115,11 +115,11 @@ changement de mois. Voir `product-vision.md` § 14 — à reconsidérer une fois
 |---|---|---|
 | **Nature** | revenu / dépense / épargne | Revenu = `--color-income`, signé « + ». Dépense = `--text-primary` (couleur de texte par défaut), signée « − ». Épargne = `--text-primary` comme une dépense, signée « − » en transaction ; ses barres de progression suivent le sens favorable inversé, comme les revenus (au-dessus du prévu : favorable). **Aucun token `expense` ni `saving`.** |
 | **Santé budgétaire** | sous le budget / proche / dépassé | Seul axe qui emploie vert / ambre / rouge : `--color-ok`, `--color-warn`, `--color-over` |
-| **Identité de catégorie** | quelle catégorie | Palette catégorielle (`Category.color`), pastilles et graphiques uniquement |
+| **Identité de famille** | quelle famille | Palette catégorielle (`Family.color`), pastilles et graphiques uniquement |
 
 Les signes `+` / `−` ne sont pas décoratifs : ils garantissent que l'information n'est jamais portée par la couleur
 seule (WCAG 1.4.1). Une dépense n'est pas une mauvaise nouvelle — payer son loyer dans l'enveloppe prévue est une
-réussite. De même, aucun affichage ne dépend du nom d'une catégorie : seul son type (revenu, dépense, épargne) pilote
+réussite. De même, aucun affichage ne dépend du nom d'une famille ou d'une catégorie : seul le type de la famille (revenu, dépense, épargne) pilote
 signe, couleur et sens favorable.
 
 ### 4.2 Échelle de luminance fixe (garantit le contraste par construction)
@@ -267,7 +267,7 @@ Règles non négociables :
 
 ### 4.5 Palette catégorielle
 
-Couleurs distinctes pour les pastilles de catégorie et les graphiques (donut, légendes), indépendantes de la palette
+Couleurs distinctes pour les pastilles de famille et les graphiques (donut, légendes), indépendantes de la palette
 d'interface. Valeurs provisoires (maquette) : `#7aa2f7`, `#e0af68`, `#bb9af7` — **liste à étendre** (8–10 teintes)
 avant l'implémentation de l'écran Catégories, garantissant un contraste suffisant sur `--surface-card` dans les deux
 thèmes.
@@ -380,11 +380,11 @@ compression — le défilement n'est pas un problème à éviter.
 |---|---|
 | **Survol (desktop)** | N'ouvre jamais l'accès à une fonction. **Enrichit** uniquement ce qui est déjà lisible/actionnable : infobulle sur libellé tronqué, infobulle sur segment de graphique, léger soulèvement de carte (`translateY(-1px)`, pas d'ombre ajoutée). Chaque enrichissement a un équivalent tactile (tap). |
 | **Focus clavier** | Toujours visible, jamais supprimé (`outline` personnalisé autorisé, `outline: none` sans remplacement interdit). Contour en `--color-accent`, épaisseur 2px, offset 2px. |
-| **Désactivé** | Opacité ~45 %, `cursor: not-allowed`, jamais simplement masqué (ex. catégorie sans sous-catégorie dans le formulaire de transaction — visible, désactivée, avec explication). |
+| **Désactivé** | Opacité ~45 %, `cursor: not-allowed`, jamais simplement masqué (ex. famille sans catégorie dans le formulaire de transaction — visible, désactivée, avec explication). |
 | **Chargement** | Squelettes (`skeleton`) sur les îles de contenu, jamais de spinner plein écran qui bloque la disposition. |
 | **Vide** | Message contextuel + action proposée (ex. « Aucune transaction ce mois — Ajouter »), jamais une carte simplement absente. |
 | **Erreur** | Message inline au plus près du champ concerné ; jamais uniquement une couleur (§ 4.1). |
-| **Incomplet** (catégorie sans sous-catégorie) | Signalé explicitement dans l'écran Catégories, pas un état vide neutre — voir `domain-model.md` § 2. |
+| **Incomplet** (famille sans catégorie) | Signalé explicitement dans l'écran Catégories, pas un état vide neutre — voir `domain-model.md` § 2. |
 
 ## 8. Accessibilité — cibles concrètes
 
@@ -422,8 +422,8 @@ Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
 | **Table** (Budget Mensuel, Transactions) | Une seule île contenante ; les lignes ne sont pas elles-mêmes des îles séparées (sinon la page devient interminable — décision `product-vision.md` § 9). |
 | **Modale** | Contenu projeté détruit/recréé à l'ouverture (déjà acquis en phase A). Fermeture : bouton ×, backdrop, touche Échap. Piège de focus obligatoire. Voile : `--overlay-scrim` (§ 4.6). |
 | **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. |
-| **Barre de progression prévu/réel** | Couleur pilotée par le statut (§ 4.3 / `domain-model.md` § 3 : `under` / `on-track` / `over`), jamais par la catégorie. |
-| **Pastille de catégorie** | Couleur de `Category.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. |
+| **Barre de progression prévu/réel** | Couleur pilotée par le statut (§ 4.3 / `domain-model.md` § 3 : `under` / `on-track` / `over`), jamais par la famille. |
+| **Pastille de famille** | Couleur de `Family.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. |
 
 ## 11. Icônes
 

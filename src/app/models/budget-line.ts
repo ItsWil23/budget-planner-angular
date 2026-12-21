@@ -1,8 +1,8 @@
 export interface BudgetLine {
   id: string;
   monthKey: string;
+  familyId: string;
   categoryId: string;
-  subcategoryId: string;
   plannedAmountCents: number;
   sourceRuleId?: string;
 }

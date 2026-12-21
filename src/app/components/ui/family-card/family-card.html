@@ -1,49 +1,49 @@
 <article class="card">
   <!-- En-tête : nom + type + actions -->
   <header class="card-header">
-    @if (isEditingCategory()) {
-      <!-- Mode édition catégorie -->
+    @if (isEditingFamily()) {
+      <!-- Mode édition famille -->
       <div class="edit-form">
         <input
           type="text"
           [value]="editValues().name"
           (input)="editValues.update((v) => ({ ...v, name: $any($event.target).value }))"
           class="input"
-          [placeholder]="'categoryCard.namePlaceholder' | transloco"
+          [placeholder]="'familyCard.namePlaceholder' | transloco"
         />
         <select
           [value]="editValues().type"
           (change)="editValues.update((v) => ({ ...v, type: $any($event.target).value }))"
           class="select"
         >
-          <option value="income">{{ 'categoryCard.typeOptions.income' | transloco }}</option>
-          <option value="expense">{{ 'categoryCard.typeOptions.expense' | transloco }}</option>
-          <option value="saving">{{ 'categoryCard.typeOptions.saving' | transloco }}</option>
+          <option value="income">{{ 'familyCard.typeOptions.income' | transloco }}</option>
+          <option value="expense">{{ 'familyCard.typeOptions.expense' | transloco }}</option>
+          <option value="saving">{{ 'familyCard.typeOptions.saving' | transloco }}</option>
         </select>
         <div class="action-buttons">
-          <button type="button" (click)="saveCategory()" class="btn btn-primary">
-            {{ 'categoryCard.save' | transloco }}
+          <button type="button" (click)="saveFamily()" class="btn btn-primary">
+            {{ 'familyCard.save' | transloco }}
           </button>
-          <button type="button" (click)="cancelEditCategory()" class="btn btn-secondary">
-            {{ 'categoryCard.cancel' | transloco }}
+          <button type="button" (click)="cancelEditFamily()" class="btn btn-secondary">
+            {{ 'familyCard.cancel' | transloco }}
           </button>
         </div>
       </div>
     } @else {
       <!-- Mode affichage -->
-      <div class="category-info">
+      <div class="family-info">
         <div>
-          <h3 class="category-name">{{ category.name }}</h3>
-          <span class="badge" [class.badge-success]="category.type === 'income'">
-            {{ badgeKeys[category.type] | transloco }}
+          <h3 class="family-name">{{ family.name }}</h3>
+          <span class="badge" [class.badge-success]="family.type === 'income'">
+            {{ badgeKeys[family.type] | transloco }}
           </span>
         </div>
         <div class="action-buttons">
           <button
             type="button"
-            (click)="startEditingCategory()"
+            (click)="startEditingFamily()"
             class="btn-icon"
-            [title]="'categoryCard.actions.editCategory' | transloco"
+            [title]="'familyCard.actions.editFamily' | transloco"
           >
             <svg viewBox="0 0 512 512" class="icon">
               <path
@@ -61,9 +61,9 @@
           </button>
           <button
             type="button"
-            (click)="onDeleteCategory()"
+            (click)="onDeleteFamily()"
             class="btn-icon btn-danger"
-            [title]="'categoryCard.actions.deleteCategory' | transloco"
+            [title]="'familyCard.actions.deleteFamily' | transloco"
           >
             <svg viewBox="0 0 448 512" class="icon">
               <path
@@ -79,34 +79,34 @@
     }
   </header>
 
-  <!-- Corps : liste des sous-catégories -->
+  <!-- Corps : liste des catégories -->
   <div class="card-body">
-    @if (subcategories.length === 0) {
-      <p class="empty-state">{{ 'categoryCard.emptySubcategories' | transloco }}</p>
+    @if (categories.length === 0) {
+      <p class="empty-state">{{ 'familyCard.emptyCategories' | transloco }}</p>
     } @else {
-      <ul class="subcategory-list">
-        @for (sub of subcategories; track sub.id) {
-          <li class="subcategory-item">
-            @if (editingSubcategoryId() === sub.id) {
-              <!-- Mode édition sous-catégorie -->
+      <ul class="category-list">
+        @for (cat of categories; track cat.id) {
+          <li class="category-item">
+            @if (editingCategoryId() === cat.id) {
+              <!-- Mode édition catégorie -->
               <input
                 type="text"
-                [value]="sub.name"
-                (blur)="saveSubcategory(sub.id, $any($event.target).value)"
-                (keydown.enter)="saveSubcategory(sub.id, $any($event.target).value)"
-                (keydown.escape)="editingSubcategoryId.set(null)"
+                [value]="cat.name"
+                (blur)="saveCategory(cat.id, $any($event.target).value)"
+                (keydown.enter)="saveCategory(cat.id, $any($event.target).value)"
+                (keydown.escape)="editingCategoryId.set(null)"
                 class="input input-sm"
-                #subcategoryInput
+                #categoryInput
               />
             } @else {
               <!-- Mode affichage -->
-              <span class="subcategory-label">{{ sub.name }}</span>
+              <span class="category-label">{{ cat.name }}</span>
               <div class="action-buttons">
                 <button
                   type="button"
-                  (click)="startEditingSubcategory(sub.id)"
+                  (click)="startEditingCategory(cat.id)"
                   class="btn-icon btn-icon-sm"
-                  [title]="'categoryCard.actions.edit' | transloco"
+                  [title]="'familyCard.actions.edit' | transloco"
                 >
                   <svg viewBox="0 0 512 512" class="icon">
                     <path
@@ -124,9 +124,9 @@
                 </button>
                 <button
                   type="button"
-                  (click)="onDeleteSubcategory(sub.id)"
+                  (click)="onDeleteCategory(cat.id)"
                   class="btn-icon btn-icon-sm btn-danger"
-                  [title]="'categoryCard.actions.delete' | transloco"
+                  [title]="'familyCard.actions.delete' | transloco"
                 >
                   <svg viewBox="0 0 448 512" class="icon">
                     <path
@@ -145,14 +145,14 @@
     }
   </div>
 
-  <!-- Pied : formulaire ajout sous-catégorie -->
+  <!-- Pied : formulaire ajout catégorie -->
   <footer class="card-footer">
-    <form (submit)="$event.preventDefault(); onAddSubcategory()" class="add-form">
+    <form (submit)="$event.preventDefault(); onAddCategory()" class="add-form">
       <input
         type="text"
-        [value]="newSubcategoryLabel()"
-        (input)="newSubcategoryLabel.set($any($event.target).value)"
-        [placeholder]="'categoryCard.subcategoryPlaceholder' | transloco"
+        [value]="newCategoryLabel()"
+        (input)="newCategoryLabel.set($any($event.target).value)"
+        [placeholder]="'familyCard.categoryPlaceholder' | transloco"
         class="input input-sm"
       />
       <button type="submit" class="btn btn-sm">+</button>

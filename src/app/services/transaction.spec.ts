@@ -19,8 +19,8 @@ describe('TransactionService', () => {
     // Préparer une nouvelle transaction pour les tests d'ajout
     addedTransaction = {
       label: 'Test transaction',
+      familyId: 'fam-1',
       categoryId: 'cat-1',
-      subcategoryId: 'sub-1',
       date: '2026-10-06',
       amountCents: 123,
     };
@@ -147,8 +147,8 @@ describe('TransactionService', () => {
       expect(created).toEqual(
         expect.objectContaining({
           label: 'Test transaction',
+          familyId: 'fam-1',
           categoryId: 'cat-1',
-          subcategoryId: 'sub-1',
           date: '2026-10-06',
           type: 'income',
         }),
@@ -156,36 +156,36 @@ describe('TransactionService', () => {
     });
   });
 
-  describe('type dérivé et catégories', () => {
-    it('déduit le type de la catégorie, même pour une dépense', () => {
+  describe('type dérivé et familles', () => {
+    it('déduit le type de la famille, même pour une dépense', () => {
       const created = service.add({
         ...addedTransaction,
+        familyId: 'fam-2',
         categoryId: 'cat-2',
-        subcategoryId: 'sub-2',
       });
 
       expect(created.type).toBe('expense');
     });
 
-    describe('catégorie de type saving', () => {
+    describe('famille de type saving', () => {
       const savingInput = (): TransactionInput => ({
         ...addedTransaction,
+        familyId: 'fam-saving',
         categoryId: 'cat-saving',
-        subcategoryId: 'sub-saving',
       });
 
       beforeEach(() => {
         const categoryService = TestBed.inject(CategoryService);
-        categoryService.addCategory({
-          id: 'cat-saving',
+        categoryService.addFamily({
+          id: 'fam-saving',
           name: 'Mise de côté',
           type: 'saving',
           color: '#2196F3',
         });
-        categoryService.addSubcategory({
-          id: 'sub-saving',
+        categoryService.addCategory({
+          id: 'cat-saving',
           name: 'Livret',
-          categoryId: 'cat-saving',
+          familyId: 'fam-saving',
           icon: '',
         });
       });
@@ -197,8 +197,8 @@ describe('TransactionService', () => {
       it('dérive le type saving à la modification d’une dépense vers l’épargne', () => {
         const expense = service.add({
           ...addedTransaction,
+          familyId: 'fam-2',
           categoryId: 'cat-2',
-          subcategoryId: 'sub-2',
         });
 
         const updated = service.update(expense.id, savingInput());
@@ -208,11 +208,11 @@ describe('TransactionService', () => {
       });
     });
 
-    it('refuse une catégorie inconnue sans rien modifier', () => {
+    it('refuse une famille inconnue sans rien modifier', () => {
       const before = service.transactions();
 
-      expect(() => service.add({ ...addedTransaction, categoryId: 'cat-x' })).toThrow(
-        'Category not found',
+      expect(() => service.add({ ...addedTransaction, familyId: 'fam-x' })).toThrow(
+        'Family not found',
       );
       expect(service.transactions()).toBe(before);
     });
@@ -220,11 +220,11 @@ describe('TransactionService', () => {
     it.each([
       ['add', (input: TransactionInput) => service.add(input)],
       ['update', (input: TransactionInput) => service.update(MOCK_TRANSACTIONS[0].id, input)],
-    ])('%s refuse une sous-catégorie d’une autre catégorie sans rien modifier', (_name, mutate) => {
+    ])('%s refuse une catégorie d’une autre famille sans rien modifier', (_name, mutate) => {
       const before = service.transactions();
 
-      expect(() => mutate({ ...addedTransaction, subcategoryId: 'sub-2' })).toThrow(
-        'Subcategory not in category',
+      expect(() => mutate({ ...addedTransaction, categoryId: 'cat-2' })).toThrow(
+        'Category not in family',
       );
       expect(service.transactions()).toBe(before);
     });
@@ -236,8 +236,8 @@ describe('TransactionService', () => {
 
       const updated = service.update(original.id, {
         ...addedTransaction,
+        familyId: 'fam-2',
         categoryId: 'cat-2',
-        subcategoryId: 'sub-2',
         date: '2026-11-02',
       });
 

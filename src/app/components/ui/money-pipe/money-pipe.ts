@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
-import { CategoryType } from '../../../models/category';
+import { FamilyType } from '../../../models/category';
 import { UserSettings } from '../../../models/user-settings';
 import { MoneyService } from '../../../services/money';
 
@@ -14,7 +14,7 @@ export class MoneyPipe implements PipeTransform {
   transform(
     amountCents: number,
     settings: Pick<UserSettings, 'currency' | 'locale'>,
-    type?: CategoryType,
+    type?: FamilyType,
   ): string {
     const signedCents: number = this.signedCents(amountCents, type);
     const formatted = this.moneyService.formatCents(
@@ -27,7 +27,7 @@ export class MoneyPipe implements PipeTransform {
     return formatted.replace('-', MINUS_SIGN);
   }
 
-  private signedCents(amountCents: number, type?: CategoryType): number {
+  private signedCents(amountCents: number, type?: FamilyType): number {
     switch (type) {
       case 'income':
         return Math.abs(amountCents);
@@ -40,7 +40,7 @@ export class MoneyPipe implements PipeTransform {
         return amountCents;
       default: {
         const unhandled: never = type;
-        throw new Error(`Unhandled category type: ${String(unhandled)}`);
+        throw new Error(`Unhandled family type: ${String(unhandled)}`);
       }
     }
   }

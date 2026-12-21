@@ -1,7 +1,7 @@
 # Modèle de domaine — Budget Planner v3
 
 > Contrat de données de référence. Le front est codé contre ce modèle ; le backend (phase B) devra le respecter.
-> Dernière mise à jour : 2026-12-08
+> Dernière mise à jour : 2026-12-21
 
 ---
 
@@ -24,25 +24,28 @@ Règles qui en découlent :
 
 ## 2. Entités
 
-### `Category` / `Subcategory`
+### `Family` / `Category`
 
 Hiérarchie à deux niveaux exactement, pas de récursivité.
 
-```ts
-type CategoryType = 'income' | 'expense' | 'saving';
+Vocabulaire (décision du 2026-12-15) : la **Famille** (`Family`) est le niveau haut, la **Catégorie**
+(`Category`) le niveau fin. Avant cette date, ces niveaux s'appelaient catégorie et sous-catégorie.
 
-interface Category {
+```ts
+type FamilyType = 'income' | 'expense' | 'saving';
+
+interface Family {
   id: string;
   name: string;
-  type: CategoryType;
+  type: FamilyType;
   color: string;   // pastille d'identification visuelle
   icon?: string;
   archived?: boolean;  // true si supprimée alors qu'elle portait des transactions ; absent/false sinon
 }
 
-interface Subcategory {
+interface Category {
   id: string;
-  categoryId: string;
+  familyId: string;
   label: string;
   archived?: boolean;
 }
@@ -50,25 +53,25 @@ interface Subcategory {
 
 **Décision** : on conserve deux entités distinctes plutôt que l'auto-référence `parent_id` du schéma v2. Plus explicite, plus simple à typer, et la v2 avait de toute façon les deux mécanismes en parallèle (redondance à ne pas reproduire).
 
-**L'épargne est un type de catégorie à part entière (`saving`)** ; les crédits restent des catégories de type `expense`. Les valeurs `saving` et `credit` du schéma v2 portaient sur les transactions ; en v3, le type vient toujours de la catégorie. Un retrait d'épargne vers le compte se saisit comme un revenu.
+**L'épargne est un type de famille à part entière (`saving`)** ; les crédits restent des familles de type `expense`. Les valeurs `saving` et `credit` du schéma v2 portaient sur les transactions ; en v3, le type vient toujours de la famille. Un retrait d'épargne vers le compte se saisit comme un revenu.
 
-**Aucun calcul ni affichage ne dépend du nom d'une catégorie ou sous-catégorie** (saisi par l'utilisateur, non traduit, modifiable) : uniquement de `type` ou d'attributs explicites.
+**Aucun calcul ni affichage ne dépend du nom d'une famille ou d'une catégorie** (saisi par l'utilisateur, non traduit, modifiable) : uniquement de `type` ou d'attributs explicites.
 
-**Une catégorie peut exister sans sous-catégorie**, mais elle est alors **inutilisable pour la saisie** : le formulaire de transaction exige une sous-catégorie. La contrainte est au niveau du formulaire, pas du modèle. Garde-fous à implémenter, sous peine d'impasse silencieuse :
+**Une famille peut exister sans catégorie**, mais elle est alors **inutilisable pour la saisie** : le formulaire de transaction exige une catégorie. La contrainte est au niveau du formulaire, pas du modèle. Garde-fous à implémenter, sous peine d'impasse silencieuse :
 
-- **Formulaire de transaction** : une catégorie sans sous-catégorie reste **visible mais désactivée**, avec l'explication et un raccourci pour en créer une. Jamais simplement masquée — l'utilisateur la chercherait en vain.
-- **Écran Catégories** : une telle catégorie est signalée comme **incomplète**, pas par un état vide neutre.
-- **Création d'une catégorie** : le formulaire **propose** une première sous-catégorie (champ pré-rempli, supprimable). Non obligatoire, mais c'est le chemin par défaut.
+- **Formulaire de transaction** : une famille sans catégorie reste **visible mais désactivée**, avec l'explication et un raccourci pour en créer une. Jamais simplement masquée — l'utilisateur la chercherait en vain.
+- **Écran Catégories** : une telle famille est signalée comme **incomplète**, pas par un état vide neutre.
+- **Création d'une famille** : le formulaire **propose** une première catégorie (champ pré-rempli, supprimable). Non obligatoire, mais c'est le chemin par défaut.
 
-> ⚠️ Effet de bord : une catégorie sans sous-catégorie ne peut recevoir **aucun montant prévu** — le prévisionnel
-> se saisit au niveau sous-catégorie (voir `BudgetLine` ci-dessous), et il n'existe aucune sous-catégorie à
+> ⚠️ Effet de bord : une famille sans catégorie ne peut recevoir **aucun montant prévu** — le prévisionnel
+> se saisit au niveau catégorie (voir `BudgetLine` ci-dessous), et il n'existe aucune catégorie à
 > laquelle l'attacher. Elle affichera indéfiniment « prévu 0 € / réel 0 € » dans le Budget Mensuel, ce qui
 > ressemble à un état vide neutre — à distinguer de son signalement **incomplète** dans l'écran Catégories.
 
-### Suppression et archivage (`Category` / `Subcategory`)
+### Suppression et archivage (`Family` / `Category`)
 
-Une catégorie ou sous-catégorie **sans aucune transaction qui la référence** se supprime normalement (comportement
-actuel, inchangé). Une catégorie ou sous-catégorie **qui porte au moins une transaction** ne peut pas être
+Une famille ou une catégorie **sans aucune transaction qui la référence** se supprime normalement (comportement
+actuel, inchangé). Une famille ou une catégorie **qui porte au moins une transaction** ne peut pas être
 supprimée : la suppression casserait l'affichage de l'historique.
 
 - La suppression est **bloquée**, pas simplement refusée en silence : un message explique pourquoi et propose
@@ -91,15 +94,15 @@ interface Transaction {
   date: string;            // ISO 'YYYY-MM-DD'
   label: string;
   amountCents: number;     // entier, en centimes ; toujours > 0, le signe vient du type
-  categoryId: string;
-  subcategoryId: string;   // obligatoire
-  type: CategoryType;      // dérivé de la catégorie, jamais saisi
+  familyId: string;
+  categoryId: string;      // obligatoire
+  type: FamilyType;        // dérivé de la famille, jamais saisi
   createdAt: string;       // horodatage ISO complet, fixé à l'ajout
 }
 ```
 
-- `type` est **déduit** de la catégorie choisie (déjà implémenté dans le `TransactionForm` actuel).
-- `subcategoryId` est **obligatoire** : toute transaction est classée jusqu'au niveau fin. C'est ce qui rend les analyses détaillées possibles et évite la catégorie fourre-tout. Corollaire : le formulaire ne peut pas être validé sans sous-catégorie, donc une catégorie qui n'en possède aucune n'est pas sélectionnable (voir § 2, `Category`).
+- `type` est **déduit** de la famille choisie (déjà implémenté dans le `TransactionForm` actuel).
+- `categoryId` est **obligatoire** : toute transaction est classée jusqu'au niveau fin. C'est ce qui rend les analyses détaillées possibles et évite la famille fourre-tout. Corollaire : le formulaire ne peut pas être validé sans catégorie, donc une famille qui n'en possède aucune n'est pas sélectionnable (voir § 2, `Family`).
 - Les champs `accountId` et `is_planned` de la v2 sont supprimés.
 
 ### `BudgetLine` — le prévu
@@ -108,21 +111,21 @@ interface Transaction {
 interface BudgetLine {
   id: string;
   monthKey: string;
-  categoryId: string;       // dénormalisé depuis la sous-catégorie, pratique pour les agrégats
-  subcategoryId: string;    // obligatoire : le prévu se saisit toujours au niveau sous-catégorie
+  familyId: string;         // dénormalisé depuis la catégorie, pratique pour les agrégats
+  categoryId: string;       // obligatoire : le prévu se saisit toujours au niveau catégorie
   plannedAmountCents: number;   // entier, en centimes ; > 0
   sourceRuleId?: string;   // récurrence à l'origine de la ligne, le cas échéant
 }
 ```
 
-- Une ligne par couple (sous-catégorie, mois). **Unicité à garantir.**
-- **Décision corrigée (2026-10-23)** : le prévisionnel se saisit **au niveau sous-catégorie**, comme en v2
+- Une ligne par couple (catégorie, mois). **Unicité à garantir.**
+- **Décision corrigée (2026-10-23)** : le prévisionnel se saisit **au niveau catégorie**, comme en v2
   (`budget_lines.subcategory_id` y est déjà la clé de saisie, `category_id` n'étant qu'une dénormalisation
-  pratique). Le prévu d'une catégorie est **toujours calculé**, jamais stocké : c'est la somme des `BudgetLine`
-  de ses sous-catégories (§ 3). Corrige la décision du 2026-10-22, qui inversait le niveau de saisie.
-- Dans le tableau du Budget Mensuel, la ligne de sous-catégorie porte le champ `plannedAmountCents` modifiable ;
-  la ligne de catégorie n'affiche qu'un total agrégé en lecture seule (prévu et réel), jamais de saisie directe.
-- Corollaire : une catégorie **sans sous-catégorie** ne peut recevoir aucun montant prévu (voir § 2, `Category`).
+  pratique). Le prévu d'une famille est **toujours calculé**, jamais stocké : c'est la somme des `BudgetLine`
+  de ses catégories (§ 3). Corrige la décision du 2026-10-22, qui inversait le niveau de saisie.
+- Dans le tableau du Budget Mensuel, la ligne de catégorie porte le champ `plannedAmountCents` modifiable ;
+  la ligne de famille n'affiche qu'un total agrégé en lecture seule (prévu et réel), jamais de saisie directe.
+- Corollaire : une famille **sans catégorie** ne peut recevoir aucun montant prévu (voir § 2, `Family`).
 
 ### `RecurringRule` — l'automatisation du prévu
 
@@ -130,8 +133,8 @@ interface BudgetLine {
 interface RecurringRule {
   id: string;
   label: string;
-  categoryId: string;
-  subcategoryId: string;   // obligatoire : une règle génère des BudgetLine, qui exigent une sous-catégorie
+  familyId: string;
+  categoryId: string;      // obligatoire : une règle génère des BudgetLine, qui exigent une catégorie
   amountCents: number;
   dayOfMonth?: number;     // indicatif, pour l'affichage des échéances
   startMonth: string;      // 'YYYY-MM'
@@ -182,11 +185,11 @@ interface UserSettings {
 Toutes les valeurs ci-dessous sont **calculées**, jamais stockées.
 
 ```
-revenusPrevus     = Σ BudgetLine  où category.type = 'income'
+revenusPrevus     = Σ BudgetLine  où family.type = 'income'
 revenusReels      = Σ Transaction où type = 'income'
-depensesPrevues   = Σ BudgetLine  où category.type = 'expense'
+depensesPrevues   = Σ BudgetLine  où family.type = 'expense'
 depensesReelles   = Σ Transaction où type = 'expense'
-epargnePrevue     = Σ BudgetLine  où category.type = 'saving'
+epargnePrevue     = Σ BudgetLine  où family.type = 'saving'
 epargneReelle     = Σ Transaction où type = 'saving'
 montantNonAlloue  = revenusPrevus - depensesPrevues - epargnePrevue   // bandeau d'allocation du Budget Mensuel
 
@@ -196,15 +199,15 @@ soldeCloturePrevu = openingBalanceCents + revenusPrevus - depensesPrevues - epar
 resteADepenser    = depensesPrevues - depensesReelles   // « ce qu'il me reste dans mon budget » ; exclut l'épargne
 disponibleReel    = soldeClotureReel                    // « ce que j'ai réellement en poche »
 
-// Niveau sous-catégorie (BudgetLine) — granularité de saisie
+// Niveau catégorie (BudgetLine) — granularité de saisie
 ecartLigne(l)       = reelDeLaLigne(l) - l.plannedAmountCents
 tauxConsommation(l) = reelDeLaLigne(l) / l.plannedAmountCents
 
-// Niveau catégorie — toujours agrégé depuis ses sous-catégories, jamais saisi
-prevuCategorie(c)   = Σ BudgetLine  où categoryId = c.id
-reelCategorie(c)    = Σ Transaction où categoryId = c.id
-ecartCategorie(c)   = reelCategorie(c) - prevuCategorie(c)
-tauxCategorie(c)    = reelCategorie(c) / prevuCategorie(c)
+// Niveau famille — toujours agrégé depuis ses catégories, jamais saisi
+prevuFamille(f)     = Σ BudgetLine  où familyId = f.id
+reelFamille(f)      = Σ Transaction où familyId = f.id
+ecartFamille(f)     = reelFamille(f) - prevuFamille(f)
+tauxFamille(f)      = reelFamille(f) / prevuFamille(f)
 ```
 
 > **Décision** : la v1 appelait « reste à vivre » la formule `revenus - dépenses réelles`, ce qui mélangeait deux notions. On distingue désormais **reste à dépenser** (budget restant) et **disponible réel** (trésorerie).
@@ -270,7 +273,7 @@ Composant  →  Service Angular typé  →  [ phase A : mocks en mémoire ]
 
 Services prévus : `CategoryService`, `TransactionService`, `BudgetService`, `RecurringRuleService`, `MonthContextService`, `SettingsService`, `ThemeService`.
 - `MonthContextService` détient le `monthKey` courant sous forme de signal — c'est la source de vérité partagée par tous les écrans (l'équivalent du store Zustand de la v2).
-- Les agrégations (KPI, écarts, totaux par catégorie) sont exposées en `computed()` dérivés des signals de données, **jamais recopiées dans un état**.
+- Les agrégations (KPI, écarts, totaux par famille) sont exposées en `computed()` dérivés des signals de données, **jamais recopiées dans un état**.
 - En phase B, seul l'intérieur des services change. Aucun composant ne doit être modifié.
 
 ## 7. Écarts assumés avec le schéma v2
@@ -279,9 +282,9 @@ Services prévus : `CategoryService`, `TransactionService`, `BudgetService`, `Re
 |---|---|---|
 | `accounts` + `solde_initial` | `BudgetMonth.openingBalanceCents` | Multi-comptes hors périmètre ; le solde mensuel suffit |
 | `transactions.is_planned` | supprimé | Le prévu s'exprime en `BudgetLine` |
-| `transactions.type` à 4 valeurs | 3 types de catégorie (`income`, `expense`, `saving`) | L'épargne n'est pas une dépense ; les crédits sont des catégories de dépense |
+| `transactions.type` à 4 valeurs | 3 types de famille (`income`, `expense`, `saving`) | L'épargne n'est pas une dépense ; les crédits sont des familles de dépense |
 | `budget_lines.actual_amount` | supprimé | Toujours recalculé depuis les transactions |
-| `categories.parent_id` **et** table `subcategories` | `Category` + `Subcategory` | Redondance supprimée |
+| `categories.parent_id` **et** table `subcategories` | `Family` + `Category` | Redondance supprimée |
 | `user_settings.fine_planning_enabled` | supprimé | Pas de mode avancé |
 | `budget_month.id` (UUID) | `monthKey` (`'YYYY-MM'`) | Identifiant naturel, pas de jointure inutile |
 | `transactions.subcategory_id` nullable | **obligatoire** | Toute transaction est classée au niveau fin |
@@ -290,9 +293,9 @@ Services prévus : `CategoryService`, `TransactionService`, `BudgetService`, `Re
 
 ## 8. Questions ouvertes
 
-- Les libellés de catégories sont saisis par l'utilisateur, donc non traduisibles. Que deviennent les catégories par défaut proposées à l'inscription quand l'utilisateur change de langue ?
+- Les libellés de familles et de catégories sont saisis par l'utilisateur, donc non traduisibles. Que deviennent les familles par défaut proposées à l'inscription quand l'utilisateur change de langue ?
 
-> Résolues le 2026-10-22 : suppression/archivage d'une catégorie ou sous-catégorie portant des transactions (§ 2),
+> Résolues le 2026-10-22 : suppression/archivage d'une famille ou d'une catégorie portant des transactions (§ 2),
 > formule du montant non alloué (§ 3), portée de la cascade du solde d'ouverture (§ 4). Granularité du
-> prévisionnel tranchée le 2026-10-23 : saisie au niveau sous-catégorie, catégorie toujours agrégée (§ 2,
+> prévisionnel tranchée le 2026-10-23 : saisie au niveau catégorie, famille toujours agrégée (§ 2,
 > `BudgetLine` ; corrige l'inverse écrit par erreur le 2026-10-22).

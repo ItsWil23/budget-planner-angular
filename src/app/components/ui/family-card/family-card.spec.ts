@@ -1,22 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Category } from '../../../models/category';
+import { Family } from '../../../models/category';
 
-import { CategoryCard } from './category-card';
+import { FamilyCard } from './family-card';
 
-describe('CategoryCard', () => {
-  let component: CategoryCard;
-  let fixture: ComponentFixture<CategoryCard>;
-  const category: Category = { id: '1', name: 'Alimentation', type: 'expense', color: '#e74c3c' };
+describe('FamilyCard', () => {
+  let component: FamilyCard;
+  let fixture: ComponentFixture<FamilyCard>;
+  const family: Family = { id: '1', name: 'Alimentation', type: 'expense', color: '#e74c3c' };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        CategoryCard,
+        FamilyCard,
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
-              categoryCard: { emptySubcategories: 'Aucune sous-catégorie' },
+              familyCard: { emptyCategories: 'Aucune catégorie' },
             },
           },
           translocoConfig: { availableLangs: ['fr', 'en'], defaultLang: 'fr' },
@@ -25,9 +25,9 @@ describe('CategoryCard', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CategoryCard);
+    fixture = TestBed.createComponent(FamilyCard);
     component = fixture.componentInstance;
-    component.category = category;
+    component.family = family;
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -36,12 +36,12 @@ describe('CategoryCard', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the French empty state when there is no subcategory', () => {
+  it('should render the French empty state when there is no category', () => {
     const emptyState: HTMLElement = fixture.nativeElement.querySelector('.empty-state');
-    expect(emptyState.textContent?.trim()).toBe('Aucune sous-catégorie');
+    expect(emptyState.textContent?.trim()).toBe('Aucune catégorie');
   });
 
-  describe('category type', () => {
+  describe('family type', () => {
     function typeSelect(): HTMLSelectElement | null {
       return fixture.nativeElement.querySelector('select');
     }
@@ -51,7 +51,7 @@ describe('CategoryCard', () => {
     }
 
     function startEditing(): void {
-      fixture.nativeElement.querySelector('.category-info .btn-icon').click();
+      fixture.nativeElement.querySelector('.family-info .btn-icon').click();
       fixture.detectChanges();
     }
 
@@ -61,8 +61,8 @@ describe('CategoryCard', () => {
       expect(options.map((option) => option.value)).toEqual(['income', 'expense', 'saving']);
     });
 
-    it('preselects the saving option for a saving category', () => {
-      fixture.componentRef.setInput('category', { ...category, type: 'saving' });
+    it('preselects the saving option for a saving family', () => {
+      fixture.componentRef.setInput('family', { ...family, type: 'saving' });
       fixture.detectChanges();
       startEditing();
       expect(typeSelect()?.value).toBe('saving');
@@ -70,7 +70,7 @@ describe('CategoryCard', () => {
 
     it('emits the saving type when it is chosen and saved', () => {
       const emitted: { id: string; name: string; type: string }[] = [];
-      component.editCategory.subscribe((payload) => emitted.push(payload));
+      component.editFamily.subscribe((payload) => emitted.push(payload));
       startEditing();
       const select = typeSelect() as HTMLSelectElement;
       select.value = 'saving';
@@ -86,21 +86,21 @@ describe('CategoryCard', () => {
       { type: 'expense', badgeClass: false },
       { type: 'saving', badgeClass: false },
     ] as const)('shows a $type badge, coloured only for income', ({ type, badgeClass }) => {
-      fixture.componentRef.setInput('category', { ...category, type });
+      fixture.componentRef.setInput('family', { ...family, type });
       fixture.detectChanges();
       expect(badge()?.classList.contains('badge-success')).toBe(badgeClass);
     });
   });
 
-  it('should focus the subcategory input every time inline editing starts', async () => {
-    fixture.componentRef.setInput('subcategories', [
-      { id: 'sub-1', categoryId: '1', name: 'Courses', icon: '' },
+  it('should focus the category input every time inline editing starts', async () => {
+    fixture.componentRef.setInput('categories', [
+      { id: 'cat-1', familyId: '1', name: 'Courses', icon: '' },
     ]);
     fixture.detectChanges();
     const editButton = (): HTMLButtonElement =>
-      fixture.nativeElement.querySelector('.subcategory-item .btn-icon-sm');
+      fixture.nativeElement.querySelector('.category-item .btn-icon-sm');
     const input = (): HTMLInputElement =>
-      fixture.nativeElement.querySelector('.subcategory-item input');
+      fixture.nativeElement.querySelector('.category-item input');
 
     for (let opening = 0; opening < 2; opening++) {
       editButton().click();

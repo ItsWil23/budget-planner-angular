@@ -5,27 +5,27 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { TransactionList, splitAmountGroups } from './transaction-list';
 import { SettingsService } from '../../../services/settings';
-import { Category, Subcategory } from '../../../models/category';
+import { Family, Category } from '../../../models/category';
 import { TransactionPresentation } from '../../../models/transactions';
 
 registerLocaleData(localeFr);
 
-const TEST_CATEGORIES: Category[] = [
-  { id: 'cat-income', name: 'Revenus', type: 'income', color: 'teal' },
-  { id: 'cat-housing', name: 'Logement', type: 'expense', color: 'orange' },
+const TEST_FAMILIES: Family[] = [
+  { id: 'fam-income', name: 'Revenus', type: 'income', color: 'teal' },
+  { id: 'fam-housing', name: 'Logement', type: 'expense', color: 'orange' },
 ];
 
-const TEST_SUBCATEGORIES: Subcategory[] = [
-  { id: 'sub-salary', name: 'Salaire', categoryId: 'cat-income', icon: '💼' },
-  { id: 'sub-rent', name: 'Loyer', categoryId: 'cat-housing', icon: '🏠' },
+const TEST_CATEGORIES: Category[] = [
+  { id: 'cat-salary', name: 'Salaire', familyId: 'fam-income', icon: '💼' },
+  { id: 'cat-rent', name: 'Loyer', familyId: 'fam-housing', icon: '🏠' },
 ];
 
 const TEST_TRANSACTIONS: TransactionPresentation[] = [
   {
     id: 'tx-income',
     label: 'Salaire octobre',
-    categoryId: 'cat-income',
-    subcategoryId: 'sub-salary',
+    familyId: 'fam-income',
+    categoryId: 'cat-salary',
     date: '2026-10-01',
     monthKey: '2026-10',
     amountCents: 3999,
@@ -36,8 +36,8 @@ const TEST_TRANSACTIONS: TransactionPresentation[] = [
   {
     id: 'tx-expense',
     label: 'Loyer octobre',
-    categoryId: 'cat-housing',
-    subcategoryId: 'sub-rent',
+    familyId: 'fam-housing',
+    categoryId: 'cat-rent',
     date: '2026-10-02',
     monthKey: '2026-10',
     amountCents: 1250,
@@ -98,8 +98,8 @@ describe('TransactionList', () => {
 
   describe('menu de ligne', () => {
     beforeEach(() => {
+      fixture.componentRef.setInput('families', TEST_FAMILIES);
       fixture.componentRef.setInput('categories', TEST_CATEGORIES);
-      fixture.componentRef.setInput('subcategories', TEST_SUBCATEGORIES);
       fixture.componentRef.setInput('transactions', TEST_TRANSACTIONS);
       fixture.detectChanges();
     });
@@ -164,8 +164,8 @@ describe('TransactionList', () => {
     }
 
     beforeEach(() => {
+      fixture.componentRef.setInput('families', TEST_FAMILIES);
       fixture.componentRef.setInput('categories', TEST_CATEGORIES);
-      fixture.componentRef.setInput('subcategories', TEST_SUBCATEGORIES);
       fixture.componentRef.setInput('transactions', TEST_TRANSACTIONS);
       fixture.detectChanges();
     });
@@ -241,8 +241,8 @@ describe('TransactionList', () => {
     }
 
     beforeEach(() => {
+      fixture.componentRef.setInput('families', TEST_FAMILIES);
       fixture.componentRef.setInput('categories', TEST_CATEGORIES);
-      fixture.componentRef.setInput('subcategories', TEST_SUBCATEGORIES);
       fixture.componentRef.setInput('transactions', TEST_TRANSACTIONS);
       fixture.detectChanges();
     });
@@ -261,23 +261,23 @@ describe('TransactionList', () => {
   });
 
   describe('amount display by type', () => {
-    const SAVING_CATEGORY: Category = {
-      id: 'cat-saving',
+    const SAVING_FAMILY: Family = {
+      id: 'fam-saving',
       name: 'Épargne',
       type: 'saving',
       color: 'blue',
     };
-    const SAVING_SUBCATEGORY: Subcategory = {
-      id: 'sub-livret',
+    const SAVING_CATEGORY: Category = {
+      id: 'cat-livret',
       name: 'Livret',
-      categoryId: 'cat-saving',
+      familyId: 'fam-saving',
       icon: '🐖',
     };
     const SAVING_TRANSACTION: TransactionPresentation = {
       id: 'tx-saving',
       label: 'Virement livret',
-      categoryId: 'cat-saving',
-      subcategoryId: 'sub-livret',
+      familyId: 'fam-saving',
+      categoryId: 'cat-livret',
       date: '2026-10-03',
       monthKey: '2026-10',
       amountCents: 5000,
@@ -296,8 +296,8 @@ describe('TransactionList', () => {
     }
 
     beforeEach(() => {
+      fixture.componentRef.setInput('families', [...TEST_FAMILIES, SAVING_FAMILY]);
       fixture.componentRef.setInput('categories', [...TEST_CATEGORIES, SAVING_CATEGORY]);
-      fixture.componentRef.setInput('subcategories', [...TEST_SUBCATEGORIES, SAVING_SUBCATEGORY]);
       fixture.componentRef.setInput('transactions', [...TEST_TRANSACTIONS, SAVING_TRANSACTION]);
       fixture.detectChanges();
     });
@@ -333,22 +333,22 @@ describe('TransactionList', () => {
     }
 
     beforeEach(() => {
+      fixture.componentRef.setInput('families', TEST_FAMILIES);
       fixture.componentRef.setInput('categories', TEST_CATEGORIES);
-      fixture.componentRef.setInput('subcategories', TEST_SUBCATEGORIES);
       fixture.componentRef.setInput('transactions', TEST_TRANSACTIONS);
       fixture.detectChanges();
     });
 
-    it('bascule aria-expanded et affiche la catégorie au dépliage', () => {
+    it('bascule aria-expanded et affiche la famille au dépliage', () => {
       const toggle: HTMLButtonElement = toggleFor('tx-income');
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
-      expect(rowFor('tx-income').querySelector('.detail-category')).toBeNull();
+      expect(rowFor('tx-income').querySelector('.detail-family')).toBeNull();
 
       toggle.click();
       fixture.detectChanges();
 
       expect(toggleFor('tx-income').getAttribute('aria-expanded')).toBe('true');
-      expect(rowFor('tx-income').querySelector('.detail-category')?.textContent?.trim()).toBe(
+      expect(rowFor('tx-income').querySelector('.detail-family')?.textContent?.trim()).toBe(
         'Revenus',
       );
     });

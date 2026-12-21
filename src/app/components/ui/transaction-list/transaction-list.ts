@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Category, Subcategory } from '../../../models/category';
+import { Family, Category } from '../../../models/category';
 import { TransactionPresentation } from '../../../models/transactions';
 import { DatePipe } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -32,8 +32,8 @@ export function splitAmountGroups(formatted: string): string[] {
 })
 export class TransactionList implements OnChanges {
   @Input() transactions: TransactionPresentation[] = [];
+  @Input() families: Family[] = [];
   @Input() categories: Category[] = [];
-  @Input() subcategories: Subcategory[] = [];
   @Input() readOnly = false;
 
   @Output() editTransaction = new EventEmitter<TransactionPresentation>();
@@ -67,19 +67,19 @@ export class TransactionList implements OnChanges {
     return `transaction-details-${transactionId}`;
   }
 
+  protected getFamilyById(familyId: string): Family {
+    const foundFamily: Family | undefined = this.families.find(
+      (family: Family) => family.id === familyId,
+    );
+    if (!foundFamily) throw new Error('Family not found');
+    return foundFamily;
+  }
+
   protected getCategoryById(categoryId: string): Category {
     const foundCategory: Category | undefined = this.categories.find(
       (category: Category) => category.id === categoryId,
     );
     if (!foundCategory) throw new Error('Category not found');
     return foundCategory;
-  }
-
-  protected getSubcategoryById(subcategoryId: string): Subcategory {
-    const foundSubcategory: Subcategory | undefined = this.subcategories.find(
-      (subcategory: Subcategory) => subcategory.id === subcategoryId,
-    );
-    if (!foundSubcategory) throw new Error('Subcategory not found');
-    return foundSubcategory;
   }
 }
