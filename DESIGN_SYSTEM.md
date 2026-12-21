@@ -46,22 +46,27 @@ toutes les pages, y compris Budget Mensuel (une île peut contenir une table ent
 
 | Largeur | Contenu |
 |---|---|
-| sous 500px | « Aujourd'hui » (si le mois affiché n'est pas le mois courant), sélecteur de mois, emplacement de l'avatar (44px, vide jusqu'au lot 5) ; pas de titre de page |
+| sous 360px | « Aujourd'hui » en icône seule (si le mois affiché n'est pas le mois courant), sélecteur de mois aligné à droite ; l'emplacement de l'avatar n'a pas de largeur ; pas de titre de page |
+| 360 à 499px | « Aujourd'hui » (icône, puis libellé court selon les seuils ci-dessous), sélecteur de mois centré, emplacement de l'avatar (44px, vide jusqu'au lot 5) ; pas de titre de page |
 | 500 à 767px | le même contenu, précédé du bouton d'ajout de la page quand elle le place dans la topbar (Catégories seulement) |
 | 768 à 1023px | bouton hamburger, titre de page (`--text-heading`), sélecteur de mois, « Aujourd'hui » à sa droite, emplacement de l'avatar |
 | dès 1024px | sélecteur de mois, « Aujourd'hui » à sa droite, emplacement de l'avatar ; pas de titre, la navigation indique la page active |
 
-Sous 768px, « Aujourd'hui » est à gauche du sélecteur, avec un libellé court. Sur Paramètres, la topbar n'est affichée
-que de 768 à 1023px.
+Sous 768px, « Aujourd'hui » est à gauche du sélecteur. Son libellé court n'apparaît qu'à partir de la largeur où il
+tient à `--space-sm` au moins de la bordure : **390px en français** (« Auj. »), **422px en anglais** (« Today »). En
+dessous, icône seule ; le nom accessible reste « Aujourd'hui » / « Today ». La largeur réservée au nom du mois (le
+plus long de l'année) ne change à aucune largeur : les flèches ne bougent pas. Espace entre colonnes : `--space-sm`
+de 360 à 499px, `--space-md` dès 500px. Sur Paramètres, la topbar n'est affichée que de 768 à 1023px.
 
-**Navigation latérale** (dès 768px) : largeur 16rem (§ 2.1) ; entrée active en `--color-accent-soft` avec texte
-`--color-accent` ; au pied, bascule de thème, nom de l'utilisateur et « Déconnexion ».
+**Navigation latérale** (dès 768px) : largeur 16rem (§ 2.1) ; chaque entrée a son icône (les mêmes que la barre du bas)
+et son libellé ; entrée active sur fond `--color-accent-soft`, libellé en `--text-primary`, icône en `--color-accent` ;
+au pied, bascule de thème, nom de l'utilisateur et « Déconnexion » (survol : fond `--color-danger-hover`, texte
+`--surface-card`).
 
 ### Layout desktop (≥ 1024px)
 
 - Racine applicative en `height: 100dvh`, `overflow: hidden`.
-- Navigation : île pleine hauteur, fixe, icône + libellé (jamais un rail d'icônes seules). _Code non conforme
-  (navigation latérale), voir PR._
+- Navigation : île pleine hauteur, fixe, icône + libellé (jamais un rail d'icônes seules).
 - Topbar : île fixe en haut de la colonne de contenu, **toujours visible** (elle ne défile jamais avec le contenu).
   Son bord supérieur est aligné avec celui de la navigation.
 - Le bouton d'ajout de l'en-tête de page est à gauche.
@@ -78,7 +83,10 @@ que de 768 à 1023px.
   tiroir ouvert est assombri par `--overlay-scrim` (§ 4.6).
 - Sous 768px : barre de navigation du bas, en île flottante au-dessus du contenu (icônes et libellés, cinq entrées).
   Il n'y a pas de tiroir sur mobile. Hauteur `--size-bottom-nav`, marges `--space-md` (plus la zone sûre en bas),
-  `--radius-lg` ; entrée active en `--color-accent` avec un trait de 24×2px au-dessus.
+  `--radius-lg` ; entrée active en `--color-accent` avec un trait de 24×2px au-dessus. Colonnes ajustées à la largeur
+  des libellés (44px au moins), jamais cinq colonnes égales, qui tronqueraient les plus longs. Sous 360px : libellés
+  « Accueil » / « Réglages » (EN « Home » / « Settings ») au lieu de « Dashboard » / « Paramètres », et marges
+  latérales `--space-xs`.
 - Bouton d'ajout de l'en-tête de page : pleine largeur sous 768px, à droite de 768 à 1023px.
 - Topbar (contenu : tableau ci-dessus) : **sticky** (`position: sticky; top: 0`), elle reste visible pendant le
   défilement de page.
@@ -249,23 +257,31 @@ vient exclusivement de la luminance et de la bordure.
 --color-warn:        #e8c56b;
 --color-warn-soft:    rgba(232,197,107,.14);
 
-/* Thème clair (valeurs validées visuellement le 2026-11-03) */
+/* Thème clair (income, ok et over foncés le 2026-12-21 pour le contraste des pastilles) */
 [data-theme='light'] {
-  --color-income:      #15803d;
-  --color-ok:          #15803d;
-  --color-ok-soft:      rgba(21,128,61,.12);
-  --color-over:        #c93c37;
-  --color-over-soft:    rgba(201,60,55,.10);
+  --color-income:      #147638;
+  --color-ok:          #147638;
+  --color-ok-soft:      rgba(20,118,56,.12);
+  --color-over:        #bb3833;
+  --color-over-soft:    rgba(187,56,51,.10);
   --color-warn:        #946000;
   --color-warn-soft:    rgba(148,96,0,.10);
 }
 ```
 
 Le contraste des tokens clairs sur `--surface-card: #ffffff` est ≥ 4.5:1 pour les couleurs de texte :
-`--color-income` / `--color-ok` 5.02:1, `--color-over` 5.02:1, `--color-warn` 5.34:1. Les tokens sémantiques
+`--color-income` / `--color-ok` 5.71:1, `--color-over` 5.64:1, `--color-warn` 5.34:1. Les tokens sémantiques
 varient selon le thème, mais restent invariants quelle que soit la palette. `--color-warn` représente le statut métier
 `on-track` (plus de 80 % et jusqu'à 100 % inclus ; `domain-model.md` § 3) et a été validé visuellement en thème clair
 et sombre le 2026-11-03. Les statuts d'affichage, où 100 % exactement est en gris neutre, sont au § 2.1.
+
+**Pastilles de statut** (texte sur son fond atténué), identiques dans les cinq palettes en clair :
+
+| Pastille | Clair, sur `--surface-card` | Clair, sur `--surface-app` | Sombre, sur `--surface-card` |
+|---|---|---|---|
+| ok | 4.81:1 | 4.67:1 | 6.79 à 7.35:1 |
+| dépassé | 4.85:1 | 4.70:1 | 4.94 à 5.24:1 |
+| proche (`warn`) | 4.67:1 | 4.52:1 (sous la cible de 4.6:1) | — |
 
 **Alias pour les erreurs et les actions destructives**, définis dans `src/styles.scss` (bloc « Pont temporaire ») ; ils
 suivent le thème comme leur source :
@@ -360,10 +376,31 @@ Une palette par défaut (couleur de marque) + 4 alternatives, sélectionnables d
 
 /* ===== neutres communs au thème clair (toutes palettes) ===== */
 [data-theme='light'] {
-  --surface-app: #fbfbfd; --surface-card: #ffffff; --border: #e7e7ee;
+  --surface-app: #fbfbfd; --surface-card: #ffffff; --border: #e7e7ee; --border-field: #8e8e9b;
   --text-primary: #15151c; --text-muted: #6a6a78;
 }
+
+/* ===== bordure de champ en sombre, commune aux palettes ===== */
+[data-theme='dark'] {
+  --border-field: #706a72;
+}
 ```
+
+**Bordure de champ** (`--border-field`) : bordure au repos des champs de saisie, des déclencheurs de liste et de
+calendrier et du bouton de saisie du prévu ; 3:1 au moins contre la carte (WCAG 1.4.11). `--border` reste celle des
+îles, des boutons et des panneaux. En clair : 3.23:1 sur `--surface-card`, 3.13:1 sur `--surface-app`.
+
+**Contrastes par palette** (mesures du 2026-12-21) :
+
+| Palette | Nav active, libellé : sombre / clair | Nav active, icône : sombre / clair | Bordure de champ en sombre (carte) | Survol « Déconnexion » en sombre |
+|---|---|---|---|---|
+| `terracotta` | 11.08 / 15.96 | 5.67 / 3.96 | 3.35 | 6.63 |
+| `linen` | 10.77 / 16.04 | 8.75 / 4.33 | 3.27 | 6.48 |
+| `gold` | 10.52 / 16.04 | 6.77 / 4.09 | 3.30 | 6.54 |
+| `midnight` | 10.12 / 15.87 | 6.20 / 4.55 | 3.14 | 6.22 |
+| `aurora` | 10.55 / 15.90 | 6.08 / 4.62 | 3.34 | 6.62 |
+
+Survol « Déconnexion » en clair : 5.64:1 dans les cinq palettes.
 
 Règles non négociables :
 
@@ -428,6 +465,15 @@ Limites connues :
    pile système de repli pour qu'elle occupe exactement la même largeur que Plus Jakarta Sans. Aucun texte ne se
    déplace au moment du remplacement (même principe que `next/font`, à reproduire via `@font-face` manuel en
    Angular).
+
+Le fichier livré est le sous-ensemble latin de Plus Jakarta Sans 2.071 (graisse variable 200 à 800), plus U+202F, le
+séparateur des milliers du français. La police d'origine n'a pas ce caractère : il reprend le glyphe de l'espace
+insécable U+00A0, sans glyphe ajouté. Commande à rejouer après tout remplacement du fichier (outil éphémère, aucune
+dépendance du projet) :
+
+```bash
+uv run --no-project --with fonttools --with brotli python -c "from fontTools.ttLib import TTFont; p='public/assets/fonts/plus-jakarta-sans.woff2'; f=TTFont(p); [t.cmap.__setitem__(0x202F, t.cmap[0x00A0]) for t in f['cmap'].tables if t.isUnicode()]; f.save(p)"
+```
 
 ```css
 @font-face {
@@ -518,7 +564,7 @@ compression — le défilement n'est pas un problème à éviter.
 | **Incomplet** (famille sans catégorie) | Signalé explicitement dans l'écran Catégories, pas un état vide neutre — voir `domain-model.md` § 2. |
 
 **Survol.** Un survol posé est visible et garde un contraste du texte ≥ 4.5:1. _Code non conforme, voir PR : sélecteur
-de mois de la topbar, navigation latérale, « Déconnexion », et boutons primaires de Transactions
+de mois de la topbar, navigation latérale et boutons primaires de Transactions
 (`--color-accent-hover` vaut `--color-accent` : au survol, rien ne change)._ Couleurs appliquées, hors écrans
 Catégories, Auth et Landing (lots 4 et 6) :
 
@@ -561,7 +607,8 @@ le brouillon n'est pas conservé (comportement provisoire, à revoir avec la ref
 --ease-standard: cubic-bezier(.2, 0, 0, 1);
 ```
 
-Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
+Toujours désactivé/réduit sous `prefers-reduced-motion: reduce` : une règle globale de `src/styles.scss` coupe toutes
+les transitions ; chaque animation garde sa propre garde.
 
 ## 10. Composants de base — règles transverses
 
@@ -570,7 +617,7 @@ Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
 | **Carte (île)** | `--surface-card`, `--border`, `--radius-md` ou `--radius-lg`. Jamais d'ombre. |
 | **Bouton primaire** | Fond `--color-accent`, texte `--surface-card` (contrastes mesurés ci-dessous). `--radius-sm`. |
 | **Bouton secondaire** | Bordure `--border`, fond transparent, texte `--text-primary`. |
-| **Champ de formulaire** | `font: inherit`, `margin: 0` avant tout dimensionnement en `em` (piège déjà rencontré). Label toujours visible, jamais uniquement un placeholder. Hauteur 44px, fond `--surface-app`, bordure `--border`, `--radius-md`, erreur sous le champ (§ 7). Formulaire de transaction : deux colonnes si son conteneur fait au moins 480px ; actions empilées, puis sur une ligne alignée à droite dès 768px. |
+| **Champ de formulaire** | `font: inherit`, `margin: 0` avant tout dimensionnement en `em` (piège déjà rencontré). Label toujours visible, jamais uniquement un placeholder. Hauteur 44px, fond `--surface-app`, bordure `--border-field` (§ 4.4), `--radius-md`, erreur sous le champ (§ 7). Formulaire de transaction : deux colonnes si son conteneur fait au moins 480px ; actions empilées, puis sur une ligne alignée à droite dès 768px. |
 | **Table** (Budget Mensuel, Transactions, légende du donut) | Une seule île contenante par table ; les lignes ne sont pas elles-mêmes des îles séparées (sinon la page devient interminable — décision `product-vision.md` § 9). La légende du donut est un vrai tableau (§ 2.1). |
 | **Modale** | Contenu projeté détruit/recréé à l'ouverture (déjà acquis en phase A). Fermeture : bouton ×, backdrop, touche Échap. Piège de focus obligatoire. Voile : `--overlay-scrim` (§ 4.6). 560px de large au plus (90 % de la fenêtre en dessous), hauteur limitée à `100dvh − 2 × --space-lg` avec défilement interne, `--surface-card`, `--radius-lg`, padding `--space-xl`, titre `--text-heading`, bouton × de 44px ; page figée pendant l'ouverture, focus rendu à l'élément précédent. Bordure `--border` et transition d'ouverture (§ 9) attendues : _code non conforme, voir PR._ |
 | **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. Non livré (lot 5). |
