@@ -18,6 +18,9 @@ jamais nécessiter de toucher un composant.
 courtes. Un composant pioche dans l'échelle existante ; on n'ajoute une valeur que si aucun rôle existant ne convient,
 et jamais pour un seul composant isolé.
 
+**Ce que ce document ne dit pas.** Pour ce que ce document ne dit pas, le code livré fait référence ; tout écart est
+reporté ici.
+
 ## 2. Disposition — « cartes flottantes »
 
 Pas de châssis applicatif. Le fond en mesh gradient est le fond de page et traverse toute l'interface. Chaque bloc —
@@ -37,14 +40,31 @@ toutes les pages, y compris Budget Mensuel (une île peut contenir une table ent
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**Topbar.** Île en `--surface-card`, bordure `--border`, `--radius-lg`, padding `--space-sm` / `--space-lg`, hauteur
+62px (contrôles de 44px). Contenu selon la largeur de la fenêtre ; le sélecteur de mois n'est présent que sur les
+écrans liés à un mois :
+
+| Largeur | Contenu |
+|---|---|
+| sous 500px | « Aujourd'hui » (si le mois affiché n'est pas le mois courant), sélecteur de mois, emplacement de l'avatar (44px, vide jusqu'au lot 5) ; pas de titre de page |
+| 500 à 767px | le même contenu, précédé du bouton d'ajout de la page quand elle le place dans la topbar (Catégories seulement) |
+| 768 à 1023px | bouton hamburger, titre de page (`--text-heading`), sélecteur de mois, « Aujourd'hui » à sa droite, emplacement de l'avatar |
+| dès 1024px | sélecteur de mois, « Aujourd'hui » à sa droite, emplacement de l'avatar ; pas de titre, la navigation indique la page active |
+
+Sous 768px, « Aujourd'hui » est à gauche du sélecteur, avec un libellé court. Sur Paramètres, la topbar n'est affichée
+que de 768 à 1023px.
+
+**Navigation latérale** (dès 768px) : largeur 16rem (§ 2.1) ; entrée active en `--color-accent-soft` avec texte
+`--color-accent` ; au pied, bascule de thème, nom de l'utilisateur et « Déconnexion ».
+
 ### Layout desktop (≥ 1024px)
 
 - Racine applicative en `height: 100dvh`, `overflow: hidden`.
-- Navigation : île pleine hauteur, fixe, icône + libellé (jamais un rail d'icônes seules).
+- Navigation : île pleine hauteur, fixe, icône + libellé (jamais un rail d'icônes seules). _Code non conforme
+  (navigation latérale), voir PR._
 - Topbar : île fixe en haut de la colonne de contenu, **toujours visible** (elle ne défile jamais avec le contenu).
   Son bord supérieur est aligné avec celui de la navigation.
-- Sur desktop, le titre de page n'est pas affiché dans la topbar : la navigation indique déjà la page active. Le bouton
-  d'ajout de l'en-tête de page est à gauche.
+- Le bouton d'ajout de l'en-tête de page est à gauche.
 - Zone de contenu sous la topbar (hero + reste) : `overflow-y: auto`, seule cette zone défile.
 - Le conteneur partagé des pages occupe toute la largeur disponible dans la zone de contenu : pas de plafond global
   qui recentre une page étroite sur les très grands écrans. Les formulaires et blocs qui ont besoin d'une mesure de
@@ -57,9 +77,11 @@ toutes les pages, y compris Budget Mensuel (une île peut contenir une table ent
 - Entre 768 et 1023px : navigation en tiroir (drawer), déclenchée par un bouton hamburger dans la topbar. Le fond du
   tiroir ouvert est assombri par `--overlay-scrim` (§ 4.6).
 - Sous 768px : barre de navigation du bas, en île flottante au-dessus du contenu (icônes et libellés, cinq entrées).
-  Il n'y a pas de tiroir sur mobile.
-- Topbar mobile (sous 768px) : `Aujourd'hui (si le mois n'est pas le courant) | sélecteur de mois | avatar`, sans titre
-  de page. **Sticky** (`position: sticky; top: 0`) : elle reste visible pendant le défilement de page.
+  Il n'y a pas de tiroir sur mobile. Hauteur `--size-bottom-nav`, marges `--space-md` (plus la zone sûre en bas),
+  `--radius-lg` ; entrée active en `--color-accent` avec un trait de 24×2px au-dessus.
+- Bouton d'ajout de l'en-tête de page : pleine largeur sous 768px, à droite de 768 à 1023px.
+- Topbar (contenu : tableau ci-dessus) : **sticky** (`position: sticky; top: 0`), elle reste visible pendant le
+  défilement de page.
 - La topbar sticky est opaque (`--surface-card`) ; le défilement passe sous elle sans transparence.
 - Chaque fonction doit être accessible au doigt (cible tactile ≥ 44×44px), aucune ne dépend du survol.
 
@@ -126,6 +148,19 @@ grille de widgets. Sert de repère constant. Règles d'affichage : § 2.1.
 | Famille mixte | rouge si dérapage ; sinon statut calculé sur sa seule part non fixe ; part non fixe sans prévu ni réel (mois courant ou futur) : traitée comme entièrement fixe |
 | Mois terminé | statut sur le total : « Dans le budget » (vert, « · non dépensé X € » si moins que prévu) ou dépassement ; jamais d'ambre |
 
+### 2.2 Grille du Budget Mensuel
+
+- Une île par famille.
+- **Dès 1024px, disposition groupée** : `min(5, floor((W + 16) / 336))` colonnes au plus, où W est la largeur du
+  conteneur (320px par colonne au minimum, 16px d'espace). Cartes plafonnées à **30rem**, groupe de colonnes centré.
+- Les cartes petites, moyennes et grandes (selon leur nombre de lignes) ne se mélangent jamais dans une colonne, et
+  une grande n'est jamais fusionnée avec une autre. Une colonne n'est jamais divisée pour remplir la largeur.
+- **Colonnes équilibrées** quand moins de 2 colonnes tiennent, ou quand les groupes ne tiennent pas dans le nombre de
+  colonnes : cartes repliables, ouvertes par défaut, précédées d'une rangée de raccourcis vers les familles.
+- **Sous 1024px** : toujours cette disposition, sur une colonne ; les raccourcis restent visibles sous la topbar.
+- Noms de famille et de catégorie : deux lignes au plus, retour aux espaces puis césure (`hyphens: auto`, l'attribut
+  `lang` de la page suivant la langue active).
+
 ## 3. Fond — mesh gradient organique
 
 Plusieurs taches colorées très diffuses, tailles et positions variées, réparties sur tout le fond (pas seulement
@@ -172,13 +207,15 @@ changement de mois. Voir `product-vision.md` § 14 — à reconsidérer une fois
 | Axe | Exprime | Traitement |
 |---|---|---|
 | **Nature** | revenu / dépense / épargne | Revenu = `--color-income`, signé « + ». Dépense = `--text-primary` (couleur de texte par défaut), signée « − ». Épargne = `--text-primary` comme une dépense, signée « − » en transaction ; ses barres de progression suivent le sens favorable inversé, comme les revenus (au-dessus du prévu : favorable). **Aucun token `expense` ni `saving`.** |
-| **Santé budgétaire** | sous le budget / proche / dépassé | Seul axe qui emploie vert / ambre / rouge : `--color-ok`, `--color-warn`, `--color-over` |
+| **Santé budgétaire** | sous le budget / proche / dépassé | Seul axe qui emploie vert / ambre / rouge : `--color-ok`, `--color-warn`, `--color-over` (autre emploi du rouge ci-dessous) |
 | **Identité de famille** | quelle famille | Palette catégorielle (`Family.color`), pastilles et graphiques uniquement ; sur le Dashboard, attribution selon le § 2.1 |
 
 Les signes `+` / `−` ne sont pas décoratifs : ils garantissent que l'information n'est jamais portée par la couleur
 seule (WCAG 1.4.1). Une dépense n'est pas une mauvaise nouvelle — payer son loyer dans l'enveloppe prévue est une
 réussite. De même, aucun affichage ne dépend du nom d'une famille ou d'une catégorie : seul le type de la famille (revenu, dépense, épargne) pilote
 signe, couleur et sens favorable.
+
+`--color-over` sert aussi aux erreurs de saisie et au texte d'une action destructive.
 
 ### 4.2 Échelle de luminance fixe (garantit le contraste par construction)
 
@@ -245,7 +282,8 @@ Une palette par défaut (couleur de marque) + 4 alternatives, sélectionnables d
 Écartées : **D — Teal** (accent confondable avec `--color-income`), **B — Violet** (redondante avec Aurore),
 **F — Corail** (accent trop proche de `--color-over`).
 
-**Valeurs exactes** (extraites du comparatif, à reprendre telles quelles) :
+**Valeurs exactes** (extraites du comparatif, à reprendre telles quelles) ; en cas d'écart avec
+`palettes.html`, maquette d'exploration, ce document prévaut :
 
 ```css
 /* ===== terracotta (défaut — marque) ===== */
@@ -469,6 +507,26 @@ compression — le défilement n'est pas un problème à éviter.
 | **Erreur** | Message inline au plus près du champ concerné ; jamais uniquement une couleur (§ 4.1). |
 | **Incomplet** (famille sans catégorie) | Signalé explicitement dans l'écran Catégories, pas un état vide neutre — voir `domain-model.md` § 2. |
 
+**Survol.** Un survol posé est visible et garde un contraste du texte ≥ 4.5:1. _Code non conforme (sélecteur de mois
+de la topbar, navigation latérale, boutons primaires, « Déconnexion »), voir PR._ Couleurs appliquées, hors écrans
+Catégories, Auth et Landing (lots 4 et 6) :
+
+- bordure `--color-accent` : déclencheurs des listes déroulantes, du calendrier journalier et du sélecteur de mois des
+  règles récurrentes, navigation de calendrier, boutons de ces règles ;
+- fond `--color-accent-soft` : items de menu, bouton secondaire du formulaire de transaction ;
+- bordure `--text-muted` : saisie du prévu ;
+- bordure `--border` : jour du calendrier.
+
+**Message d'erreur.** `--text-caption` en `--color-over`, au plus près du champ, `role="alert"` ; le champ est signalé
+par sa bordure en `--color-over` (saisie du prévu, sans bordure : par son texte). _Code non conforme (erreur globale du
+dialogue des règles), voir PR._
+
+**Chargement.** Aucun écran livré n'affiche encore de squelette (données mockées).
+
+**Désactivé.** La règle du tableau fait foi : _code non conforme (liste déroulante, calendrier, Catégories), voir PR._
+Dans le formulaire de transaction, une aide sous le sélecteur nomme les familles indisponibles et mène à Catégories ;
+le brouillon n'est pas conservé (comportement provisoire, à revoir avec la refonte de Catégories).
+
 ## 8. Accessibilité — cibles concrètes
 
 - **Contraste** : ≥ 4.5:1 pour le texte courant, ≥ 3:1 pour le texte large (≥ 24px ou 19px gras) et les éléments
@@ -499,14 +557,49 @@ Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
 | Composant | Règle spécifique |
 |---|---|
 | **Carte (île)** | `--surface-card`, `--border`, `--radius-md` ou `--radius-lg`. Jamais d'ombre. |
-| **Bouton primaire** | Fond `--color-accent`, texte contrastant garanti par palette. `--radius-sm`. |
+| **Bouton primaire** | Fond `--color-accent`, texte `--surface-card` (contrastes mesurés ci-dessous). `--radius-sm`. |
 | **Bouton secondaire** | Bordure `--border`, fond transparent, texte `--text-primary`. |
-| **Champ de formulaire** | `font: inherit`, `margin: 0` avant tout dimensionnement en `em` (piège déjà rencontré). Label toujours visible, jamais uniquement un placeholder. |
+| **Champ de formulaire** | `font: inherit`, `margin: 0` avant tout dimensionnement en `em` (piège déjà rencontré). Label toujours visible, jamais uniquement un placeholder. Hauteur 44px, fond `--surface-app`, bordure `--border`, `--radius-md`, erreur sous le champ (§ 7). Formulaire de transaction : deux colonnes si son conteneur fait au moins 480px ; actions empilées, puis sur une ligne alignée à droite dès 768px. |
 | **Table** (Budget Mensuel, Transactions, légende du donut) | Une seule île contenante par table ; les lignes ne sont pas elles-mêmes des îles séparées (sinon la page devient interminable — décision `product-vision.md` § 9). La légende du donut est un vrai tableau (§ 2.1). |
-| **Modale** | Contenu projeté détruit/recréé à l'ouverture (déjà acquis en phase A). Fermeture : bouton ×, backdrop, touche Échap. Piège de focus obligatoire. Voile : `--overlay-scrim` (§ 4.6). |
-| **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. |
+| **Modale** | Contenu projeté détruit/recréé à l'ouverture (déjà acquis en phase A). Fermeture : bouton ×, backdrop, touche Échap. Piège de focus obligatoire. Voile : `--overlay-scrim` (§ 4.6). 560px de large au plus (90 % de la fenêtre en dessous), hauteur limitée à `100dvh − 2 × --space-lg` avec défilement interne, `--surface-card`, `--radius-lg`, padding `--space-xl`, titre `--text-heading`, bouton × de 44px ; page figée pendant l'ouverture, focus rendu à l'élément précédent. Bordure `--border` et transition d'ouverture (§ 9) attendues : _code non conforme, voir PR._ |
+| **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. Non livré (lot 5). |
+| **Menu d'actions de ligne** (« ⋯ ») | Composant partagé. Déclencheur de 44×44px, distinct du bouton de dépliage de la ligne. Un seul menu ouvert à la fois ; Échap, clic extérieur et Tab le ferment ; le focus revient au déclencheur (après « Modifier », il va au formulaire). Entrée ou Espace ouvre sur le premier item ; flèches, Début, Fin. S'ouvre vers le haut faute de place. Panneau `--surface-card`, bordure `--border`, `--radius-lg`, 12rem de large au moins ; items de 44px. Absent en lecture seule. |
+| **Édition d'une transaction** | Même formulaire que l'ajout, en modale, avec son titre et son libellé de bouton ; le focus revient au « ⋯ » de la ligne. Après un ajout ou une modification, le mois affiché bascule sur celui de la transaction. Date proposée à l'ajout : aujourd'hui, en heure locale. |
+| **Suppression** | Confirmée en modale ; « Supprimer » en texte `--color-over`. « Annuler », × et Échap ne modifient rien. |
+| **Notification d'annulation** | `--surface-card`, bordure `--border`, `--radius-md`, 10 secondes, `role="status"`, sans bouton de fermeture ; une seule à la fois, la nouvelle remplace la précédente. Sous 768px, au-dessus de la barre du bas ; dès 768px, en bas à droite, 28rem au plus. Barre de temps décorative `--color-accent` sur le bord inférieur, qui se vide de droite à gauche (fixe en mouvement réduit). Après une suppression, focus sur le bouton d'annulation ; à la disparition, sur « Nouvelle transaction » s'il y était. Aucun texte ne cite la durée. |
+| **Liste déroulante** | Composant partagé (formulaire de transaction, règles récurrentes). Présentée comme un champ, place du chevron réservée ; panneau `--surface-card` avec bordure `--border`, hauteur bornée et défilement, items de 44px en `--text-body`, option choisie en `--color-accent-soft` et graisse 600 ; s'ouvre vers le haut faute de place. Clavier : flèches, Début, Fin, Entrée ou Espace, Échap, Tab, saisie du libellé ; Échap ne ferme pas la modale. |
+| **Calendrier journalier** | Trois niveaux : jours, mois, années, depuis l'en-tête. Naviguer ne change pas la valeur ; seul le choix d'un jour l'enregistre et ferme le panneau ; Échap garde la date. Aujourd'hui (bordure) et jour choisi (fond et graisse 600) ne reposent pas sur la seule couleur. Navigation au clavier ; 7 colonnes tiennent à 375px. |
 | **Barre prévu / réel** | Réel en plein ; part réservée aux charges fixes en hachuré de la couleur du statut de la ligne (vert, ambre, rouge ; gris sur une ligne fixe) ; trait vertical au prévu ; en dépassement, l'échelle s'étend jusqu'au réel et le trait recule ; couleur pilotée par le statut d'affichage (§ 2.1), jamais par la famille ; montants toujours écrits en texte à côté. Composant unique, appelé à remplacer la barre actuelle du Budget Mensuel (tâche dédiée). |
 | **Pastille de famille** | Couleur de `Family.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. Sur le Dashboard, règles du § 2.1. |
+
+**Boutons.** Ce document fait foi : rayon `--radius-sm`, bouton secondaire transparent. _Code non conforme, voir PR ;_
+l'harmonisation se fait quand les écrans concernés sont repris (lot 4).
+
+**Contraste du bouton primaire** (`--surface-card` sur `--color-accent`, au repos) :
+
+| Palette | Sombre | Clair |
+|---|---|---|
+| `terracotta` | 7.34:1 | 4.51:1 |
+| `linen` | 11.62:1 | 4.90:1 |
+| `gold` | 9.21:1 | 4.64:1 |
+| `midnight` | 8.47:1 | 5.20:1 |
+| `aurora` | 8.28:1 | 5.27:1 |
+
+### 10.1 Liste des transactions
+
+- Une seule île ; aucune carte par ligne, des séparateurs fins.
+- La disposition suit la largeur réelle de la liste, pas celle de la fenêtre. Seuil : **720px**.
+- **Sous 720px** : pastille, libellé et détail, montant et date, menu. Au repos, libellé sur une ligne avec ellipse et
+  catégorie seule dessous ; déplié, libellé complet, famille et catégorie. Toute la ligne, hors menu, déplie ou replie
+  (au doigt comme au clavier) ; une seule ligne dépliée à la fois ; chevron avant le libellé, centré sur la hauteur de
+  la ligne.
+- **Dès 720px** : colonnes libellé, famille, catégorie, date, montant, menu, de largeurs indépendantes du contenu ;
+  date et montant alignés à droite ; aucun bouton de dépliage.
+- Aucun défilement horizontal ; dans les colonnes comme dans une ligne dépliée, les noms longs passent à la ligne.
+- Libellé en `--text-emphasis`, montant en `--num-body` (chiffres tabulaires, couleurs du § 4.1), informations
+  secondaires en `--text-muted`.
+- Date localisée avec mois abrégé et année (`22 nov. 2026`, `Nov 22, 2026`), sans décalage de jour.
+- En lecture seule : pas de menu, même dépliage.
 
 ## 11. Icônes
 
