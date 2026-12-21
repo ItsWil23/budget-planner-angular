@@ -1584,6 +1584,7 @@ describe('Budget Service', () => {
 describe('Budget Service — régularité et reste à dépenser', () => {
   const CURRENT = '2027-03';
   const PAST = '2027-02';
+  const FUTURE = '2027-04';
 
   let service: BudgetService;
   let categoryService: CategoryService;
@@ -1606,6 +1607,14 @@ describe('Budget Service — régularité et reste à dépenser', () => {
     vi.useRealTimers();
   });
 
+  const findFamily = (familyId: string): BudgetFamilySummary => {
+    const family = service.monthSummary().families.find((item) => item.familyId === familyId);
+    if (!family) {
+      throw new Error(`Missing family ${familyId}`);
+    }
+    return family;
+  };
+
   const findCategory = (categoryId: string): BudgetCategorySummary => {
     const category = service
       .monthSummary()
@@ -1615,6 +1624,10 @@ describe('Budget Service — régularité et reste à dépenser', () => {
       throw new Error(`Missing category ${categoryId}`);
     }
     return category;
+  };
+
+  const addExpenseFamily = (id: string): void => {
+    categoryService.addFamily({ id, name: id, type: 'expense', color: '#000000' });
   };
 
   const addCategory = (id: string, familyId: string, regularity?: CategoryRegularity): void => {
@@ -1630,13 +1643,16 @@ describe('Budget Service — régularité et reste à dépenser', () => {
     if (!category) {
       throw new Error(`Missing category ${categoryId}`);
     }
-    return transactionService.add({
+    const input: TransactionInput = {
       label: 'Test',
       familyId: category.familyId,
       categoryId,
       date: `${monthKey}-10`,
       amountCents,
-    });
+    };
+    // Même chemin que l'application : précontrôle, puis ajout.
+    service.assertTransactionAddable(input);
+    return transactionService.add(input);
   };
 
   it('contrôle le mois système, sans dépendre de la date d’exécution', () => {
@@ -1763,6 +1779,293 @@ describe('Budget Service — régularité et reste à dépenser', () => {
           remainingToSpendCents: remaining,
         }),
       );
+    });
+  });
+
+  describe('réserve et reste à dépenser : autres cas', () => {
+    it('traite un mois futur comme le mois courant', () => {
+      plan('cat-2', 75000, FUTURE);
+      monthContext.setMonth(FUTURE);
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({ reservedFixedCents: 75000, remainingToSpendCents: 0 }),
+      );
+    });
+
+    it('déduit les paiements successifs d’une charge fixe, sans jamais réserver en négatif', () => {
+      plan('cat-2', 75000);
+      pay('cat-2', 30000);
+      pay('cat-2', 20000);
+
+      expect(findCategory('cat-2').reservedFixedCents).toBe(25000);
+
+      pay('cat-2', 40000);
+
+      expect(findCategory('cat-2').reservedFixedCents).toBe(0);
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({ reservedFixedCents: 0, remainingToSpendCents: -15000 }),
+      );
+    });
+
+    it('ne réserve rien pour une charge fixe sans prévu ni réel', () => {
+      expect(findCategory('cat-2')).toEqual(
+        expect.objectContaining({ isFixed: true, reservedFixedCents: 0 }),
+      );
+      expect(service.monthSummary().remainingToSpendCents).toBe(0);
+    });
+
+    it('compte le réel d’une charge fixe sans prévu, sans rien réserver', () => {
+      pay('cat-2', 5000);
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({
+          reservedFixedCents: 0,
+          expenseActualCents: 5000,
+          remainingToSpendCents: -5000,
+        }),
+      );
+    });
+
+    it('ne réserve rien sur un mois non préparé sans prévu, puis réserve après préparation', () => {
+      expect(service.isMonthOpened(CURRENT)).toBe(false);
+      expect(service.monthSummary().reservedFixedCents).toBe(0);
+
+      service.openMonth(CURRENT);
+
+      expect(service.monthSummary().reservedFixedCents).toBe(85000);
+    });
+
+    it('traite une catégorie sans régularité comme courante', () => {
+      addCategory('cat-sans-regularite', 'fam-3');
+      plan('cat-sans-regularite', 10000);
+
+      expect(findCategory('cat-sans-regularite')).toEqual(
+        expect.objectContaining({ isFixed: false, reservedFixedCents: 0 }),
+      );
+      expect(findFamily('fam-3').nonFixedPlannedCents).toBe(10000);
+    });
+
+    it.each([
+      { familyType: 'income', familyId: 'fam-1' },
+      { familyType: 'saving', familyId: 'fam-4' },
+    ])('ignore la régularité fixed dans une famille $familyType', ({ familyId }) => {
+      addCategory('cat-fixe-hors-depense', familyId, 'fixed');
+      plan('cat-fixe-hors-depense', 10000);
+
+      expect(findCategory('cat-fixe-hors-depense')).toEqual(
+        expect.objectContaining({ isFixed: false, reservedFixedCents: 0 }),
+      );
+      expect(findFamily(familyId)).toEqual(
+        expect.objectContaining({
+          reservedFixedCents: 0,
+          nonFixedPlannedCents: 10000,
+          isFullyFixed: false,
+        }),
+      );
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({ reservedFixedCents: 0, remainingToSpendCents: 0 }),
+      );
+    });
+
+    it('ne compense pas une charge dépassée avec une charge non payée de la même famille', () => {
+      plan('cat-2', 75000);
+      plan('cat-4', 8000);
+      pay('cat-4', 9000);
+
+      // Depuis les totaux de la famille (83 000 − 9 000), la réserve vaudrait 74 000.
+      expect(findFamily('fam-2').reservedFixedCents).toBe(75000);
+    });
+
+    it('peut rendre le reste à dépenser négatif', () => {
+      plan('cat-2', 75000);
+      plan('cat-5', 10000);
+      pay('cat-5', 30000);
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({
+          expensePlannedCents: 85000,
+          reservedFixedCents: 75000,
+          expenseActualCents: 30000,
+          remainingToSpendCents: -20000,
+        }),
+      );
+    });
+
+    it('reste exact près du maximum en soustrayant la réserve avant le réel', () => {
+      plan('cat-2', Number.MAX_SAFE_INTEGER);
+      pay('cat-5', Number.MAX_SAFE_INTEGER - 1);
+
+      // `prévu − (réserve + réel)` arrondirait la somme et perdrait un centime.
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({
+          reservedFixedCents: Number.MAX_SAFE_INTEGER,
+          remainingToSpendCents: -(Number.MAX_SAFE_INTEGER - 1),
+        }),
+      );
+    });
+
+    it('reste exact près du maximum avec une charge partiellement payée', () => {
+      plan('cat-2', Number.MAX_SAFE_INTEGER);
+      pay('cat-2', 1);
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({
+          reservedFixedCents: Number.MAX_SAFE_INTEGER - 1,
+          remainingToSpendCents: 0,
+        }),
+      );
+    });
+  });
+
+  describe('familles', () => {
+    it('calcule la part non fixe d’une famille mixte sans la part fixe', () => {
+      addExpenseFamily('fam-mixte');
+      addCategory('cat-mixte-fixe', 'fam-mixte', 'fixed');
+      addCategory('cat-mixte-courante', 'fam-mixte', 'everyday');
+      plan('cat-mixte-fixe', 50000);
+      plan('cat-mixte-courante', 20000);
+      pay('cat-mixte-fixe', 45000);
+      pay('cat-mixte-courante', 12000);
+
+      expect(findFamily('fam-mixte')).toEqual(
+        expect.objectContaining({
+          plannedAmountCents: 70000,
+          actualAmountCents: 57000,
+          nonFixedPlannedCents: 20000,
+          nonFixedActualCents: 12000,
+          reservedFixedCents: 5000,
+          isFullyFixed: false,
+        }),
+      );
+    });
+
+    it('met la part non fixe d’une famille entièrement fixe à zéro', () => {
+      plan('cat-2', 75000);
+      plan('cat-3', 3999);
+      plan('cat-4', 8000);
+      pay('cat-2', 75000);
+      pay('cat-4', 6000);
+
+      expect(findFamily('fam-2')).toEqual(
+        expect.objectContaining({
+          nonFixedPlannedCents: 0,
+          nonFixedActualCents: 0,
+          reservedFixedCents: 5999,
+          isFullyFixed: true,
+        }),
+      );
+    });
+
+    it('ne déclare pas entièrement fixe une famille sans catégorie', () => {
+      addExpenseFamily('fam-vide');
+
+      for (const familyId of ['fam-vide', 'fam-4']) {
+        expect(findFamily(familyId)).toEqual(
+          expect.objectContaining({ isFullyFixed: false, reservedFixedCents: 0 }),
+        );
+      }
+    });
+
+    it('réserve le loyer non payé même quand l’électricité dépasse : engagé 880 € pour 830 € prévus', () => {
+      addExpenseFamily('fam-logement');
+      addCategory('cat-logement-loyer', 'fam-logement', 'fixed');
+      addCategory('cat-logement-electricite', 'fam-logement', 'fixed');
+      plan('cat-logement-loyer', 75000);
+      plan('cat-logement-electricite', 8000);
+      pay('cat-logement-electricite', 13000);
+
+      const family = findFamily('fam-logement');
+
+      expect(family).toEqual(
+        expect.objectContaining({
+          plannedAmountCents: 83000,
+          actualAmountCents: 13000,
+          reservedFixedCents: 75000,
+        }),
+      );
+      expect(family.actualAmountCents + family.reservedFixedCents).toBe(88000);
+    });
+
+    it('compte dans la part non fixe ce qui reste d’une catégorie fixe supprimée', () => {
+      plan('cat-2', 75000);
+      plan('cat-4', 8000);
+      pay('cat-2', 30000);
+
+      categoryService.deleteCategory('cat-2');
+
+      expect(findFamily('fam-2')).toEqual(
+        expect.objectContaining({
+          nonFixedPlannedCents: 75000,
+          nonFixedActualCents: 30000,
+          reservedFixedCents: 8000,
+          isFullyFixed: true,
+        }),
+      );
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({ expenseActualCents: 30000, remainingToSpendCents: 45000 }),
+      );
+    });
+  });
+
+  describe('changements après saisie', () => {
+    it('conserve la régularité quand le type de la famille change, sans effet hors dépenses', () => {
+      plan('cat-2', 75000);
+      pay('cat-2', 5000);
+
+      categoryService.updateFamily('fam-2', { name: 'Charges fixes', type: 'income' });
+
+      expect(categoryService.categories().find((item) => item.id === 'cat-2')?.regularity).toBe(
+        'fixed',
+      );
+      expect(findCategory('cat-2')).toEqual(
+        expect.objectContaining({ isFixed: false, reservedFixedCents: 0 }),
+      );
+      // La transaction garde son type `expense` : elle reste une dépense réelle du mois.
+      expect(service.monthSummary().expenseActualCents).toBe(5000);
+
+      categoryService.updateFamily('fam-2', { name: 'Charges fixes', type: 'expense' });
+
+      expect(findCategory('cat-2')).toEqual(
+        expect.objectContaining({ isFixed: true, reservedFixedCents: 70000 }),
+      );
+    });
+
+    it('garde dans les dépenses réelles les transactions d’une famille supprimée', () => {
+      pay('cat-5', 5000);
+
+      categoryService.deleteFamily('fam-3');
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({ expenseActualCents: 5000, remainingToSpendCents: -5000 }),
+      );
+    });
+
+    it('garde fixe une catégorie renommée', () => {
+      categoryService.updateCategory('cat-2', { name: 'Loyer appartement' });
+
+      expect(findCategory('cat-2').isFixed).toBe(true);
+    });
+
+    it('rétablit la réserve quand le paiement d’une charge est supprimé', () => {
+      plan('cat-2', 75000);
+      const payment = pay('cat-2', 75000);
+      expect(service.monthSummary().reservedFixedCents).toBe(0);
+
+      transactionService.remove(payment.id);
+
+      expect(service.monthSummary().reservedFixedCents).toBe(75000);
+    });
+
+    it('recalcule la réserve en passant du mois courant au mois passé puis en revenant', () => {
+      plan('cat-2', 75000);
+      plan('cat-2', 75000, PAST);
+      expect(service.monthSummary().reservedFixedCents).toBe(75000);
+
+      monthContext.setMonth(PAST);
+      expect(service.monthSummary().reservedFixedCents).toBe(0);
+
+      monthContext.setMonth(CURRENT);
+      expect(service.monthSummary().reservedFixedCents).toBe(75000);
     });
   });
 });
