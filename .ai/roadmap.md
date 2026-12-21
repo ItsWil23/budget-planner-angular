@@ -181,20 +181,22 @@ Une branche et une PR par tâche, une seule en revue à la fois (`workflow.md` �
 Décisions de la revue de conception du 2026-12-07.
 
 Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface), TASK-041 (vocabulaire
-Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21).
+Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21), TASK-039a
+(décisions UI dans `DESIGN_SYSTEM.md`, fait le 2026-12-21).
 
-- En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles = reste à dépenser ; l'épargne sur sa propre
-  ligne ; barre globale réel / prévu ; dérapages en une ligne de texte cliquable (message positif s'il n'y en a pas) ;
-  « disponible réel » en secondaire. États : mois non préparé, en cours (« jour N sur M »), terminé (bilan), futur
-  (prévu seul).
+- En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles − réservé aux charges fixes = reste à
+  dépenser ; épargne sur sa ligne ; barre globale de l'engagé ; dérapages en une ligne cliquable ; disponible réel en
+  secondaire. États : non préparé, en cours, terminé (bilan), futur.
 - Une carte KPI « Revenus » (réel principal, prévu en regard).
-- Prévu / réel par famille de dépense (barres, dépassements d'abord) ; détail par catégorie via un lien vers
-  Budget Mensuel.
-- Répartition des dépenses réelles en donut (5 ou 6 familles + « Autres »), légende en tableau accessible.
+- Prévu / réel par famille ou par catégorie selon le nombre de familles (6 lignes au maximum), détail via le Budget
+  Mensuel.
+- Répartition des dépenses réelles en donut (5 parts + « Autres »), légende en tableau accessible.
 - 5 dernières transactions, « Voir tout » et ajout rapide (fenêtre de saisie existante).
-- Palette catégorielle (8 à 10 teintes), avancée depuis le lot 4.
+- Composant barre prévu / réel (TASK-040), palette catégorielle de 10 teintes.
 - Graphiques sans bibliothèque (SVG et CSS), sous réserve d'un essai concluant.
-- v3.1 : widgets réarrangeables, catégories dépliables, échéances à venir, évolution sur 6 mois.
+- Règles d'affichage : `DESIGN_SYSTEM.md`, section « Dashboard — règles d'affichage ».
+- v3.1 : widgets réarrangeables, catégories dépliables, échéances à venir, évolution sur 6 mois, interrupteur
+  familles / catégories.
 
 **Contrainte transverse** : chaque bloc est un composant autonome, sans connaissance de sa position — condition
 posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-vision.md` § 14).
@@ -203,8 +205,7 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 
 - Famille sans catégorie signalée comme **incomplète**, pas un état vide neutre (`domain-model.md` § 2).
 - Catégorie proposée par défaut à la création d'une famille (champ pré-rempli, supprimable).
-- Palette catégorielle à produire : 8 à 10 teintes distinctes, contraste vérifié sur `--surface-card` dans les deux
-  thèmes (`DESIGN_SYSTEM.md` § 4.5 — actuellement seulement 3 couleurs de maquette).
+- Palette catégorielle produite, voir `DESIGN_SYSTEM.md` § 4.5.
 - Restyle selon le nouveau design system (îles, tokens).
 
 Écarts relevés en revue de code du 2026-10-22, à corriger dans ce lot :
