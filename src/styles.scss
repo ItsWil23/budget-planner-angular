@@ -40,6 +40,9 @@ body {
   --color-warn: #e8c56b;
   --color-warn-soft: rgba(232, 197, 107, 0.14);
 
+  /* Bordure des champs au repos : 3:1 au moins contre la carte (WCAG 1.4.11). */
+  --border-field: #706a72; /* clair : #8e8e9b */
+
   /* ===== Espacement ===== */
   --space-xs: 4px;
   --space-sm: 8px;
@@ -157,6 +160,7 @@ body {
   --surface-app: #fbfbfd;
   --surface-card: #ffffff;
   --border: #e7e7ee;
+  --border-field: #8e8e9b;
   --text-primary: #15151c;
   --text-muted: #6a6a78;
 }

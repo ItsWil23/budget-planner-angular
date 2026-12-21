@@ -253,7 +253,7 @@ details[open] > summary.card-head .card-name::before {
   min-height: var(--size-touch-min);
   margin-inline-end: calc(-1 * (var(--space-sm) + var(--border-width)));
   padding: 0 var(--space-sm);
-  border: var(--border-width) solid var(--border);
+  border: var(--border-width) solid var(--border-field);
   border-radius: var(--radius-md);
   background-color: transparent;
   color: inherit;
