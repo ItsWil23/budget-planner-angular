@@ -22,7 +22,7 @@ describe('Transactions', () => {
 
   const incomeInput: TransactionInput = {
     label: 'Salaire test',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-10-09',
     amountCents: 100,
@@ -201,7 +201,7 @@ describe('Transactions', () => {
     function editInput(overrides: Partial<TransactionInput> = {}): TransactionInput {
       return {
         label: original.label,
-        categoryId: original.categoryId,
+        familyId: original.familyId,
         subcategoryId: original.subcategoryId,
         date: original.date,
         amountCents: original.amountCents,

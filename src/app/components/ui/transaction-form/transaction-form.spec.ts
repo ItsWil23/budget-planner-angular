@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import type { Category, Subcategory } from '../../../models/category';
+import type { Family, Subcategory } from '../../../models/category';
 import type { Transaction, TransactionInput } from '../../../models/transactions';
 import { vi } from 'vitest';
 
@@ -26,8 +26,8 @@ describe('TransactionForm', () => {
                 amountInvalid: 'INVALID AMOUNT',
                 amountTooLarge: 'TOO LARGE',
                 aggregateOverflow: 'AGGREGATE OVERFLOW',
-                categoryHint: 'HINT {{categoryNames}}',
-                categoryLink: 'CREATE SUBCATEGORY',
+                familyHint: 'HINT {{familyNames}}',
+                familyLink: 'CREATE SUBCATEGORY',
               },
             },
           },
@@ -83,21 +83,21 @@ describe('TransactionForm', () => {
   });
 
   describe('mode édition', () => {
-    const categories: Category[] = [
-      { id: 'cat-1', name: 'Alimentation', type: 'expense', color: '#000000' },
-      { id: 'cat-2', name: 'Logement', type: 'expense', color: '#111111' },
+    const families: Family[] = [
+      { id: 'fam-1', name: 'Alimentation', type: 'expense', color: '#000000' },
+      { id: 'fam-2', name: 'Logement', type: 'expense', color: '#111111' },
     ];
     const subcategories: Subcategory[] = [
-      { id: 'sub-1', name: 'Courses', categoryId: 'cat-1', icon: 'basket' },
-      { id: 'sub-2', name: 'Loyer', categoryId: 'cat-2', icon: 'home' },
-      { id: 'sub-3', name: 'Charges', categoryId: 'cat-2', icon: 'bolt' },
+      { id: 'sub-1', name: 'Courses', familyId: 'fam-1', icon: 'basket' },
+      { id: 'sub-2', name: 'Loyer', familyId: 'fam-2', icon: 'home' },
+      { id: 'sub-3', name: 'Charges', familyId: 'fam-2', icon: 'bolt' },
     ];
 
     function editableTransaction(overrides: Partial<Transaction>): Transaction {
       return {
         id: 'tx-1',
         label: 'Loyer octobre',
-        categoryId: 'cat-2',
+        familyId: 'fam-2',
         subcategoryId: 'sub-2',
         date: '2026-10-09',
         monthKey: '2026-10',
@@ -110,19 +110,19 @@ describe('TransactionForm', () => {
 
     function createEditForm(transaction: Transaction): ComponentFixture<TransactionForm> {
       const editFixture = TestBed.createComponent(TransactionForm);
-      editFixture.componentRef.setInput('formCategories', categories);
+      editFixture.componentRef.setInput('formFamilies', families);
       editFixture.componentRef.setInput('formSubcategories', subcategories);
       editFixture.componentRef.setInput('transaction', transaction);
       editFixture.detectChanges();
       return editFixture;
     }
 
-    it('pré-remplit libellé, catégorie, sous-catégorie et date', () => {
+    it('pré-remplit libellé, famille, sous-catégorie et date', () => {
       const editFixture = createEditForm(editableTransaction({}));
       const controls = editFixture.componentInstance.newTransactionForm.controls;
 
       expect(controls.label.value).toBe('Loyer octobre');
-      expect(controls.categoryId.value).toBe('cat-2');
+      expect(controls.familyId.value).toBe('fam-2');
       expect(controls.subcategoryId.value).toBe('sub-2');
       expect(controls.date.value).toBe('2026-10-09');
     });
@@ -149,47 +149,47 @@ describe('TransactionForm', () => {
       ).toBe('Enregistrer');
     });
 
-    it('réinitialise la sous-catégorie au changement de catégorie puis accepte une nouvelle sous-catégorie', () => {
+    it('réinitialise la sous-catégorie au changement de famille puis accepte une nouvelle sous-catégorie', () => {
       const editFixture = createEditForm(editableTransaction({}));
       const form = editFixture.componentInstance.newTransactionForm;
 
-      form.controls.categoryId.setValue('cat-1');
+      form.controls.familyId.setValue('fam-1');
       expect(form.controls.subcategoryId.value).toBe('');
 
-      form.controls.categoryId.setValue('cat-2');
+      form.controls.familyId.setValue('fam-2');
       form.controls.subcategoryId.setValue('sub-3');
       expect(form.controls.subcategoryId.value).toBe('sub-3');
     });
   });
 
-  describe('catégories sans sous-catégorie', () => {
-    const categories: Category[] = [
-      { id: 'cat-1', name: 'Alimentation', type: 'expense', color: '#000000' },
-      { id: 'cat-2', name: 'Épargne', type: 'expense', color: '#111111' },
-      { id: 'cat-3', name: 'Loisirs & sorties', type: 'expense', color: '#222222' },
+  describe('familles sans sous-catégorie', () => {
+    const families: Family[] = [
+      { id: 'fam-1', name: 'Alimentation', type: 'expense', color: '#000000' },
+      { id: 'fam-2', name: 'Épargne', type: 'expense', color: '#111111' },
+      { id: 'fam-3', name: 'Loisirs & sorties', type: 'expense', color: '#222222' },
     ];
     const subcategories: Subcategory[] = [
-      { id: 'sub-1', name: 'Courses', categoryId: 'cat-1', icon: 'basket' },
+      { id: 'sub-1', name: 'Courses', familyId: 'fam-1', icon: 'basket' },
     ];
 
-    function render(shownCategories: Category[]): void {
-      fixture.componentRef.setInput('formCategories', shownCategories);
+    function render(shownFamilies: Family[]): void {
+      fixture.componentRef.setInput('formFamilies', shownFamilies);
       fixture.componentRef.setInput('formSubcategories', subcategories);
       fixture.detectChanges();
     }
 
-    function categoryOptions(): SelectFieldOption[] {
-      return fixture.componentInstance['categoryOptions'];
+    function familyOptions(): SelectFieldOption[] {
+      return fixture.componentInstance['familyOptions'];
     }
 
-    it('conserve toutes les catégories dans l’ordre et désactive celles sans sous-catégorie', () => {
-      render(categories);
+    it('conserve toutes les familles dans l’ordre et désactive celles sans sous-catégorie', () => {
+      render(families);
 
-      const options = categoryOptions();
+      const options = familyOptions();
       expect(options.map((option: SelectFieldOption) => option.value)).toEqual([
-        'cat-1',
-        'cat-2',
-        'cat-3',
+        'fam-1',
+        'fam-2',
+        'fam-3',
       ]);
       expect(options.map((option: SelectFieldOption) => !!option.disabled)).toEqual([
         false,
@@ -199,38 +199,36 @@ describe('TransactionForm', () => {
       expect(options[1].label).toBe('Épargne');
     });
 
-    it('affiche les noms exacts des catégories sans sous-catégorie et un lien vers Catégories', () => {
-      render(categories);
+    it('affiche les noms exacts des familles sans sous-catégorie et un lien vers Catégories', () => {
+      render(families);
 
-      const hint: HTMLElement = fixture.nativeElement.querySelector('#transactionCategoryHint');
+      const hint: HTMLElement = fixture.nativeElement.querySelector('#transactionFamilyHint');
       const link: HTMLAnchorElement | null = hint.querySelector('a');
-      const trigger: HTMLElement = fixture.nativeElement.querySelector('#transactionCategory');
+      const trigger: HTMLElement = fixture.nativeElement.querySelector('#transactionFamily');
 
       expect(hint.textContent).toContain('HINT Épargne, Loisirs & sorties');
       expect(link?.textContent?.trim()).toBe('CREATE SUBCATEGORY');
       expect(link?.getAttribute('href')).toBe('/categories');
-      expect(trigger.getAttribute('aria-describedby')).toBe('transactionCategoryHint');
+      expect(trigger.getAttribute('aria-describedby')).toBe('transactionFamilyHint');
     });
 
-    it('masque l’aide quand toutes les catégories sont sélectionnables', () => {
-      render([categories[0]]);
+    it('masque l’aide quand toutes les familles sont sélectionnables', () => {
+      render([families[0]]);
 
-      expect(fixture.nativeElement.querySelector('#transactionCategoryHint')).toBeNull();
+      expect(fixture.nativeElement.querySelector('#transactionFamilyHint')).toBeNull();
       expect(
-        fixture.nativeElement
-          .querySelector('#transactionCategory')
-          .hasAttribute('aria-describedby'),
+        fixture.nativeElement.querySelector('#transactionFamily').hasAttribute('aria-describedby'),
       ).toBe(false);
     });
 
-    it('émet une transaction valide avec une catégorie sélectionnable', () => {
+    it('émet une transaction valide avec une famille sélectionnable', () => {
       const emitted: TransactionInput[] = [];
       component.transactionSubmit.subscribe((transaction: TransactionInput) =>
         emitted.push(transaction),
       );
-      render(categories);
+      render(families);
 
-      component.newTransactionForm.controls.categoryId.setValue('cat-1');
+      component.newTransactionForm.controls.familyId.setValue('fam-1');
       component.newTransactionForm.controls.subcategoryId.setValue('sub-1');
       component.newTransactionForm.controls.label.setValue('Courses');
       component.newTransactionForm.controls.amountText.setValue('12,50');
@@ -239,26 +237,26 @@ describe('TransactionForm', () => {
         .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
       expect(emitted).toEqual([
-        expect.objectContaining({ categoryId: 'cat-1', subcategoryId: 'sub-1', amountCents: 1250 }),
+        expect.objectContaining({ familyId: 'fam-1', subcategoryId: 'sub-1', amountCents: 1250 }),
       ]);
     });
-    it('marque la catégorie et la sous-catégorie invalides après une soumission refusée', () => {
-      render(categories);
+    it('marque la famille et la sous-catégorie invalides après une soumission refusée', () => {
+      render(families);
       const trigger = (id: string): HTMLElement => fixture.nativeElement.querySelector(`#${id}`);
-      expect(trigger('transactionCategory').hasAttribute('aria-invalid')).toBe(false);
+      expect(trigger('transactionFamily').hasAttribute('aria-invalid')).toBe(false);
 
       fixture.nativeElement
         .querySelector('form')
         .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       fixture.detectChanges();
 
-      expect(trigger('transactionCategory').getAttribute('aria-invalid')).toBe('true');
+      expect(trigger('transactionFamily').getAttribute('aria-invalid')).toBe('true');
       expect(trigger('transactionSubCategory').getAttribute('aria-invalid')).toBe('true');
 
-      component.newTransactionForm.controls.categoryId.setValue('cat-1');
+      component.newTransactionForm.controls.familyId.setValue('fam-1');
       fixture.detectChanges();
 
-      expect(trigger('transactionCategory').hasAttribute('aria-invalid')).toBe(false);
+      expect(trigger('transactionFamily').hasAttribute('aria-invalid')).toBe(false);
       expect(trigger('transactionSubCategory').getAttribute('aria-invalid')).toBe('true');
     });
   });
@@ -266,11 +264,11 @@ describe('TransactionForm', () => {
   describe('montant en centimes exacts', () => {
     let emittedTransactions: TransactionInput[];
 
-    const categories: Category[] = [
-      { id: 'cat-1', name: 'Alimentation', type: 'expense', color: '#000000' },
+    const families: Family[] = [
+      { id: 'fam-1', name: 'Alimentation', type: 'expense', color: '#000000' },
     ];
     const subcategories: Subcategory[] = [
-      { id: 'sub-1', name: 'Courses', categoryId: 'cat-1', icon: 'basket' },
+      { id: 'sub-1', name: 'Courses', familyId: 'fam-1', icon: 'basket' },
     ];
 
     beforeEach(() => {
@@ -278,13 +276,13 @@ describe('TransactionForm', () => {
       component.transactionSubmit.subscribe((transaction: TransactionInput) =>
         emittedTransactions.push(transaction),
       );
-      fixture.componentRef.setInput('formCategories', categories);
+      fixture.componentRef.setInput('formFamilies', families);
       fixture.componentRef.setInput('formSubcategories', subcategories);
       fixture.detectChanges();
     });
 
     function fillDraft(amountText: string): void {
-      component.newTransactionForm.controls.categoryId.setValue('cat-1');
+      component.newTransactionForm.controls.familyId.setValue('fam-1');
       component.newTransactionForm.controls.subcategoryId.setValue('sub-1');
       component.newTransactionForm.controls.label.setValue('Courses');
       component.newTransactionForm.controls.date.setValue('2026-10-09');
@@ -317,7 +315,7 @@ describe('TransactionForm', () => {
       expect(emittedTransactions[0].amountCents).toBe(expectedCents);
       expect(emittedTransactions[0]).not.toHaveProperty('amountEuros');
       expect(emittedTransactions[0]).toEqual(
-        expect.objectContaining({ categoryId: 'cat-1', subcategoryId: 'sub-1' }),
+        expect.objectContaining({ familyId: 'fam-1', subcategoryId: 'sub-1' }),
       );
       expect(emittedTransactions[0]).not.toHaveProperty('type');
     });

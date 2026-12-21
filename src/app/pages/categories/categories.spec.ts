@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { Categories } from './categories';
-import { CategoryCard } from '../../components/ui/category-card/category-card';
+import { FamilyCard } from '../../components/ui/family-card/family-card';
 import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
 
@@ -14,7 +14,7 @@ describe('Categories', () => {
     await TestBed.configureTestingModule({
       imports: [
         Categories,
-        CategoryCard,
+        FamilyCard,
         TranslocoTestingModule.forRoot({
           langs: {
             fr: {
@@ -37,27 +37,27 @@ describe('Categories', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render categories from service', async () => {
+  it('should render families from service', async () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    // Vérifier que les cartes de catégories sont rendues (4 catégories initiales)
-    const cardElements = compiled.querySelectorAll('app-category-card');
+    // Vérifier que les cartes de familles sont rendues (4 familles initiales)
+    const cardElements = compiled.querySelectorAll('app-family-card');
     expect(cardElements.length).toBe(4);
   });
 
-  it('should render subcategories for charges fixes category', async () => {
+  it('should render subcategories for charges fixes family', async () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    // La catégorie "Charges fixes" (cat-2) devrait avoir 3 sous-catégories rendues
+    // La famille "Charges fixes" (fam-2) devrait avoir 3 sous-catégories rendues
     expect(compiled.textContent).toContain('Loyer');
     expect(compiled.textContent).toContain('Internet');
     expect(compiled.textContent).toContain('Électricité');
   });
 
-  it('should switch a category to the saving type from the card editor', () => {
+  it('should switch a family to the saving type from the card editor', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const card = compiled.querySelectorAll('app-category-card')[1];
-    (card.querySelector('.category-info .btn-icon') as HTMLButtonElement).click();
+    const card = compiled.querySelectorAll('app-family-card')[1];
+    (card.querySelector('.family-info .btn-icon') as HTMLButtonElement).click();
     fixture.detectChanges();
     const select = card.querySelector('select') as HTMLSelectElement;
     expect(Array.from(select.options).map((option) => option.value)).toEqual([
@@ -71,7 +71,7 @@ describe('Categories', () => {
     (card.querySelector('.action-buttons .btn-primary') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(TestBed.inject(CategoryService).categories()[1].type).toBe('saving');
+    expect(TestBed.inject(CategoryService).families()[1].type).toBe('saving');
   });
 
   it('should render the add button once in the page header', () => {

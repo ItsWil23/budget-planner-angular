@@ -1,14 +1,14 @@
-import { CategoryType } from './category';
+import { FamilyType } from './category';
 
 export interface Transaction {
   id: string;
   label: string;
-  categoryId: string;
+  familyId: string;
   subcategoryId: string;
   date: string;
   monthKey: string;
   amountCents: number;
-  type: CategoryType;
+  type: FamilyType;
   createdAt: string;
 }
 

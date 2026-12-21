@@ -18,8 +18,8 @@ const TRANSLATIONS = {
         createTitle: 'Nouvelle règle',
         editTitle: 'Modifier la règle',
         label: 'Libellé',
-        category: 'Catégorie',
-        categoryPlaceholder: 'Choisir une catégorie',
+        family: 'Famille',
+        familyPlaceholder: 'Choisir une famille',
         subcategory: 'Sous-catégorie',
         subcategoryPlaceholder: 'Choisir une sous-catégorie',
         amount: 'Montant',
@@ -65,8 +65,8 @@ const TRANSLATIONS = {
         createTitle: 'New rule',
         editTitle: 'Edit rule',
         label: 'Label',
-        category: 'Category',
-        categoryPlaceholder: 'Choose a category',
+        family: 'Group',
+        familyPlaceholder: 'Choose a group',
         subcategory: 'Subcategory',
         subcategoryPlaceholder: 'Choose a subcategory',
         amount: 'Amount',
@@ -158,14 +158,14 @@ describe('RecurringRuleManager', () => {
     click(`[data-key="${monthKey}"]`);
   }
 
-  function setFormValue(control: 'categoryId' | 'subcategoryId', value: string): void {
+  function setFormValue(control: 'familyId' | 'subcategoryId', value: string): void {
     fixture.componentInstance['form'].controls[control].setValue(value);
     fixture.detectChanges();
   }
 
   function fillNewRule(amount = '125.00', day = '', endMonth = ''): void {
     setValue('#recurring-rule-label', 'Assurance');
-    setFormValue('categoryId', 'cat-3');
+    setFormValue('familyId', 'fam-3');
     setFormValue('subcategoryId', 'sub-5');
     setValue('#recurring-rule-amount', amount);
     setValue('#recurring-rule-day', day);
@@ -241,10 +241,10 @@ describe('RecurringRuleManager', () => {
     expect(monthContext.monthKey()).not.toBe(monthContext.nextSystemMonthKey);
   });
 
-  it('filters subcategories by category and clears an obsolete selection', async () => {
+  it('filters subcategories by family and clears an obsolete selection', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
-    setFormValue('categoryId', 'cat-1');
+    setFormValue('familyId', 'fam-1');
 
     const options: SelectFieldOption[] = fixture.componentInstance['subcategoryOptions']();
     expect(options.map((option) => option.value)).toEqual(['sub-1']);
@@ -278,28 +278,28 @@ describe('RecurringRuleManager', () => {
     ).toBe('true');
   });
 
-  it('marks the category and subcategory invalid when a rule is refused without them, then clears them', async () => {
+  it('marks the family and subcategory invalid when a rule is refused without them, then clears them', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
     setValue('#recurring-rule-label', 'Assurance');
     setValue('#recurring-rule-amount', '125.00');
     click('[data-action="save-rule"]');
 
-    expect(element('#recurring-rule-category').getAttribute('aria-invalid')).toBe('true');
+    expect(element('#recurring-rule-family').getAttribute('aria-invalid')).toBe('true');
     expect(element('#recurring-rule-subcategory').getAttribute('aria-invalid')).toBe('true');
 
-    setFormValue('categoryId', 'cat-3');
+    setFormValue('familyId', 'fam-3');
     setFormValue('subcategoryId', 'sub-5');
 
-    expect(element('#recurring-rule-category').hasAttribute('aria-invalid')).toBe(false);
+    expect(element('#recurring-rule-family').hasAttribute('aria-invalid')).toBe(false);
     expect(element('#recurring-rule-subcategory').hasAttribute('aria-invalid')).toBe(false);
   });
 
-  it('does not mark the category invalid before a save is attempted', async () => {
+  it('does not mark the family invalid before a save is attempted', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
 
-    expect(element('#recurring-rule-category').hasAttribute('aria-invalid')).toBe(false);
+    expect(element('#recurring-rule-family').hasAttribute('aria-invalid')).toBe(false);
   });
 
   it('starts closed and emits a close event when the dialog is dismissed', async () => {
@@ -365,7 +365,7 @@ describe('RecurringRuleManager', () => {
     expect(fixture.nativeElement.textContent).toContain('Le jour doit être compris entre 1 et 31.');
   });
 
-  it('orders the creation fields from category to amount before the optional end', async () => {
+  it('orders the creation fields from family to amount before the optional end', async () => {
     await createFixture();
     click('[data-action="open-manager"]');
 
@@ -375,7 +375,7 @@ describe('RecurringRuleManager', () => {
       ) as NodeListOf<HTMLLabelElement>,
     ).map((label) => label.textContent?.trim());
     expect(labels).toEqual([
-      'Catégorie',
+      'Famille',
       'Sous-catégorie',
       'Libellé',
       'Montant',

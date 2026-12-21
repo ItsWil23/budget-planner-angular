@@ -60,12 +60,12 @@
   },
   "categories": {
     "title": "Categories",
-    "newCategory": "New category",
+    "newFamily": "New group",
     "comingSoon": "Coming soon",
-    "empty": "No categories yet."
+    "empty": "No groups yet."
   },
-  "categoryCard": {
-    "namePlaceholder": "Category name",
+  "familyCard": {
+    "namePlaceholder": "Group name",
     "typeOptions": {
       "income": "Money in (income)",
       "expense": "Money out (expenses)",
@@ -77,8 +77,8 @@
       "saving": "Savings"
     },
     "actions": {
-      "editCategory": "Edit category",
-      "deleteCategory": "Delete category",
+      "editFamily": "Edit group",
+      "deleteFamily": "Delete group",
       "edit": "Edit",
       "delete": "Delete"
     },
@@ -103,7 +103,7 @@
   "transactionList": {
     "headers": {
       "label": "Label",
-      "category": "Category",
+      "family": "Group",
       "subcategory": "Subcategory",
       "date": "Date",
       "amount": "Amount"
@@ -114,10 +114,10 @@
     "empty": "No transactions yet."
   },
   "transactionForm": {
-    "category": "Category",
-    "categoryPlaceholder": "— Choose a category —",
-    "categoryHint": "A transaction requires a subcategory. Categories without a subcategory: {{categoryNames}}.",
-    "categoryLink": "Create a subcategory in Categories",
+    "family": "Group",
+    "familyPlaceholder": "— Choose a group —",
+    "familyHint": "A transaction requires a subcategory. Groups without a subcategory: {{familyNames}}.",
+    "familyLink": "Create a subcategory in Categories",
     "subcategory": "Subcategory",
     "subcategoryPlaceholder": "— Choose a subcategory —",
     "label": "Label",
@@ -125,7 +125,7 @@
     "date": "Date",
     "amountInvalid": "Invalid amount: enter an amount greater than €0, with at most two decimals (e.g. 12.50).",
     "amountTooLarge": "Amount too large to be saved: enter an amount up to €90,071,992,547,409.91.",
-    "aggregateOverflow": "Transaction rejected: the category, subcategory or month total would exceed the application's exact calculation capacity. Enter a smaller amount.",
+    "aggregateOverflow": "Transaction rejected: the group, subcategory or month total would exceed the application's exact calculation capacity. Enter a smaller amount.",
     "submit": "Add",
     "save": "Save",
     "cancel": "Cancel"
@@ -216,8 +216,8 @@
       "createTitle": "New rule",
       "editTitle": "Edit rule",
       "label": "Label",
-      "category": "Category",
-      "categoryPlaceholder": "— Choose a category —",
+      "family": "Group",
+      "familyPlaceholder": "— Choose a group —",
       "subcategory": "Subcategory",
       "subcategoryPlaceholder": "— Choose a subcategory —",
       "amount": "Monthly amount",
@@ -251,10 +251,10 @@
       "dayInvalid": "Enter a day between 1 and 31.",
       "endMonthInvalid": "The end month must be {{month}} or later.",
       "aggregateOverflow": "Synchronization rejected: planned totals would exceed the exact calculation limit. Reduce the amount or choose not to synchronize.",
-      "ruleInvalid": "Check the rule label, category, subcategory, and amount."
+      "ruleInvalid": "Check the rule label, group, subcategory, and amount."
     },
     "table": {
-      "label": "Category tracking",
+      "label": "Group tracking",
       "columns": {
         "subcategory": "Subcategories",
         "planned": "Planned",
@@ -265,9 +265,9 @@
       "editPlanned": "Edit planned amount for {{ name }} ({{ value }})",
       "plannedFieldLabel": "Planned amount for {{ name }}",
       "amountInvalid": "Invalid amount: enter 0 or an amount of at least €0.01, with at most two decimals, and no more than €90,071,992,547,409.91.",
-      "amountAggregateOverflow": "Amount rejected: the planned total of the category or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
+      "amountAggregateOverflow": "Amount rejected: the planned total of the group or the month would exceed the application's exact calculation capacity. Enter a smaller amount.",
       "clearPlanned": "Clear planned amount for {{ name }}",
-      "shortcuts": "Quick access to categories",
+      "shortcuts": "Quick access to groups",
       "progress": {
         "label": "Progress of {{ name }}",
         "value": "Actual {{ actual }} of {{ planned }} planned"

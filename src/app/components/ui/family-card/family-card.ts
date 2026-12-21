@@ -11,28 +11,28 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Category, CategoryType, Subcategory } from '../../../models/category';
+import { Family, FamilyType, Subcategory } from '../../../models/category';
 
 /** Clé de traduction du badge pour chaque type : seul le revenu porte une couleur (`badge-success`). */
-const BADGE_KEYS: Record<CategoryType, string> = {
-  income: 'categoryCard.badge.income',
-  expense: 'categoryCard.badge.expense',
-  saving: 'categoryCard.badge.saving',
+const BADGE_KEYS: Record<FamilyType, string> = {
+  income: 'familyCard.badge.income',
+  expense: 'familyCard.badge.expense',
+  saving: 'familyCard.badge.saving',
 };
 
 @Component({
-  selector: 'app-category-card',
+  selector: 'app-family-card',
   imports: [TranslocoPipe],
-  templateUrl: './category-card.html',
-  styleUrl: './category-card.scss',
+  templateUrl: './family-card.html',
+  styleUrl: './family-card.scss',
 })
-export class CategoryCard {
-  @Input() category!: Category;
+export class FamilyCard {
+  @Input() family!: Family;
   @Input() subcategories: Subcategory[] = [];
 
-  @Output() editCategory = new EventEmitter<{ id: string; name: string; type: string }>();
-  @Output() deleteCategory = new EventEmitter<string>();
-  @Output() addSubcategory = new EventEmitter<{ categoryId: string; label: string }>();
+  @Output() editFamily = new EventEmitter<{ id: string; name: string; type: string }>();
+  @Output() deleteFamily = new EventEmitter<string>();
+  @Output() addSubcategory = new EventEmitter<{ familyId: string; label: string }>();
   @Output() editSubcategory = new EventEmitter<{ id: string; label: string }>();
   @Output() deleteSubcategory = new EventEmitter<string>();
 
@@ -41,37 +41,37 @@ export class CategoryCard {
   private readonly injector = inject(Injector);
   private readonly subcategoryInput = viewChild<ElementRef<HTMLInputElement>>('subcategoryInput');
 
-  protected readonly isEditingCategory = signal(false);
+  protected readonly isEditingFamily = signal(false);
   protected readonly editingSubcategoryId = signal<string | null>(null);
   protected readonly newSubcategoryLabel = signal('');
   protected readonly editValues = signal({ name: '', type: '' });
 
-  protected startEditingCategory() {
-    this.editValues.set({ name: this.category.name, type: this.category.type });
-    this.isEditingCategory.set(true);
+  protected startEditingFamily() {
+    this.editValues.set({ name: this.family.name, type: this.family.type });
+    this.isEditingFamily.set(true);
   }
 
-  protected saveCategory() {
+  protected saveFamily() {
     const values = this.editValues();
-    this.editCategory.emit({
-      id: this.category.id,
+    this.editFamily.emit({
+      id: this.family.id,
       name: values.name,
       type: values.type,
     });
-    this.isEditingCategory.set(false);
+    this.isEditingFamily.set(false);
   }
 
-  protected cancelEditCategory() {
-    this.isEditingCategory.set(false);
+  protected cancelEditFamily() {
+    this.isEditingFamily.set(false);
   }
 
-  protected onDeleteCategory() {
-    this.deleteCategory.emit(this.category.id);
+  protected onDeleteFamily() {
+    this.deleteFamily.emit(this.family.id);
   }
 
   protected onAddSubcategory() {
     this.addSubcategory.emit({
-      categoryId: this.category.id,
+      familyId: this.family.id,
       label: this.newSubcategoryLabel(),
     });
     this.newSubcategoryLabel.set('');

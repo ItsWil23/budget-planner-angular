@@ -164,7 +164,7 @@
   font-size: 0;
 }
 
-.category-cell,
+.family-cell,
 .subcategory-cell {
   display: none;
 }
@@ -219,7 +219,7 @@
 
 @container transaction-list (min-width: 720px) {
   /* Colonnes desktop : date et montant à leur contenu usuel (un montant extrême se replie entre groupes) ;
-   * catégorie et sous-catégorie de même largeur ; le libellé garde au moins ~200 px. */
+   * famille et sous-catégorie de même largeur ; le libellé garde au moins ~200 px. */
   .transaction-table {
     table-layout: fixed;
     --transaction-date-width: calc(var(--size-touch-min) * 2.75);
@@ -264,7 +264,7 @@
     text-align: right;
   }
 
-  /* Largeur restante (conteneur moins colonnes fixes) répartie en 1,2 : 1 : 1 entre libellé, catégorie et sous-catégorie.
+  /* Largeur restante (conteneur moins colonnes fixes) répartie en 1,2 : 1 : 1 entre libellé, famille et sous-catégorie.
    * Largeurs explicites : les libellés longs passent à la ligne et ne peuvent pas élargir une autre colonne. */
   .transaction-table {
     --transaction-fixed-width: calc(
@@ -277,7 +277,7 @@
     width: calc(var(--transaction-flex-width) * 1.2 / 3.2);
   }
 
-  .transaction-table .header-row .col-category,
+  .transaction-table .header-row .col-family,
   .transaction-table .header-row .col-subcategory {
     width: calc(var(--transaction-flex-width) / 3.2);
   }
@@ -357,7 +357,7 @@
     display: none;
   }
 
-  .category-cell,
+  .family-cell,
   .subcategory-cell {
     font: var(--text-body);
     overflow-wrap: anywhere;

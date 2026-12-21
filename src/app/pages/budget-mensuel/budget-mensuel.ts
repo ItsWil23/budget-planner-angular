@@ -17,7 +17,7 @@ import { OpeningBalance } from '../../components/ui/opening-balance/opening-bala
 import { ProgressBar } from '../../components/ui/progress-bar/progress-bar';
 import { RecurringRuleManager } from '../../components/ui/recurring-rule-manager/recurring-rule-manager';
 import { BudgetLineStatus } from '../../models/budget-status';
-import { CategoryType } from '../../models/category';
+import { FamilyType } from '../../models/category';
 import { BudgetService, PlannedAggregateOverflowError } from '../../services/budget';
 import { CategoryService } from '../../services/category';
 import { EurosInputResult, MoneyService } from '../../services/money';
@@ -44,16 +44,16 @@ interface LineProgress {
 interface LineView {
   readonly id: string;
   readonly name: string;
-  readonly type: CategoryType;
+  readonly type: FamilyType;
   readonly plannedCents: number;
   readonly actualCents: number;
   readonly progress: LineProgress | undefined;
 }
 
-interface CategoryView extends SizedItem {
+interface FamilyView extends SizedItem {
   readonly id: string;
   readonly name: string;
-  readonly type: CategoryType;
+  readonly type: FamilyType;
   readonly plannedCents: number;
   readonly actualCents: number;
   readonly lines: readonly LineView[];
@@ -73,7 +73,7 @@ const COLUMN_GAP_PX = 16;
 const MIN_COLUMN_WIDTH_PX = 320;
 const MAX_COLUMNS = 5;
 const DESKTOP_QUERY = '(min-width: 1024px)';
-const CARD_ID_PREFIX = 'budget-category-';
+const CARD_ID_PREFIX = 'budget-family-';
 
 export function sizeGroupOf(rowCount: number): SizeGroup {
   if (rowCount <= SMALL_MAX_ROWS) return 'small';
@@ -116,11 +116,11 @@ function pairMediumColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec
 }
 
 /**
- * Répartit les catégories en colonnes desktop : petites (empaquetées), puis moyennes (paires),
+ * Répartit les familles en colonnes desktop : petites (empaquetées), puis moyennes (paires),
  * puis grandes (une par colonne, par nombre de lignes croissant). L'ordre d'entrée est conservé
  * dans les groupes petites et moyennes.
  */
-export function buildCategoryColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec<T>[] {
+export function buildFamilyColumns<T extends SizedItem>(items: readonly T[]): ColumnSpec<T>[] {
   const bySize = (size: SizeGroup): T[] =>
     items.filter((item) => sizeGroupOf(item.rowCount) === size);
   const largeColumns: ColumnSpec<T>[] = bySize('large')
@@ -136,7 +136,7 @@ export function buildCategoryColumns<T extends SizedItem>(items: readonly T[]): 
 export type ColumnPlan<T extends SizedItem> =
   { readonly mode: 'columns'; readonly columns: ColumnSpec<T>[] } | { readonly mode: 'balanced' };
 
-/** Nombre de colonnes de catégories possibles pour une largeur donnée, au plus 5. */
+/** Nombre de colonnes de familles possibles pour une largeur donnée, au plus 5. */
 export function maxColumnsFor(width: number): number {
   return Math.min(
     MAX_COLUMNS,
@@ -146,14 +146,14 @@ export function maxColumnsFor(width: number): number {
 
 /**
  * Réduit le regroupement à `maxColumns` colonnes en fusionnant des colonnes adjacentes de même groupe.
- * Bascule en disposition équilibrée si les grandes catégories et les groupes présents ne tiennent pas.
+ * Bascule en disposition équilibrée si les grandes familles et les groupes présents ne tiennent pas.
  */
-export function planCategoryColumns<T extends SizedItem>(
+export function planFamilyColumns<T extends SizedItem>(
   items: readonly T[],
   maxColumns: number,
 ): ColumnPlan<T> {
   if (maxColumns < 2 || items.length === 0) return { mode: 'balanced' };
-  const columns = buildCategoryColumns(items);
+  const columns = buildFamilyColumns(items);
   const largeCount = columns.filter((column) => column.size === 'large').length;
   const groupCount = new Set(
     columns.filter((column) => column.size !== 'large').map((column) => column.size),
@@ -186,7 +186,7 @@ export function planCategoryColumns<T extends SizedItem>(
 }
 
 /** Ce type est-il favorable quand le réel dépasse le prévu ? Vrai pour un revenu et pour l'épargne. */
-function isFavorableWhenAbove(type: CategoryType): boolean {
+function isFavorableWhenAbove(type: FamilyType): boolean {
   switch (type) {
     case 'income':
     case 'saving':
@@ -195,7 +195,7 @@ function isFavorableWhenAbove(type: CategoryType): boolean {
       return false;
     default: {
       const unhandled: never = type;
-      throw new Error(`Unhandled category type: ${String(unhandled)}`);
+      throw new Error(`Unhandled family type: ${String(unhandled)}`);
     }
   }
 }
@@ -204,7 +204,7 @@ function isFavorableWhenAbove(type: CategoryType): boolean {
  * Pour un type favorable au-dessus du prévu (revenu, épargne), un statut `under` (en dessous du prévu) est
  * défavorable et `over` favorable : seul le ton de remplissage est inversé, le statut métier du service reste inchangé.
  */
-function toneOf(status: BudgetLineStatus, type: CategoryType): BudgetLineStatus {
+function toneOf(status: BudgetLineStatus, type: FamilyType): BudgetLineStatus {
   if (!isFavorableWhenAbove(type)) return status;
   if (status === 'under') return 'over';
   if (status === 'over') return 'under';
@@ -213,7 +213,7 @@ function toneOf(status: BudgetLineStatus, type: CategoryType): BudgetLineStatus 
 
 function progressOf(
   plannedCents: number,
-  type: CategoryType,
+  type: FamilyType,
   consumptionRate: number | undefined,
   status: BudgetLineStatus | undefined,
 ): LineProgress | undefined {
@@ -309,25 +309,25 @@ export class BudgetMensuel {
     return this.budget.previewBudgetedClosingBalanceCents(draft);
   });
 
-  protected readonly categories = computed<CategoryView[]>(() => {
-    const categoryName = nameLookup(this.categoryService.categories());
+  protected readonly families = computed<FamilyView[]>(() => {
+    const familyName = nameLookup(this.categoryService.families());
     const subcategoryName = nameLookup(this.categoryService.subcategories());
-    return this.monthSummary().categories.map((category) => ({
-      id: category.categoryId,
-      name: categoryName(category.categoryId),
-      type: category.categoryType,
-      plannedCents: category.plannedAmountCents,
-      actualCents: category.actualAmountCents,
-      rowCount: category.subcategories.length,
-      lines: category.subcategories.map((line) => ({
+    return this.monthSummary().families.map((family) => ({
+      id: family.familyId,
+      name: familyName(family.familyId),
+      type: family.familyType,
+      plannedCents: family.plannedAmountCents,
+      actualCents: family.actualAmountCents,
+      rowCount: family.subcategories.length,
+      lines: family.subcategories.map((line) => ({
         id: line.subcategoryId,
         name: subcategoryName(line.subcategoryId),
-        type: line.categoryType,
+        type: line.familyType,
         plannedCents: line.plannedAmountCents,
         actualCents: line.actualAmountCents,
         progress: progressOf(
           line.plannedAmountCents,
-          line.categoryType,
+          line.familyType,
           line.consumptionRate,
           line.status,
         ),
@@ -335,9 +335,9 @@ export class BudgetMensuel {
     }));
   });
 
-  protected readonly plan = computed<ColumnPlan<CategoryView>>(() =>
+  protected readonly plan = computed<ColumnPlan<FamilyView>>(() =>
     this.isDesktop()
-      ? planCategoryColumns(this.categories(), maxColumnsFor(this.hostWidth()))
+      ? planFamilyColumns(this.families(), maxColumnsFor(this.hostWidth()))
       : { mode: 'balanced' },
   );
 
@@ -362,7 +362,7 @@ export class BudgetMensuel {
   }
 
   /** Dans les cards, les dépenses sont affichées en positif ; seul un revenu positif garde son « + ». */
-  protected cardSign(amountCents: number, type: CategoryType): CategoryType | undefined {
+  protected cardSign(amountCents: number, type: FamilyType): FamilyType | undefined {
     return type === 'income' && amountCents > 0 ? type : undefined;
   }
 
@@ -370,8 +370,8 @@ export class BudgetMensuel {
     return Math.abs(amountCents);
   }
 
-  protected cardId(categoryId: string): string {
-    return `${CARD_ID_PREFIX}${categoryId}`;
+  protected cardId(familyId: string): string {
+    return `${CARD_ID_PREFIX}${familyId}`;
   }
 
   protected plannedButtonId(subcategoryId: string): string {
@@ -495,9 +495,9 @@ export class BudgetMensuel {
     this.budget.clearOpeningBalanceOverride(this.monthContext.monthKey());
   }
 
-  protected openCard(event: Event, categoryId: string): void {
+  protected openCard(event: Event, familyId: string): void {
     event.preventDefault();
-    const card = this.document.getElementById(this.cardId(categoryId));
+    const card = this.document.getElementById(this.cardId(familyId));
     if (!(card instanceof HTMLDetailsElement)) return;
     card.open = true;
     card.scrollIntoView({ block: 'start' });

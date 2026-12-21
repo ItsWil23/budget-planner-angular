@@ -58,15 +58,15 @@
 
           <div class="rule-form-grid">
             <div class="form-field">
-              <label for="recurring-rule-category">{{
-                'budgetMensuel.recurringRules.category' | transloco
+              <label for="recurring-rule-family">{{
+                'budgetMensuel.recurringRules.family' | transloco
               }}</label>
               <app-select-field
-                inputId="recurring-rule-category"
-                [formControl]="form.controls.categoryId"
-                [options]="categoryOptions()"
-                [placeholder]="'budgetMensuel.recurringRules.categoryPlaceholder' | transloco"
-                [invalid]="categoryInvalid()"
+                inputId="recurring-rule-family"
+                [formControl]="form.controls.familyId"
+                [options]="familyOptions()"
+                [placeholder]="'budgetMensuel.recurringRules.familyPlaceholder' | transloco"
+                [invalid]="familyInvalid()"
               />
             </div>
             <div class="form-field">
@@ -272,9 +272,7 @@
             </span>
           </span>
           <span class="rule-summary-secondary">
-            <span class="rule-category"
-              >{{ group.categoryName }} / {{ group.subcategoryName }}</span
-            >
+            <span class="rule-family">{{ group.familyName }} / {{ group.subcategoryName }}</span>
             <span class="rule-period">
               {{
                 periodStartKey(group.latest)

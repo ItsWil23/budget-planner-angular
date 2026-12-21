@@ -36,7 +36,7 @@ describe('RecurringRuleService', () => {
     it('should create a new series starting in the next system month', () => {
       service.createRule({
         label: 'Assurance',
-        categoryId: 'cat-2',
+        familyId: 'fam-2',
         subcategoryId: 'sub-2',
         amountCents: 12500,
       });
@@ -65,7 +65,7 @@ describe('RecurringRuleService', () => {
     it('should create a rule with an inclusive optional end month', () => {
       const rule = service.createRule({
         label: 'Assurance temporaire',
-        categoryId: 'cat-2',
+        familyId: 'fam-2',
         subcategoryId: 'sub-2',
         amountCents: 12500,
         endMonth: '2027-02',
@@ -83,7 +83,7 @@ describe('RecurringRuleService', () => {
       expect(() =>
         service.createRule({
           label: 'Période invalide',
-          categoryId: 'cat-2',
+          familyId: 'fam-2',
           subcategoryId: 'sub-2',
           amountCents: 12500,
           endMonth: '2026-11',
@@ -97,7 +97,7 @@ describe('RecurringRuleService', () => {
         expect(() =>
           service.createRule({
             label: 'Montant invalide',
-            categoryId: 'cat-2',
+            familyId: 'fam-2',
             subcategoryId: 'sub-2',
             amountCents,
           }),

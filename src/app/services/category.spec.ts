@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Category, Subcategory } from '../models/category';
+import type { Family, Subcategory } from '../models/category';
 import { CategoryService } from './category';
 
 describe('CategoryService', () => {
@@ -10,12 +10,12 @@ describe('CategoryService', () => {
   });
 
   describe('Initial state', () => {
-    it('should expose categories signal with initial mock data', () => {
-      const categories = service.categories();
-      expect(categories).toBeDefined();
-      expect(categories.length).toBe(4); // Revenus, Charges fixes, Charges variables, Epargne
-      expect(categories[0].id).toBe('cat-1');
-      expect(categories[0].name).toBe('Revenus');
+    it('should expose families signal with initial mock data', () => {
+      const families = service.families();
+      expect(families).toBeDefined();
+      expect(families.length).toBe(4); // Revenus, Charges fixes, Charges variables, Epargne
+      expect(families[0].id).toBe('fam-1');
+      expect(families[0].name).toBe('Revenus');
     });
 
     it('should expose subcategories signal with initial mock data', () => {
@@ -23,35 +23,35 @@ describe('CategoryService', () => {
       expect(subcategories).toBeDefined();
       expect(subcategories.length).toBe(6); // 1 salaire + 3 charges fixes + 2 charges variables
       expect(subcategories[0].id).toBe('sub-1');
-      expect(subcategories[0].categoryId).toBe('cat-1');
+      expect(subcategories[0].familyId).toBe('fam-1');
     });
   });
 
-  describe('Category mutations', () => {
-    it('should update a category name and type', () => {
-      service.updateCategory('cat-1', { name: 'Revenus corrigé', type: 'income' });
-      expect(service.categories()[0].name).toBe('Revenus corrigé');
+  describe('Family mutations', () => {
+    it('should update a family name and type', () => {
+      service.updateFamily('fam-1', { name: 'Revenus corrigé', type: 'income' });
+      expect(service.families()[0].name).toBe('Revenus corrigé');
     });
 
-    it('should delete a category and its subcategories', () => {
-      const initialCategoriesCount = service.categories().length;
+    it('should delete a family and its subcategories', () => {
+      const initialFamiliesCount = service.families().length;
 
-      service.deleteCategory('cat-2');
+      service.deleteFamily('fam-2');
 
-      expect(service.categories().length).toBe(initialCategoriesCount - 1);
-      expect(service.subcategories().some((sub) => sub.categoryId === 'cat-2')).toBe(false);
+      expect(service.families().length).toBe(initialFamiliesCount - 1);
+      expect(service.subcategories().some((sub) => sub.familyId === 'fam-2')).toBe(false);
     });
 
-    it('should add a new category', () => {
-      const newCategory: Category = {
-        id: 'cat-99',
-        name: 'Test Category',
+    it('should add a new family', () => {
+      const newFamily: Family = {
+        id: 'fam-99',
+        name: 'Test Family',
         type: 'expense',
         color: '#000000',
       };
-      service.addCategory(newCategory);
-      expect(service.categories().length).toBe(5);
-      expect(service.categories()[4].id).toBe('cat-99');
+      service.addFamily(newFamily);
+      expect(service.families().length).toBe(5);
+      expect(service.families()[4].id).toBe('fam-99');
     });
   });
 
@@ -60,7 +60,7 @@ describe('CategoryService', () => {
       const newSubcategory: Subcategory = {
         id: 'sub-99',
         name: 'Test Subcategory',
-        categoryId: 'cat-1',
+        familyId: 'fam-1',
         icon: '',
       };
       service.addSubcategory(newSubcategory);

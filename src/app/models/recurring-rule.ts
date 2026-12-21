@@ -2,7 +2,7 @@ export interface RecurringRule {
   id: string;
   seriesId: string;
   label: string;
-  categoryId: string;
+  familyId: string;
   subcategoryId: string;
   amountCents: number;
   dayOfMonth?: number;
@@ -13,13 +13,13 @@ export interface RecurringRule {
 
 export type RecurringRuleInput = Pick<
   RecurringRule,
-  'label' | 'categoryId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'endMonth'
+  'label' | 'familyId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'endMonth'
 >;
 
 export type RecurringRulePatch = Partial<
   Pick<
     RecurringRule,
-    'label' | 'categoryId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'active'
+    'label' | 'familyId' | 'subcategoryId' | 'amountCents' | 'dayOfMonth' | 'active'
   >
 > & { endMonth?: string | undefined };
 

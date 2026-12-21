@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Category, Subcategory } from '../../../models/category';
+import { Family, Subcategory } from '../../../models/category';
 import { TransactionPresentation } from '../../../models/transactions';
 import { DatePipe } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -32,7 +32,7 @@ export function splitAmountGroups(formatted: string): string[] {
 })
 export class TransactionList implements OnChanges {
   @Input() transactions: TransactionPresentation[] = [];
-  @Input() categories: Category[] = [];
+  @Input() families: Family[] = [];
   @Input() subcategories: Subcategory[] = [];
   @Input() readOnly = false;
 
@@ -67,12 +67,12 @@ export class TransactionList implements OnChanges {
     return `transaction-details-${transactionId}`;
   }
 
-  protected getCategoryById(categoryId: string): Category {
-    const foundCategory: Category | undefined = this.categories.find(
-      (category: Category) => category.id === categoryId,
+  protected getFamilyById(familyId: string): Family {
+    const foundFamily: Family | undefined = this.families.find(
+      (family: Family) => family.id === familyId,
     );
-    if (!foundCategory) throw new Error('Category not found');
-    return foundCategory;
+    if (!foundFamily) throw new Error('Family not found');
+    return foundFamily;
   }
 
   protected getSubcategoryById(subcategoryId: string): Subcategory {

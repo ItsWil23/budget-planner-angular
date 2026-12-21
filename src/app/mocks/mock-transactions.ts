@@ -4,7 +4,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-1',
     label: 'Salaire mensuel',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-07-01',
     monthKey: '2026-07',
@@ -15,7 +15,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-2',
     label: 'Loyer appartement',
-    categoryId: 'cat-2',
+    familyId: 'fam-2',
     subcategoryId: 'sub-2',
     date: '2026-07-02',
     monthKey: '2026-07',
@@ -26,7 +26,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-3',
     label: 'Facture internet fibre',
-    categoryId: 'cat-2',
+    familyId: 'fam-2',
     subcategoryId: 'sub-3',
     date: '2026-08-05',
     monthKey: '2026-08',
@@ -37,7 +37,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-4',
     label: 'Facture électricité',
-    categoryId: 'cat-2',
+    familyId: 'fam-2',
     subcategoryId: 'sub-4',
     date: '2026-08-08',
     monthKey: '2026-08',
@@ -48,7 +48,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-5',
     label: 'Courses hebdomadaires',
-    categoryId: 'cat-3',
+    familyId: 'fam-3',
     subcategoryId: 'sub-5',
     date: '2026-09-10',
     monthKey: '2026-09',
@@ -59,7 +59,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-6',
     label: 'Plein carburant',
-    categoryId: 'cat-3',
+    familyId: 'fam-3',
     subcategoryId: 'sub-6',
     date: '2026-10-13',
     monthKey: '2026-10',
@@ -70,7 +70,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-7',
     label: 'Prime exceptionnelle',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-08-16',
     monthKey: '2026-08',
@@ -81,7 +81,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-8',
     label: 'Courses de fin de mois',
-    categoryId: 'cat-3',
+    familyId: 'fam-3',
     subcategoryId: 'sub-5',
     date: '2026-11-22',
     monthKey: '2026-11',
@@ -92,7 +92,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-9',
     label: 'Plein carburant',
-    categoryId: 'cat-3',
+    familyId: 'fam-3',
     subcategoryId: 'sub-6',
     date: '2026-12-27',
     monthKey: '2026-12',
@@ -103,7 +103,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-10',
     label: 'Salaire mensuel',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-09-01',
     monthKey: '2026-09',
@@ -114,7 +114,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-11',
     label: 'Salaire mensuel',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-10-01',
     monthKey: '2026-10',
@@ -125,7 +125,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-12',
     label: 'Salaire mensuel',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-11-01',
     monthKey: '2026-11',
@@ -136,7 +136,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-13',
     label: 'Salaire mensuel',
-    categoryId: 'cat-1',
+    familyId: 'fam-1',
     subcategoryId: 'sub-1',
     date: '2026-12-01',
     monthKey: '2026-12',

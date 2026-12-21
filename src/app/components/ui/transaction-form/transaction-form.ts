@@ -15,7 +15,7 @@ import {
   Validators,
   FormBuilder,
 } from '@angular/forms';
-import { Category, Subcategory } from '../../../models/category';
+import { Family, Subcategory } from '../../../models/category';
 import { Transaction, TransactionInput } from '../../../models/transactions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -37,7 +37,7 @@ function toOption(item: { id: string; name: string }): SelectFieldOption {
   styleUrl: './transaction-form.scss',
 })
 export class TransactionForm implements OnInit, OnChanges {
-  @Input() formCategories: Category[] = [];
+  @Input() formFamilies: Family[] = [];
   @Input() formSubcategories: Subcategory[] = [];
   @Input() aggregateOverflow = false;
   @Input() transaction: Transaction | null = null;
@@ -49,15 +49,15 @@ export class TransactionForm implements OnInit, OnChanges {
   private readonly formBuilder = inject(FormBuilder);
   private readonly moneyService = inject(MoneyService);
   private readonly settings = inject(SettingsService).settings;
-  protected categoryOptions: SelectFieldOption[] = [];
+  protected familyOptions: SelectFieldOption[] = [];
   protected subcategoryOptions: SelectFieldOption[] = [];
   protected readonly amountErrorId = 'transactionAmountError';
   protected readonly aggregateErrorId = 'transactionAggregateError';
-  protected readonly categoryHintId = 'transactionCategoryHint';
+  protected readonly familyHintId = 'transactionFamilyHint';
   protected readonly submitAttempted = signal(false);
 
   newTransactionForm = this.formBuilder.nonNullable.group({
-    categoryId: ['', Validators.required],
+    familyId: ['', Validators.required],
     subcategoryId: ['', Validators.required],
     label: ['', Validators.required],
     amountText: ['', [(control: AbstractControl) => this.amountErrors(control.value)]],
@@ -65,11 +65,11 @@ export class TransactionForm implements OnInit, OnChanges {
   });
 
   constructor() {
-    this.newTransactionForm.controls.categoryId.valueChanges
+    this.newTransactionForm.controls.familyId.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((categoryId: string) => {
+      .subscribe((familyId: string) => {
         const subcategories = this.formSubcategories.filter(
-          (subcategory: Subcategory) => subcategory.categoryId === categoryId,
+          (subcategory: Subcategory) => subcategory.familyId === familyId,
         );
         this.subcategoryOptions = subcategories.map(toOption);
         this.newTransactionForm.controls.subcategoryId.setValue('');
@@ -81,10 +81,10 @@ export class TransactionForm implements OnInit, OnChanges {
   }
 
   ngOnChanges(): void {
-    this.categoryOptions = this.formCategories.map((category: Category) => ({
-      value: category.id,
-      label: category.name,
-      disabled: !this.hasSubcategory(category.id),
+    this.familyOptions = this.formFamilies.map((family: Family) => ({
+      value: family.id,
+      label: family.name,
+      disabled: !this.hasSubcategory(family.id),
     }));
   }
 
@@ -92,9 +92,9 @@ export class TransactionForm implements OnInit, OnChanges {
     const transaction = this.transaction;
     if (!transaction) return;
 
-    // La catégorie d'abord : son changement réinitialise la sous-catégorie.
+    // La famille d'abord : son changement réinitialise la sous-catégorie.
     const controls = this.newTransactionForm.controls;
-    controls.categoryId.setValue(transaction.categoryId);
+    controls.familyId.setValue(transaction.familyId);
     controls.subcategoryId.setValue(transaction.subcategoryId);
     controls.label.setValue(transaction.label);
     controls.amountText.setValue(
@@ -103,16 +103,16 @@ export class TransactionForm implements OnInit, OnChanges {
     controls.date.setValue(transaction.date);
   }
 
-  protected hasSubcategory(categoryId: string): boolean {
+  protected hasSubcategory(familyId: string): boolean {
     return this.formSubcategories.some(
-      (subcategory: Subcategory) => subcategory.categoryId === categoryId,
+      (subcategory: Subcategory) => subcategory.familyId === familyId,
     );
   }
 
-  protected unselectableCategoryNames(): string {
-    return this.formCategories
-      .filter((category: Category) => !this.hasSubcategory(category.id))
-      .map((category: Category) => category.name)
+  protected unselectableFamilyNames(): string {
+    return this.formFamilies
+      .filter((family: Family) => !this.hasSubcategory(family.id))
+      .map((family: Family) => family.name)
       .join(', ');
   }
 
@@ -135,7 +135,7 @@ export class TransactionForm implements OnInit, OnChanges {
 
     const validForm = this.newTransactionForm.getRawValue();
     const newTransaction: TransactionInput = {
-      categoryId: validForm.categoryId,
+      familyId: validForm.familyId,
       subcategoryId: validForm.subcategoryId,
       label: validForm.label,
       date: validForm.date,

@@ -1,33 +1,33 @@
 import { Injectable, signal } from '@angular/core';
-import { Category, Subcategory } from '../models/category';
-import { MOCK_CATEGORIES, MOCK_SUBCATEGORIES } from '../mocks/mock-categories';
+import { Family, Subcategory } from '../models/category';
+import { MOCK_FAMILIES, MOCK_SUBCATEGORIES } from '../mocks/mock-categories';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
   // === ÉTAT INITIAL (signaux en lecture seule exposés) ===
-  private readonly _categories = signal<Category[]>(MOCK_CATEGORIES);
+  private readonly _families = signal<Family[]>(MOCK_FAMILIES);
   private readonly _subcategories = signal<Subcategory[]>(MOCK_SUBCATEGORIES);
 
-  readonly categories = this._categories.asReadonly();
+  readonly families = this._families.asReadonly();
   readonly subcategories = this._subcategories.asReadonly();
 
-  // Méthodes de mutation pour les catégories
-  updateCategory(id: string, payload: { name: string; type: Category['type'] }): void {
-    this._categories.update((cats) =>
-      cats.map((cat) => (cat.id === id ? { ...cat, name: payload.name, type: payload.type } : cat)),
+  // Méthodes de mutation pour les familles
+  updateFamily(id: string, payload: { name: string; type: Family['type'] }): void {
+    this._families.update((fams) =>
+      fams.map((fam) => (fam.id === id ? { ...fam, name: payload.name, type: payload.type } : fam)),
     );
   }
 
-  deleteCategory(id: string): void {
-    // Supprimer la catégorie et toutes ses sous-catégories
-    this._categories.update((cats) => cats.filter((cat) => cat.id !== id));
-    this._subcategories.update((subs) => subs.filter((sub) => sub.categoryId !== id));
+  deleteFamily(id: string): void {
+    // Supprimer la famille et toutes ses sous-catégories
+    this._families.update((fams) => fams.filter((fam) => fam.id !== id));
+    this._subcategories.update((subs) => subs.filter((sub) => sub.familyId !== id));
   }
 
-  addCategory(category: Category): void {
-    this._categories.update((cats) => [...cats, category]);
+  addFamily(family: Family): void {
+    this._families.update((fams) => [...fams, family]);
   }
 
   // Méthodes de mutation pour les sous-catégories
@@ -45,8 +45,8 @@ export class CategoryService {
     this._subcategories.update((subs) => subs.filter((sub) => sub.id !== id));
   }
 
-  // Méthode pour filtrer les sous-catégories par catégorie
-  getSubcategoriesForCategory(categoryId: string): Subcategory[] {
-    return this._subcategories().filter((sub) => sub.categoryId === categoryId);
+  // Méthode pour filtrer les sous-catégories par famille
+  getSubcategoriesForFamily(familyId: string): Subcategory[] {
+    return this._subcategories().filter((sub) => sub.familyId === familyId);
   }
 }

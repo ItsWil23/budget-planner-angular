@@ -56,7 +56,7 @@ export class Transactions {
     return id ? (this.transactions().find((transaction) => transaction.id === id) ?? null) : null;
   });
   protected readonly categoryService = inject(CategoryService);
-  protected readonly categories = this.categoryService.categories;
+  protected readonly families = this.categoryService.families;
   protected readonly subcategories = this.categoryService.subcategories;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

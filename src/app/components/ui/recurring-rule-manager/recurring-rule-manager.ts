@@ -36,7 +36,7 @@ interface RecurringRuleGroup {
   readonly seriesId: string;
   readonly latest: RecurringRule;
   readonly versions: readonly RecurringRule[];
-  readonly categoryName: string;
+  readonly familyName: string;
   readonly subcategoryName: string;
 }
 
@@ -80,13 +80,13 @@ export class RecurringRuleManager {
   protected readonly dayErrorKey = signal<string | null>(null);
   protected readonly endMonthErrorKey = signal<string | null>(null);
   protected readonly endMonthDraft = signal('');
-  protected readonly selectedCategoryId = signal('');
-  protected readonly categories = this.categoryService.categories;
+  protected readonly selectedFamilyId = signal('');
+  protected readonly families = this.categoryService.families;
   protected readonly subcategories = computed(() =>
-    this.categoryService.getSubcategoriesForCategory(this.selectedCategoryId()),
+    this.categoryService.getSubcategoriesForFamily(this.selectedFamilyId()),
   );
-  protected readonly categoryOptions = computed<SelectFieldOption[]>(() =>
-    this.categories().map((category) => ({ value: category.id, label: category.name })),
+  protected readonly familyOptions = computed<SelectFieldOption[]>(() =>
+    this.families().map((family) => ({ value: family.id, label: family.name })),
   );
   protected readonly subcategoryOptions = computed<SelectFieldOption[]>(() =>
     this.subcategories().map((subcategory) => ({ value: subcategory.id, label: subcategory.name })),
@@ -109,20 +109,20 @@ export class RecurringRuleManager {
           first.startMonth.localeCompare(second.startMonth),
         );
         const latest = orderedVersions[orderedVersions.length - 1];
-        const categoryName =
-          this.categoryService.categories().find((category) => category.id === latest.categoryId)
-            ?.name ?? '';
+        const familyName =
+          this.categoryService.families().find((family) => family.id === latest.familyId)?.name ??
+          '';
         const subcategoryName =
           this.categoryService.subcategories().find((item) => item.id === latest.subcategoryId)
             ?.name ?? '';
-        return { seriesId, latest, versions: orderedVersions, categoryName, subcategoryName };
+        return { seriesId, latest, versions: orderedVersions, familyName, subcategoryName };
       })
       .sort((first, second) => first.latest.label.localeCompare(second.latest.label));
   });
 
   protected readonly form = this.formBuilder.group({
     label: ['', Validators.required],
-    categoryId: ['', Validators.required],
+    familyId: ['', Validators.required],
     subcategoryId: ['', Validators.required],
     amountText: ['', Validators.required],
     dayOfMonth: [''],
@@ -130,10 +130,10 @@ export class RecurringRuleManager {
   });
 
   constructor() {
-    this.form.controls.categoryId.valueChanges
+    this.form.controls.familyId.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((categoryId) => {
-        this.selectedCategoryId.set(categoryId);
+      .subscribe((familyId) => {
+        this.selectedFamilyId.set(familyId);
         this.form.controls.subcategoryId.setValue('');
       });
     this.form.controls.endMonth.valueChanges
@@ -143,8 +143,8 @@ export class RecurringRuleManager {
       });
   }
 
-  protected categoryInvalid(): boolean {
-    return this.errorKey() !== null && !this.form.controls.categoryId.value;
+  protected familyInvalid(): boolean {
+    return this.errorKey() !== null && !this.form.controls.familyId.value;
   }
 
   protected subcategoryInvalid(): boolean {
@@ -214,7 +214,7 @@ export class RecurringRuleManager {
     }
     if (
       !label ||
-      !values.categoryId ||
+      !values.familyId ||
       !values.subcategoryId ||
       this.amountErrorKey() ||
       this.dayErrorKey() ||
@@ -229,7 +229,7 @@ export class RecurringRuleManager {
 
     const input: RecurringRuleInput = {
       label,
-      categoryId: values.categoryId,
+      familyId: values.familyId,
       subcategoryId: values.subcategoryId,
       amountCents: amount.cents,
       ...(dayOfMonth === undefined ? {} : { dayOfMonth }),
@@ -266,11 +266,11 @@ export class RecurringRuleManager {
   protected startEdit(rule: RecurringRule): void {
     this.resetForm();
     this.editingRuleId.set(rule.id);
-    this.selectedCategoryId.set(rule.categoryId);
+    this.selectedFamilyId.set(rule.familyId);
     this.form.patchValue(
       {
         label: rule.label,
-        categoryId: rule.categoryId,
+        familyId: rule.familyId,
         subcategoryId: rule.subcategoryId,
         amountText: this.formatEditableAmount(rule.amountCents),
         dayOfMonth: rule.dayOfMonth === undefined ? '' : String(rule.dayOfMonth),
@@ -403,13 +403,13 @@ export class RecurringRuleManager {
   private resetForm(): void {
     this.form.reset({
       label: '',
-      categoryId: '',
+      familyId: '',
       subcategoryId: '',
       amountText: '',
       dayOfMonth: '',
       endMonth: '',
     });
-    this.selectedCategoryId.set('');
+    this.selectedFamilyId.set('');
     this.editingRuleId.set(null);
     this.pendingChange.set(null);
     this.syncChoice.set(false);

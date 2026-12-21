@@ -10,18 +10,18 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
-import { CategoryType, Subcategory } from '../../models/category';
-import { CategoryCard } from '../../components/ui/category-card/category-card';
+import { FamilyType, Subcategory } from '../../models/category';
+import { FamilyCard } from '../../components/ui/family-card/family-card';
 
 @Component({
   selector: 'app-categories',
-  imports: [CategoryCard, NgTemplateOutlet, TranslocoPipe],
+  imports: [FamilyCard, NgTemplateOutlet, TranslocoPipe],
   templateUrl: './categories.html',
   styleUrl: './categories.scss',
 })
 export class Categories {
   protected readonly categoryService = inject(CategoryService);
-  protected readonly categories = this.categoryService.categories;
+  protected readonly families = this.categoryService.families;
 
   private readonly topbarAction = inject(TopbarActionService);
   protected readonly addButton = viewChild.required<TemplateRef<unknown>>('addButton');
@@ -41,29 +41,29 @@ export class Categories {
     });
   }
 
-  // === GESTION DES CATÉGORIES ===
+  // === GESTION DES FAMILLES ===
 
-  protected onEditCategory(payload: { id: string; name: string; type: string }) {
-    this.categoryService.updateCategory(payload.id, {
+  protected onEditFamily(payload: { id: string; name: string; type: string }) {
+    this.categoryService.updateFamily(payload.id, {
       name: payload.name,
-      type: payload.type as CategoryType,
+      type: payload.type as FamilyType,
     });
   }
 
-  protected onDeleteCategory(id: string) {
-    this.categoryService.deleteCategory(id);
+  protected onDeleteFamily(id: string) {
+    this.categoryService.deleteFamily(id);
   }
 
   // === GESTION DES SOUS-CATÉGORIES ===
 
-  protected onAddSubcategory(payload: { categoryId: string; label: string }) {
+  protected onAddSubcategory(payload: { familyId: string; label: string }) {
     if (!payload.label.trim()) return;
 
     const newId = `sub-${Date.now()}`; // ID temporaire pour la phase A
     this.categoryService.addSubcategory({
       id: newId,
       name: payload.label.trim(),
-      categoryId: payload.categoryId,
+      familyId: payload.familyId,
       icon: '',
     });
   }
@@ -82,7 +82,7 @@ export class Categories {
 
   // === UTILITAIRE ===
 
-  protected getSubcategoriesForCategory(categoryId: string): Subcategory[] {
-    return this.categoryService.getSubcategoriesForCategory(categoryId);
+  protected getSubcategoriesForFamily(familyId: string): Subcategory[] {
+    return this.categoryService.getSubcategoriesForFamily(familyId);
   }
 }
