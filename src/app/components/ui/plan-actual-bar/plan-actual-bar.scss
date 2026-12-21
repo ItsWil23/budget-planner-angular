@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+// Haute comme le trait du prévu : il ne déborde sur aucun voisin.
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--size-progress-marker);
+
+  &.ok {
+    --bar-tone: var(--color-ok);
+  }
+
+  &.warn {
+    --bar-tone: var(--color-warn);
+  }
+
+  &.over {
+    --bar-tone: var(--color-over);
+  }
+
+  &.neutral {
+    --bar-tone: var(--text-muted);
+  }
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  height: var(--size-progress-track);
+  overflow: hidden;
+  background-color: var(--border);
+  border-radius: var(--radius-full);
+}
+
+.actual,
+.reserved {
+  flex: none;
+}
+
+.actual {
+  background-color: var(--bar-tone);
+  border-radius: var(--radius-full);
+
+  &.before-reserved {
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+  }
+}
+
+.reserved {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--bar-tone) 0 var(--size-progress-hatch),
+    var(--surface-card) var(--size-progress-hatch)
+      calc(var(--size-progress-hatch) + var(--size-progress-hatch-gap))
+  );
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+// Centré sur le prévu, sans jamais sortir de la piste à ses deux extrémités.
+.planned {
+  position: absolute;
+  inset-block: 0;
+  left: clamp(
+    0%,
+    calc(var(--planned-position) - var(--size-progress-marker-width) / 2),
+    calc(100% - var(--size-progress-marker-width))
+  );
+  width: var(--size-progress-marker-width);
+  background-color: var(--text-primary);
+  border-radius: var(--radius-full);
+}

@@ -62,6 +62,10 @@ body {
   --size-focus-ring: 2px; /* contour de focus clavier (DESIGN_SYSTEM § 7) */
   --size-focus-offset: 2px;
   --size-progress-track: 6px; /* épaisseur de la barre de progression (DESIGN_SYSTEM § 6) */
+  --size-progress-marker: 14px; /* hauteur du trait du prévu (barre prévu / réel) */
+  --size-progress-marker-width: 2px;
+  --size-progress-hatch: 3px; /* hachure du réservé : couleur, puis intervalle */
+  --size-progress-hatch-gap: 2px;
 
   /* ===== Rayons & bordures ===== */
   --radius-sm: 9px;

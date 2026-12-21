@@ -1,0 +1,21 @@
+@if (geometry(); as scale) {
+  <div
+    class="bar"
+    [class]="tone()"
+    [attr.role]="ariaLabel() ? 'img' : null"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+  >
+    <div class="track">
+      <span
+        class="actual"
+        [class.before-reserved]="reservedCents() > 0"
+        [style.width.%]="scale.actualPercent"
+      ></span>
+      @if (reservedCents() > 0) {
+        <span class="reserved" [style.width.%]="scale.reservedPercent"></span>
+      }
+    </div>
+    <span class="planned" [style.--planned-position]="scale.plannedPercent + '%'"></span>
+  </div>
+}

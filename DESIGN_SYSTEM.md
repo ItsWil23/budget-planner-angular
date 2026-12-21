@@ -545,6 +545,10 @@ si aucun token existant ne convient — jamais une taille en dur pour un seul co
 --size-focus-ring: 2px;
 --size-focus-offset: 2px;
 --size-progress-track: 6px;  /* hauteur de la piste du composant de progression */
+--size-progress-marker: 14px;       /* barre prévu / réel : hauteur du trait du prévu */
+--size-progress-marker-width: 2px;  /* largeur de ce trait */
+--size-progress-hatch: 3px;         /* hachure à 45° du réservé : bande de couleur… */
+--size-progress-hatch-gap: 2px;     /* …puis intervalle en --surface-card */
 --duration-slow: 320ms;   /* transition du hamburger */
 ```
 
@@ -627,7 +631,7 @@ les transitions ; chaque animation garde sa propre garde.
 | **Notification d'annulation** | `--surface-card`, bordure `--border`, `--radius-md`, 10 secondes, `role="status"`, sans bouton de fermeture ; une seule à la fois, la nouvelle remplace la précédente. Sous 768px, au-dessus de la barre du bas ; dès 768px, en bas à droite, 28rem au plus. Barre de temps décorative `--color-accent` sur le bord inférieur, qui se vide de droite à gauche (fixe en mouvement réduit). Après une suppression, focus sur le bouton d'annulation ; à la disparition, sur « Nouvelle transaction » s'il y était. Aucun texte ne cite la durée. |
 | **Liste déroulante** | Composant partagé (formulaire de transaction, règles récurrentes). Présentée comme un champ, place du chevron réservée ; panneau `--surface-card` avec bordure `--border`, hauteur bornée et défilement, items de 44px en `--text-body`, option choisie en `--color-accent-soft` et graisse 600 ; s'ouvre vers le haut faute de place. Clavier : flèches, Début, Fin, Entrée ou Espace, Échap, Tab, saisie du libellé ; Échap ne ferme pas la modale. |
 | **Calendrier journalier** | Trois niveaux : jours, mois, années, depuis l'en-tête. Naviguer ne change pas la valeur ; seul le choix d'un jour l'enregistre et ferme le panneau ; Échap garde la date. Aujourd'hui (bordure) et jour choisi (fond et graisse 600) ne reposent pas sur la seule couleur. Navigation au clavier ; 7 colonnes tiennent à 375px. |
-| **Barre prévu / réel** | Réel en plein ; part réservée aux charges fixes en hachuré de la couleur du statut de la ligne (vert, ambre, rouge ; gris sur une ligne fixe) ; trait vertical au prévu ; en dépassement, l'échelle s'étend jusqu'au réel et le trait recule ; couleur pilotée par le statut d'affichage (§ 2.1), jamais par la famille ; montants toujours écrits en texte à côté. Composant unique, appelé à remplacer la barre actuelle du Budget Mensuel (tâche dédiée). |
+| **Barre prévu / réel** | Composant `PlanActualBar` (`app-plan-actual-bar`), d'affichage pur. Réel en plein ; part réservée aux charges fixes en hachuré de la couleur du statut de la ligne (vert, ambre, rouge ; gris sur une ligne fixe) ; trait vertical au prévu ; en dépassement, l'échelle s'étend jusqu'à l'engagé (réel + réservé) et le trait recule ; prévu à 0 : rien d'affiché. Couleur pilotée par le statut d'affichage (§ 2.1), jamais par la famille, à travers le ton fourni par l'appelant : `ok` (`--color-ok`), `warn` (`--color-warn`), `over` (`--color-over`), `neutral` (`--text-muted` : « Prévu atteint », lignes fixes hors dérapage, revenus). Dimensions : `--size-progress-*` (§ 6). Montants et statut toujours écrits en texte à côté : sans nom accessible, la barre est décorative (`aria-hidden`) ; avec un nom, `role="img"` (barre globale de l'en-tête) ; jamais `progressbar`. Aucune transition. Composant unique, appelé à remplacer la barre actuelle du Budget Mensuel (tâche dédiée). |
 | **Pastille de famille** | Couleur de `Family.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. Sur le Dashboard, règles du § 2.1. |
 
 **Boutons.** Ce document fait foi : rayon `--radius-sm`, bouton secondaire transparent. _Code non conforme, voir PR ;_
