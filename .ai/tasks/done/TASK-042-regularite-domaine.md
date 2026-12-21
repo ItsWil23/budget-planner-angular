@@ -7,6 +7,47 @@ Branche : `feat/TASK-042-regularite-domaine`, créée depuis `main` **après la 
 Vocabulaire : « Réservé aux charges fixes », jamais « à venir ». Une charge payée moins cher que prévu garde son écart
 réservé alors qu'elle n'est plus à venir.
 
+### Suivi de livraison — 2026-12-21
+
+- Commits : `6ad6db3` (modèle, mocks, calculs et jeu de cas du point 9), `22e7b47` (cas des points 10 et 11), `34eaa6f`
+  (documents de décision, spec et plan), `0c47972` (notes demandées après revue PM), puis le commit d'archivage
+  `docs: archive TASK-042 spec`.
+- Revue PM du plan : validé, avec trois choix confirmés (`expenseActualCents` vient des transactions de type `expense`
+  du mois ; sur un mois non préparé, la réserve ne dépend que du prévu, de la régularité et du mois ; l'écart
+  `label` / `name` de `domain-model.md` § 2 relève du lot 4) et deux précisions (cas proches du maximum sans modifier le
+  code pour faire accepter un montant ; mois système figé à signaler dans la PR).
+- Revue PM de la branche : code et tests validés. Correction apportée par `0c47972` : commentaire « ce qu'il me reste
+  dans mon budget » ; exclut l'épargne rétabli dans `domain-model.md` § 3, et lignes de prévu orphelines notées dans
+  `roadmap.md` § 7.
+- Validation : « revue faite et validée » par l'utilisateur le 2026-12-21. Le détail de sa revue d'usage n'a pas été
+  communiqué.
+- Écarts avec la spec ou le plan :
+  - Commit `0c47972` non prévu par le plan ; il touche `roadmap.md` § 7, hors des fichiers listés par la spec (demandé
+    par le PM).
+  - Test existant de `fam-4` (égalité stricte) complété des quatre nouveaux champs, sans changement de montant.
+  - Les transactions des nouveaux tests passent d'abord par `assertTransactionAddable`, comme dans l'application.
+  - Cas proches du maximum : aucun montant refusé, les valeurs du plan sont conservées.
+- Limites connues :
+  - Lignes orphelines : supprimer une catégorie laisse ses lignes de prévu comptées dans la famille. Sur une catégorie
+    fixe non soldée, la réserve disparaît et le reste à dépenser augmente à tort ; la famille peut alors être
+    `isFullyFixed` avec une part non fixe différente de zéro. À corriger au lot 4.
+  - `systemMonthKey` est figé au démarrage : une application restée ouverte au changement de mois garde l'ancien mois
+    système. À traiter avec l'en-tête ou au lot 7 (noté par le PM dans `claude/decisions-categories-regularite.md`, hors
+    dépôt).
+- Vérifications faites sur `34eaa6f` : `npm run lint` réussi ; `npm run format:check` réussi ; `npx ng test --no-watch` :
+  779 tests sur 779 (40 fichiers), contre 747 avant la branche ; `npm run build` réussi, avec 6 avertissements de budget
+  de taille (bundle initial et cinq SCSS), non comparés à `main` ; `git diff --check` réussi. Après `0c47972`
+  (documents seuls) : `npm run format:check` et `git diff --check` réussis ; lint, tests et build non relancés.
+- Contrôle des tests : deux formules faussées temporairement (ordre de soustraction, réserve de famille) ont fait
+  échouer 8 tests ; fichier restauré.
+- Identité visuelle avec `main` : aucun template, style ni fichier i18n modifié ; l'application n'a pas été comparée à
+  l'écran par l'IA dev.
+- Vérifications faites à la clôture : branche `feat/TASK-042-regularite-domaine`, arbre propre, `npm run format:check`
+  réussi, `git diff --check main...HEAD` réussi. Les tests n'ont pas été relancés à la clôture.
+- Dépendances : aucune nouvelle dépendance npm, `package.json` et le lockfile non modifiés ; `npm audit` non lancé.
+- CI : pas encore exécutée au moment de l'archivage (la PR est créée ensuite).
+- Revue de branche par un agent indépendant : non faite ; relecture par l'IA dev et revue PM seulement.
+
 ### Contexte
 
 Décisions du 2026-12-15 : chaque catégorie de dépense porte une **régularité**, et une charge fixe compte comme
