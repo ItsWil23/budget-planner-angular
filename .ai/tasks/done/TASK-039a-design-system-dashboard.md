@@ -5,6 +5,38 @@ Plan : requis — plan court, transmis au PM avant toute rédaction : liste des 
 avec leur source.
 Branche : `chore/TASK-039a-design-system-dashboard`, depuis `main` à jour (TASK-042 fusionnée).
 
+### Suivi de livraison — 2026-12-21
+
+- Commits : `2ba6ca4` (points 1 à 4, spec et plan), `608f9cb` (points 5 à 7), `a085177` (roadmap et vision), `11b3ba8`
+  (tokens `--color-danger`, demandés après revue PM), puis le commit d'archivage `docs: archive TASK-039a spec`.
+- Revue PM du plan : validé avec quatre réponses (rouge pour les erreurs et actions destructives ; bornes des statuts
+  alignées sur `domain-model.md` § 3 ; ligne « Table » étendue ; couleur au-delà de 10 catégories renvoyée à la spec de
+  la carte) et six corrections (aucun défaut écrit comme une règle ; aucun contraste non mesuré ; sous-section 2.1 ;
+  `roadmap.md` § 7 ; limites de Cyan et Olive ; contenu de la PR).
+- Revue PM de la branche : conforme, deux points corrigés par `11b3ba8`. `--color-danger`, `-hover` et `-soft` sont
+  documentés au § 4.3 et `--color-danger` est employé aux § 4.1, 7 et 10. La mention « boutons primaires » au § 7 est
+  gardée avec le défaut constaté : elle figurait au point D4 du plan approuvé, ajoutée en intégrant le premier retour
+  du PM sans lui être signalée.
+- Validation : l'utilisateur a transmis la revue PM avec la consigne de clôturer après ces corrections. Aucune revue
+  d'usage rapportée ; la tâche ne change aucun rendu.
+- Écarts avec la spec :
+  - Statuts : « vert jusqu'à 80 % inclus, ambre de plus de 80 % à moins de 100 % », au lieu de « sous 80 % » et « entre
+    80 % et 100 % exclu ».
+  - La règle Dashboard est une sous-section § 2.1, et la ligne « Table » existante est étendue au lieu d'en ajouter une.
+  - Ajouts hors liste : § 4.1, § 4.3 (précision sur `--color-warn` et alias de danger) et `roadmap.md` § 7.
+  - § 2.2 : la disposition sous 1024px est décrite d'après le code (cartes repliables et raccourcis), et non par
+    « inchangé ».
+- Limites : les valeurs et les incohérences code / document viennent de la lecture du code et des specs, sans contrôle
+  en navigateur. Les décisions de TASK-011 à TASK-013 et de TASK-020 n'ont pas été relues (hors plage de la spec).
+  `--color-danger-surface`, employé par la carte de famille et défini nulle part, a été repéré pendant la correction
+  après revue.
+- Vérifications faites sur `a085177` : `npm run lint` réussi ; `npm run format:check` réussi ; `npx ng test --no-watch` :
+  779 tests sur 779 (40 fichiers) ; `npm run build` réussi avec des avertissements de budget (bundle initial 562 kB pour
+  500 kB, et cinq SCSS), aucun fichier de code ne différant de `main` ; `git diff --check` réussi. Après `11b3ba8`
+  (document seul) : `npm run format:check` et `git diff --check` réussis ; lint, tests et build non relancés. Prettier
+  ignore les `*.md` et `.ai/`.
+- CI : non connue à la rédaction (elle s'exécute sur la PR).
+
 ### Contexte
 
 La conception du Dashboard est terminée (revue du Projet PM `claude/revue-dashboard-lot-3.md`, § 8 à 10, et maquette

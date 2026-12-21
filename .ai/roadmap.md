@@ -181,7 +181,8 @@ Une branche et une PR par tâche, une seule en revue à la fois (`workflow.md` �
 Décisions de la revue de conception du 2026-12-07.
 
 Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface), TASK-041 (vocabulaire
-Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21).
+Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21), TASK-039a
+(décisions UI dans `DESIGN_SYSTEM.md`, fait le 2026-12-21).
 
 - En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles − réservé aux charges fixes = reste à
   dépenser ; épargne sur sa ligne ; barre globale de l'engagé ; dérapages en une ligne cliquable ; disponible réel en
