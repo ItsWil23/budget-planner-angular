@@ -193,7 +193,7 @@ petites largeurs, fait le 2026-12-21).
   Mensuel.
 - Répartition des dépenses réelles en donut (5 parts + « Autres »), légende en tableau accessible.
 - 5 dernières transactions, « Voir tout » et ajout rapide (fenêtre de saisie existante).
-- Composant barre prévu / réel (TASK-040), palette catégorielle de 10 teintes.
+- Composant barre prévu / réel (TASK-040, fait le 2026-12-21), palette catégorielle de 10 teintes.
 - Graphiques sans bibliothèque (SVG et CSS), sous réserve d'un essai concluant.
 - Règles d'affichage : `DESIGN_SYSTEM.md`, section « Dashboard — règles d'affichage ».
 - v3.1 : widgets réarrangeables, catégories dépliables, échéances à venir, évolution sur 6 mois, interrupteur

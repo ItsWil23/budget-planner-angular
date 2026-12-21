@@ -4,6 +4,46 @@ Lot : 3 (prérequis des widgets du Dashboard)
 Plan : requis — plan court transmis au PM avant l'implémentation (nom et API du composant, tokens ajoutés, cas de test).
 Branche : `feat/TASK-040-barre-prevu-reel`, depuis `main` à jour (TASK-039b fusionnée).
 
+### Suivi de livraison — 2026-12-21
+
+- Commits : `d362bf9` (spec et plan), `c80469a` (fonction de géométrie), `8d1e461` (composant et tokens), `b1368f3`
+  (`DESIGN_SYSTEM.md` § 6 et § 10), puis le commit d'archivage `docs: archive TASK-040 spec`.
+- Revue PM du plan : validé tel quel, avec un contrôle ajouté au navigateur (en sombre, trait du prévu sur le
+  dépassement et sur la famille mixte en dérapage : à signaler sans corriger).
+- Revue PM de la branche : validée, sans correction.
+- Validation : « Revue PM de TASK-040 : validée, sans correction », avec la demande de clôture, par l'utilisateur le
+  2026-12-21. Sa revue d'usage n'a pas été communiquée.
+- Écarts avec la spec :
+  - Les captures demandées « dans la PR » ne sont pas jointes par l'IA dev (`gh` ne téléverse pas d'images) : à ajouter
+    par l'utilisateur.
+  - Tokens documentés au § 6 seulement ; le § 5.4, règle d'extension, n'est pas modifié.
+  - § 10 : « l'échelle s'étend jusqu'au réel » corrigé en « jusqu'à l'engagé », conformément au point 2.
+- Choix faits là où la spec ne dit rien (validés avec le plan) : composant de 14px de haut ; hôte en `display: none`
+  quand le prévu est à 0 ; réel et réservé validés même alors ; `ariaLabel` vide traité comme absent ; aucune largeur
+  minimale de segment.
+- Limites connues :
+  - Le trait du prévu en thème sombre reste à juger au rendu des widgets. Cas le plus faible : famille mixte en
+    dérapage (trait sur hachures). Un liseré en `--surface-card` pourra être ajouté dans le composant si besoin.
+  - La maquette `claude/revue-dashboard-lot-3.md` n'est pas dans le dépôt : rendu fait d'après les valeurs de la spec.
+- Contrastes, calculés depuis les valeurs de `DESIGN_SYSTEM.md` (cinq palettes) :
+  - trait / piste : au moins 10.46:1 en sombre, 14.76:1 en clair ;
+  - trait / carte : au moins 13.82:1 en sombre, 18.17:1 en clair ;
+  - trait / remplissage (non exigé) : 1.35 à 2.81:1 en sombre, 3.18 à 3.41:1 en clair.
+- Vérifications faites sur `b1368f3` : `npm run lint` réussi ; `npm run format:check` réussi ;
+  `npx ng test --no-watch` : 808 tests sur 808 (41 fichiers), dont 24 pour la barre ; `npm run build` réussi, avec 6
+  avertissements de budget de taille (bundle initial et cinq SCSS d'autres composants), non comparés à `main` ;
+  `git diff --check` réussi. La barre n'étant importée par aucun écran, le build ne l'embarque pas : elle est compilée
+  par les tests et le serveur de développement.
+- Navigateur (page temporaire retirée, non commitée) : les sept cas du tableau et un prévu à 1 % du réel, dans les
+  quatre tons, à 320, 375 et 1280px, en sombre et en clair ; aucun débordement, trait entier aux deux extrémités, rien
+  d'affiché à prévu 0, aucune erreur ni alerte en console. Palette `terracotta` seulement, seule présente dans le code.
+  Aucun essai avec un lecteur d'écran. Captures hors dépôt (`.playwright-mcp/`).
+- Vérifications faites à la clôture : branche `feat/TASK-040-barre-prevu-reel`, arbre propre, `npm run format:check`
+  réussi, `git diff --check main...HEAD` réussi. Les tests n'ont pas été relancés à la clôture.
+- Dépendances : aucune nouvelle dépendance npm, `package.json` et le lockfile non modifiés ; `npm audit` non lancé.
+- CI : pas encore exécutée au moment de l'archivage (la PR est créée ensuite).
+- Revue de branche par un agent indépendant : non faite ; relecture par l'IA dev et revue PM seulement.
+
 ### Contexte
 
 La barre prévu / réel est le composant unique retenu pour l'en-tête, la carte prévu / réel et la carte Revenus du
