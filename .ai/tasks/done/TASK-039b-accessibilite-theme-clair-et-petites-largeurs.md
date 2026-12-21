@@ -5,6 +5,38 @@ Plan : requis — le plan propose les valeurs (points 2, 3 et 4) et les mesures 
 implémentation.
 Branche : `fix/TASK-039b-accessibilite-theme-clair`, depuis `main` **après la fusion de TASK-039a**.
 
+### Suivi de livraison — 2026-12-21
+
+- Commits : `8e28bda` (spec et plan), `6247816` (points 1, 2 et 4), `e1ada6a` (point 3), `acb2ae0` (point 6), `854516d`
+  (point 7), `7be5d62` (points 8 à 10), `1564f0a` (point 11), `b5bacfe` (résultats de vérification), puis le commit
+  d'archivage `docs: archive TASK-039b spec`.
+- Revue PM du plan : validé avec les décisions D1 à D11. D9 modifiée (libellés courts sous 360px seulement) et
+  « Aujourd'hui » tranché par la mesure.
+- Revue PM de la branche : validée, aucune correction demandée.
+- Validation : l'utilisateur a transmis la revue PM avec la consigne de clôturer. Aucune revue d'usage rapportée.
+- Écarts avec la spec :
+  - La navigation latérale n'avait pas d'icônes : elles sont ajoutées (composant partagé `NavIcon`).
+  - U+202F n'existe pas dans Plus Jakarta Sans : il reprend le glyphe de U+00A0, sans nouveau sous-ensemble ; la
+    commande notée au § 5.1 est celle de cet ajout.
+  - Le thème sombre change sur les points validés : libellé actif, bordure de champ (dont la saisie du prévu), survol
+    de « Déconnecter », pastille « Ajusté manuellement ».
+  - Hors liste de la spec : pastille « Ajusté manuellement » (D11), même défaut de contraste que la navigation.
+  - Sous 360px, l'emplacement de l'avatar a une largeur nulle et garde sa hauteur.
+  - `--color-warn` clair sur son fond atténué, sur `--surface-app` : 4,52:1, conforme mais sous la cible de 4,6:1 ;
+    inchangé.
+- Vérifications faites sur `1564f0a` : `npm run lint` réussi ; `npm run format:check` réussi ; `npx ng test --no-watch` :
+  784 tests sur 784 (40 fichiers) ; `npm run build` réussi avec des avertissements de budget (bundle initial 564 kB pour
+  500 kB, et cinq SCSS) ; `git diff --check` réussi. À la clôture, sur `b5bacfe` : `npm run format:check` et
+  `git diff --check` réussis.
+- Vérifications au navigateur (contrastes, mouvement réduit, police, petites largeurs en FR et EN) : résultats à la fin
+  du plan.
+- Limites : pas de captures « avant » du thème sombre ; les palettes autres que terracotta sont calculées (absentes du
+  code) ; revue finale faite par l'agent lui-même, sans relecteur indépendant.
+- Constaté, non corrigé : bouton d'ajout de Catégories sous 44px de haut entre 500 et 767px, déjà présent sur `main`
+  (lot 4) ; 2px entre le sélecteur de mois et l'emplacement de l'avatar à 360px (lot 5).
+- Dépendances : aucune ajoutée.
+- CI : non connue à la rédaction (elle s'exécute sur la PR).
+
 ### Contexte
 
 La création du design system dans Claude Design et les maquettes du Dashboard ont révélé des défauts dans l'application
