@@ -92,10 +92,21 @@
   display: none;
 }
 
+// Sous 768px, le libellé court n’apparaît qu’à partir de la largeur où il tient à côté du mois ;
+// en dessous, icône seule (le nom accessible vient d’aria-label).
 .today-text-short {
-  display: inline;
+  @media (min-width: 390px) {
+    display: inline;
+  }
 
   @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+// « Today » est plus long que « Auj. » : seuil plus haut en anglais.
+:host-context(:lang(en)) .today-text-short {
+  @media (min-width: 390px) and (max-width: 421px) {
     display: none;
   }
 }

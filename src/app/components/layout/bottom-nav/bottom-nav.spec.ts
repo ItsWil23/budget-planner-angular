@@ -42,7 +42,12 @@ describe('BottomNav', () => {
                   settings: 'Paramètres',
                 },
               },
-              bottomNav: { label: 'Navigation principale', budget: 'Budget' },
+              bottomNav: {
+                label: 'Navigation principale',
+                budget: 'Budget',
+                home: 'Accueil',
+                settings: 'Réglages',
+              },
             },
             en: {
               sidebar: {
@@ -54,7 +59,12 @@ describe('BottomNav', () => {
                   settings: 'Settings',
                 },
               },
-              bottomNav: { label: 'Main navigation', budget: 'Budget' },
+              bottomNav: {
+                label: 'Main navigation',
+                budget: 'Budget',
+                home: 'Home',
+                settings: 'Settings',
+              },
             },
           },
           translocoConfig: { availableLangs: ['fr', 'en'], defaultLang: 'fr' },
@@ -112,7 +122,7 @@ describe('BottomNav', () => {
 
   it('should render an icon in every link', () => {
     links().forEach((link) => {
-      expect(link.querySelector('svg.bottom-nav-icon')).toBeTruthy();
+      expect(link.querySelector('app-nav-icon svg')).toBeTruthy();
     });
   });
 
@@ -124,5 +134,78 @@ describe('BottomNav', () => {
     expect(current.length).toBe(1);
     expect(current[0].getAttribute('href')).toBe('/transactions');
     expect(current[0].classList.contains('active')).toBe(true);
+  });
+
+  describe('labels by viewport width', () => {
+    let width: number;
+    let listeners: (() => void)[];
+    let originalMatchMedia: PropertyDescriptor | undefined;
+
+    beforeEach(() => {
+      listeners = [];
+      originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: (query: string) => {
+          const minWidth = Number(/min-width:\s*(\d+)px/.exec(query)?.[1]);
+          return {
+            get matches(): boolean {
+              return width >= minWidth;
+            },
+            media: query,
+            addEventListener: (_: string, listener: () => void): void => {
+              listeners.push(listener);
+            },
+            removeEventListener: (): void => undefined,
+          };
+        },
+      });
+    });
+
+    afterEach(() => {
+      if (originalMatchMedia) {
+        Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+      } else {
+        Reflect.deleteProperty(window, 'matchMedia');
+      }
+    });
+
+    async function renderAt(viewportWidth: number, lang: 'fr' | 'en'): Promise<void> {
+      width = viewportWidth;
+      transloco.setActiveLang(lang);
+      fixture.destroy();
+      fixture = TestBed.createComponent(BottomNav);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('should use the full labels at 375px, in French and in English', async () => {
+      await renderAt(375, 'fr');
+      expect(labels()).toEqual(['Dashboard', 'Budget', 'Transactions', 'Catégories', 'Paramètres']);
+
+      await renderAt(375, 'en');
+      expect(labels()).toEqual(['Dashboard', 'Budget', 'Transactions', 'Categories', 'Settings']);
+    });
+
+    it('should use the compact labels at 320px, in French and in English', async () => {
+      await renderAt(320, 'fr');
+      expect(labels()).toEqual(['Accueil', 'Budget', 'Transactions', 'Catégories', 'Réglages']);
+
+      await renderAt(320, 'en');
+      expect(labels()).toEqual(['Home', 'Budget', 'Transactions', 'Categories', 'Settings']);
+    });
+
+    it('should update the labels when the viewport crosses 360px', async () => {
+      await renderAt(360, 'fr');
+      expect(labels()[0]).toBe('Dashboard');
+
+      width = 359;
+      listeners.forEach((listener) => listener());
+      fixture.detectChanges();
+
+      expect(labels()[0]).toBe('Accueil');
+    });
   });
 });

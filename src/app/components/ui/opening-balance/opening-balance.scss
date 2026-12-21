@@ -86,6 +86,11 @@
   color: var(--color-text);
 }
 
+.opening-input,
+.opening-sign {
+  border-color: var(--border-field);
+}
+
 .opening-input {
   flex: 1 1 auto;
   min-width: 0;
@@ -137,7 +142,7 @@
 .opening-badge-manual {
   border-color: transparent;
   background-color: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--text-primary);
 }
 
 .opening-actions {

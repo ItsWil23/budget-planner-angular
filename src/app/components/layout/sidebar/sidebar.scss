@@ -137,7 +137,9 @@
 }
 
 .sidebar-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   padding-inline: var(--spacing-md);
   padding-block: var(--spacing-sm);
   border-radius: var(--radius-sm);
@@ -151,9 +153,14 @@
     background-color: var(--color-surface-hover);
   }
 
+  // Libellé en couleur de texte (contraste) : l’accent reste porté par le fond et l’icône.
   &.active {
     background: var(--color-accent-soft);
-    color: var(--color-accent);
+    color: var(--text-primary);
+
+    app-nav-icon {
+      color: var(--color-accent);
+    }
   }
 }
 
@@ -186,6 +193,6 @@
 
   &:hover {
     background: var(--color-danger-hover);
-    color: var(--color-text-inverted);
+    color: var(--color-surface);
   }
 }
