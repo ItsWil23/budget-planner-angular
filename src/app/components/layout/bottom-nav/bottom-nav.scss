@@ -70,17 +70,6 @@
   }
 }
 
-.bottom-nav-icon {
-  flex-shrink: 0;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--size-icon-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .bottom-nav-label {
   max-width: 100%;
   overflow: hidden;

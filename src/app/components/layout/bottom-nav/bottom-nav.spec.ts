@@ -112,7 +112,7 @@ describe('BottomNav', () => {
 
   it('should render an icon in every link', () => {
     links().forEach((link) => {
-      expect(link.querySelector('svg.bottom-nav-icon')).toBeTruthy();
+      expect(link.querySelector('app-nav-icon svg')).toBeTruthy();
     });
   });
 

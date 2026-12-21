@@ -67,4 +67,15 @@ describe('Sidebar', () => {
     const links = fixture.nativeElement.querySelectorAll('.sidebar-item');
     expect(links.length).toBe(NAV_ITEMS.length);
   });
+
+  it('should render a decorative icon in every navigation link', () => {
+    const links = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.sidebar-nav-list .sidebar-item'),
+    );
+
+    expect(links.length).toBe(NAV_ITEMS.length);
+    links.forEach((link) => {
+      expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    });
+  });
 });

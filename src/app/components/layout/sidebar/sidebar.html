@@ -23,7 +23,8 @@
               [routerLink]="item.path"
               (click)="closeSidebar()"
             >
-              {{ item.labelKey | transloco }}
+              <app-nav-icon [name]="item.icon" />
+              <span>{{ item.labelKey | transloco }}</span>
             </a>
           </li>
         }

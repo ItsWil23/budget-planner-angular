@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.nav-icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
