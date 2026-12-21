@@ -4,7 +4,7 @@
 > [`.ai/product-vision.md`](./.ai/product-vision.md) § 11. Aucune couleur, taille ou espacement ne doit être écrit
 > en dur dans un composant : tout passe par les tokens de ce document.
 > Exploration visuelle : [`.ai/design/palettes.html`](./.ai/design/palettes.html), [`.ai/design/fonts.html`](./.ai/design/fonts.html).
-> Dernière mise à jour : 2026-11-16
+> Dernière mise à jour : 2026-12-21
 
 ---
 
@@ -66,7 +66,65 @@ toutes les pages, y compris Budget Mensuel (une île peut contenir une table ent
 ### Cas de l'en-tête du Dashboard
 
 Le chiffre héros (`hero`) est **fixe, jamais réarrangeable**, même en v3.1 quand le reste du Dashboard devient une
-grille de widgets. Sert de repère constant.
+grille de widgets. Sert de repère constant. Règles d'affichage : § 2.1.
+
+### 2.1 Dashboard — règles d'affichage
+
+- **En-tête (équation de tableur)** : Dépenses prévues · − Dépenses réelles · − Réservé aux charges fixes · = Reste à
+  dépenser, en colonne de tableur (montants alignés à droite, chiffres tabulaires, trait avant le résultat) ; seul le
+  résultat en chiffre héros. Une charge fixe payée moins cher que prévu garde son écart réservé jusqu'à la fin du
+  mois (règle MVP). La ligne « Réservé aux charges fixes » s'affiche dès que le mois compte une catégorie fixe, même
+  à 0 € ; absente pour un mois sans charge fixe et pour un mois passé. L'épargne a sa propre ligne
+  (« Épargné X / Y ») ; « Disponible réel » en secondaire, sous-titré « Trésorerie d'après vos saisies ».
+- **Libellés du résultat** : intitulés de ligne, sans préposition ni deux-points : « Reste à dépenser »,
+  « Dépassement » (mois en cours), « Non dépensé » / « Dépassement » (mois terminé) ; EN « Left to spend »,
+  « Over budget », « Unspent ». « Dépassement » en rouge, sans icône. **Position** : sous 768px, toujours au-dessus du
+  montant, sur une ligne, 8px d'écart, montant aligné à droite ; en desktop, toujours à côté, même ligne de base.
+  Jamais selon le montant.
+- **États de l'en-tête** : non préparé (invitation vers le Budget Mensuel, sans pilules), en cours (« jour N sur M »
+  en texte, sans repère de rythme), terminé (bilan prévu − réel, sans réserve ; « terminé » et non « clôturé »), futur
+  (traité comme le mois courant, réserve comprise). Libellés exacts : ceux de la maquette de référence, repris dans
+  les specs des widgets.
+- **Barre globale** : compare l'**engagé** (réel + réservé) au prévu ; « N % engagé » si le mois a une charge fixe,
+  sinon et pour un mois passé « N % du prévu ». Statut écrit sous la barre, sans icône ; en dépassement, seulement le
+  pourcentage.
+- **Dérapages** : une ligne de texte sous la barre, seule icône d'alerte de l'en-tête ; pilules cliquables (44px),
+  triées par montant de dépassement décroissant. Dérapage d'une ligne = engagé > prévu, montant = engagé − prévu.
+  Sans dérapage : « Aucune famille / catégorie dépassée » avec coche verte (les signaux positifs gardent leur coche).
+- **Carte prévu / réel** : 6 lignes au maximum puis « + N autres » ; les lignes en dérapage toujours affichées. Tri :
+  dérapages (montant décroissant), puis lignes courantes et familles mixtes par pourcentage décroissant, puis lignes
+  fixes par prévu décroissant ; à égalité, prévu le plus élevé d'abord ; ligne sans prévu ni réel absente. Mois passé :
+  tri sur le total. « Réel / prévu » toujours en texte ; statut en texte (et icône pour un dépassement ou « proche »).
+- **Statuts d'affichage d'une ligne** (tableau ci-dessous ; le statut métier `under` / `on-track` / `over` de
+  `domain-model.md` § 3 ne change pas).
+- **Niveau affiché** : moins de 4 familles de dépense (non archivées, avec au moins une catégorie, quel que soit le
+  mois) → catégories, sinon familles. Le même niveau pour la carte, le donut, les pilules et les libellés (« Dépenses
+  par famille / par catégorie », EN « Spending by group / by category »).
+- **Donut** : dépenses réelles seulement, 6 parts au plus (5 + « Autres »), total au centre ; légende en vrai tableau
+  (en-têtes 12px, casse normale) dont les lignes sont des boutons ; interaction par la légende, jamais au survol seul.
+  Sous-titre selon le niveau : « Dépenses réelles · sélectionnez une famille / une catégorie pour la repérer dans le
+  graphique ».
+- **Pastilles** : sur le Dashboard, colorées seulement pour les lignes de dépense (lien avec le donut et la carte) ;
+  transactions de revenu et d'épargne en pastille neutre en contour (cercle gris vide). Mode familles : couleur de la
+  famille ; mode catégories : palette attribuée dans un ordre stable (ordre des familles, puis des catégories), jamais
+  selon le montant. Les autres écrans gardent la couleur de la famille.
+- **Composition** : 5 îles au plus, jamais une île dans une île, tailles variées ; une seule carte KPI (Revenus) ;
+  aucune icône décorative dans les titres. Desktop : en-tête pleine largeur en deux colonnes (équation et barre à
+  gauche ; dérapages, épargne, disponible à droite), puis deux colonnes inégales (carte prévu / réel à gauche ;
+  Revenus, donut, transactions à droite), colonnes 1,55 / 1. Largeur de la navigation : **16rem**, celle du code
+  livré (décision du 2026-12-21 ; les 232px de la maquette ne sont pas retenus).
+
+| Situation | Affichage |
+|---|---|
+| Ligne courante jusqu'à 80 % inclus | vert, « Reste X € » (Reste = prévu − engagé) |
+| Ligne courante de plus de 80 % à moins de 100 % | ambre, « Proche de la limite · reste X € » |
+| Exactement 100 % | gris neutre, « Prévu atteint » |
+| Engagé > prévu | rouge + icône, « Dépassé de X € » |
+| Réel sans prévu, mois préparé | rouge + icône, sans barre, « Hors budget · X € » |
+| Réel sans prévu, mois non préparé | neutre, sans barre ni icône, « Non prévu » |
+| Catégorie fixe ou famille entièrement fixe | jamais d'ambre ni de vert : « Réservé · X € » ou « Prévu atteint », rouge seulement en dérapage |
+| Famille mixte | rouge si dérapage ; sinon statut calculé sur sa seule part non fixe ; part non fixe sans prévu ni réel (mois courant ou futur) : traitée comme entièrement fixe |
+| Mois terminé | statut sur le total : « Dans le budget » (vert, « · non dépensé X € » si moins que prévu) ou dépassement ; jamais d'ambre |
 
 ## 3. Fond — mesh gradient organique
 
@@ -115,7 +173,7 @@ changement de mois. Voir `product-vision.md` § 14 — à reconsidérer une fois
 |---|---|---|
 | **Nature** | revenu / dépense / épargne | Revenu = `--color-income`, signé « + ». Dépense = `--text-primary` (couleur de texte par défaut), signée « − ». Épargne = `--text-primary` comme une dépense, signée « − » en transaction ; ses barres de progression suivent le sens favorable inversé, comme les revenus (au-dessus du prévu : favorable). **Aucun token `expense` ni `saving`.** |
 | **Santé budgétaire** | sous le budget / proche / dépassé | Seul axe qui emploie vert / ambre / rouge : `--color-ok`, `--color-warn`, `--color-over` |
-| **Identité de famille** | quelle famille | Palette catégorielle (`Family.color`), pastilles et graphiques uniquement |
+| **Identité de famille** | quelle famille | Palette catégorielle (`Family.color`), pastilles et graphiques uniquement ; sur le Dashboard, attribution selon le § 2.1 |
 
 Les signes `+` / `−` ne sont pas décoratifs : ils garantissent que l'information n'est jamais portée par la couleur
 seule (WCAG 1.4.1). Une dépense n'est pas une mauvaise nouvelle — payer son loyer dans l'enveloppe prévue est une
@@ -167,8 +225,9 @@ vient exclusivement de la luminance et de la bordure.
 
 Le contraste des tokens clairs sur `--surface-card: #ffffff` est ≥ 4.5:1 pour les couleurs de texte :
 `--color-income` / `--color-ok` 5.02:1, `--color-over` 5.02:1, `--color-warn` 5.34:1. Les tokens sémantiques
-varient selon le thème, mais restent invariants quelle que soit la palette. `--color-warn` représente le statut
-`on-track` (80–100 % ; `domain-model.md` § 3) et a été validé visuellement en thème clair et sombre le 2026-11-03.
+varient selon le thème, mais restent invariants quelle que soit la palette. `--color-warn` représente le statut métier
+`on-track` (plus de 80 % et jusqu'à 100 % inclus ; `domain-model.md` § 3) et a été validé visuellement en thème clair
+et sombre le 2026-11-03. Les statuts d'affichage, où 100 % exactement est en gris neutre, sont au § 2.1.
 
 ### 4.4 Palettes — choix utilisateur
 
@@ -268,9 +327,32 @@ Règles non négociables :
 ### 4.5 Palette catégorielle
 
 Couleurs distinctes pour les pastilles de famille et les graphiques (donut, légendes), indépendantes de la palette
-d'interface. Valeurs provisoires (maquette) : `#7aa2f7`, `#e0af68`, `#bb9af7` — **liste à étendre** (8–10 teintes)
-avant l'implémentation de l'écran Catégories, garantissant un contraste suffisant sur `--surface-card` dans les deux
-thèmes.
+d'interface et du thème. Les 10 teintes, dans l'ordre d'attribution :
+
+| Ordre | Teinte | Valeur |
+|---|---|---|
+| 1 | Olive | `#869225` |
+| 2 | Cyan | `#1a99ae` |
+| 3 | Violet | `#8063cf` |
+| 4 | Rose | `#c26289` |
+| 5 | Pervenche | `#6e82d7` |
+| 6 | Sarcelle | `#0f8d81` |
+| 7 | Magenta | `#bc51a6` |
+| 8 | Bleu | `#4083db` |
+| 9 | Orchidée | `#a66dc5` |
+| 10 | Ardoise | `#65859b` |
+
+« Autres » : `#6e6e6e`, hachuré à 45° avec la couleur de la carte.
+
+Les 10 teintes et « Autres » sont à ≥ 3:1 sur `--surface-card`, dans les deux thèmes et les cinq palettes (mesure du
+2026-12-21).
+
+Limites connues :
+
+- Rose et Sarcelle proches du gris en deutéranopie / protanopie (d'où le hachuré de « Autres » et la légende en
+  tableau).
+- Olive à surveiller près du vert en thème clair.
+- En thème clair, Cyan (3.38:1) et Olive (3.41:1) sont juste au-dessus du seuil.
 
 ### 4.6 Overlay (voile derrière tiroir et modale)
 
@@ -333,13 +415,14 @@ thèmes.
 | `--num-body` | 14px | 500 | Montants dans une liste (transactions) |
 | `--num-emphasis` | 19px | 500 | Montants de carte KPI |
 | `--num-hero` | 42px | **400** (jamais gras) | Chiffre héros du Dashboard uniquement |
+| `--num-hero-compact` | 38px | 400 | Chiffre héros sous 360px de large |
 
 Règle : les chiffres tabulaires garantissent l'alignement en colonne quel que soit le contenu — indispensable dans
 un produit qui compare sans cesse deux totaux.
 
 ### 5.4 Discipline d'extension
 
-Ces deux échelles (9 tailles au total) couvrent tous les écrans identifiés à ce jour. Un nouveau rôle ne s'ajoute que
+Ces deux échelles (10 tailles au total) couvrent tous les écrans identifiés à ce jour. Un nouveau rôle ne s'ajoute que
 si aucun token existant ne convient — jamais une taille en dur pour un seul composant.
 
 ## 6. Espacement, rayons, bordures
@@ -419,11 +502,11 @@ Toujours désactivé/réduit sous `prefers-reduced-motion: reduce`.
 | **Bouton primaire** | Fond `--color-accent`, texte contrastant garanti par palette. `--radius-sm`. |
 | **Bouton secondaire** | Bordure `--border`, fond transparent, texte `--text-primary`. |
 | **Champ de formulaire** | `font: inherit`, `margin: 0` avant tout dimensionnement en `em` (piège déjà rencontré). Label toujours visible, jamais uniquement un placeholder. |
-| **Table** (Budget Mensuel, Transactions) | Une seule île contenante ; les lignes ne sont pas elles-mêmes des îles séparées (sinon la page devient interminable — décision `product-vision.md` § 9). |
+| **Table** (Budget Mensuel, Transactions, légende du donut) | Une seule île contenante par table ; les lignes ne sont pas elles-mêmes des îles séparées (sinon la page devient interminable — décision `product-vision.md` § 9). La légende du donut est un vrai tableau (§ 2.1). |
 | **Modale** | Contenu projeté détruit/recréé à l'ouverture (déjà acquis en phase A). Fermeture : bouton ×, backdrop, touche Échap. Piège de focus obligatoire. Voile : `--overlay-scrim` (§ 4.6). |
 | **Menu de compte** (avatar, topbar) | Un vrai composant accessible : Échap pour fermer, piège de focus, navigation clavier — jamais un `<div>` conditionnel simple. |
-| **Barre de progression prévu/réel** | Couleur pilotée par le statut (§ 4.3 / `domain-model.md` § 3 : `under` / `on-track` / `over`), jamais par la famille. |
-| **Pastille de famille** | Couleur de `Family.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. |
+| **Barre prévu / réel** | Réel en plein ; part réservée aux charges fixes en hachuré de la couleur du statut de la ligne (vert, ambre, rouge ; gris sur une ligne fixe) ; trait vertical au prévu ; en dépassement, l'échelle s'étend jusqu'au réel et le trait recule ; couleur pilotée par le statut d'affichage (§ 2.1), jamais par la famille ; montants toujours écrits en texte à côté. Composant unique, appelé à remplacer la barre actuelle du Budget Mensuel (tâche dédiée). |
+| **Pastille de famille** | Couleur de `Family.color` (palette catégorielle, § 4.5), jamais une couleur sémantique. Sur le Dashboard, règles du § 2.1. |
 
 ## 11. Icônes
 
@@ -432,7 +515,7 @@ Traits fins (style *line icons*, ex. Lucide/Feather), `stroke-width` cohérent, 
 
 ## 12. Ce que ce document ne couvre pas encore
 
-- Palette catégorielle complète (8–10 teintes) — à produire avant la reprise de l'écran Catégories.
+- Couleur au-delà de 10 catégories affichées (§ 2.1, § 4.5) — à trancher dans la spec de la carte prévu / réel.
 - Composants avancés du Dashboard v3.1 (catalogue de widgets, drag & drop) — hors périmètre tant que le Dashboard
   fixe n'est pas livré.
 - Design de la landing page (hors application connectée) — patterns déjà actés dans le journal `.ai/archive/refonte-angular.md`
