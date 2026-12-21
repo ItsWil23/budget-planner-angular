@@ -166,7 +166,9 @@
   },
   "bottomNav": {
     "label": "Main navigation",
-    "budget": "Budget"
+    "budget": "Budget",
+    "home": "Home",
+    "settings": "Settings"
   },
   "dashboard": {
     "title": "Dashboard"

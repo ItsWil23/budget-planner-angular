@@ -96,6 +96,14 @@ describe('MonthSelector', () => {
     expect(button('.today-button')).toBeTruthy();
   });
 
+  it('should keep "Today" as the accessible name of the today button in English', () => {
+    transloco.setActiveLang('en');
+    monthContext.shiftMonth(1);
+    fixture.detectChanges();
+
+    expect(button('.today-button')?.getAttribute('aria-label')).toBe('Today');
+  });
+
   it('should move to the next month when the next button is clicked', () => {
     monthContext.setMonth('2026-10');
     fixture.detectChanges();

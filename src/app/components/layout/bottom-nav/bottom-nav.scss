@@ -3,9 +3,13 @@
 :host {
   display: block;
   position: fixed;
-  inset-inline: var(--space-md);
+  inset-inline: var(--space-xs);
   bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
   z-index: 20;
+
+  @media (min-width: 360px) {
+    inset-inline: var(--space-md);
+  }
 
   @media (min-width: 768px) {
     display: none;
@@ -21,7 +25,8 @@
 
 .bottom-nav-list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  // Colonnes ajustées au libellé : des colonnes égales tronqueraient les plus longs.
+  grid-template-columns: repeat(5, minmax(var(--size-touch-min), auto));
   height: 100%;
   margin: 0;
   padding: 0;
