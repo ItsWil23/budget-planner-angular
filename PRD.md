@@ -8,7 +8,7 @@
 ## Product overview
 
 **Budget Planner** — le template Excel de budget mensuel, rendu vivant. L'utilisateur construit un budget
-prévisionnel par famille en début de mois, saisit ses transactions réelles au fil de l'eau, et voit l'écart
+prévisionnel par catégorie en début de mois, saisit ses transactions réelles au fil de l'eau, et voit l'écart
 prévu/réel en continu — au lieu de le calculer à la main en fin de mois.
 
 ## Problem
@@ -31,7 +31,7 @@ temps qu'ouvrir l'application.
 
 - Authentification (email + mot de passe, OAuth Google en option)
 - Gestion des familles et des catégories personnalisées
-- **Budget Mensuel** : construction du prévisionnel par famille, suivi de l'écart prévu/réel (écran cœur du
+- **Budget Mensuel** : construction du prévisionnel par catégorie, suivi de l'écart prévu/réel (écran cœur du
   produit, à construire en priorité)
 - Saisie et gestion des transactions réelles (famille + catégorie obligatoires)
 - Dépenses récurrentes alimentant le prévisionnel (jamais le réel)

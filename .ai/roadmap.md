@@ -219,6 +219,8 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 - Token CSS manquant `--color-accent-surface` (anneau de focus invisible) à définir ou remplacer avant le restyle.
 - Édition en ligne d'une catégorie à aligner sur la convention de TASK-013 : Entrée enregistre ; Échap et sortie
   du champ annulent (aujourd'hui, Échap et la sortie du champ enregistrent ; constaté en TASK-034).
+- Page Catégories à 320px : cartes rognées à droite et boutons de suppression hors écran
+  (défaut constaté pendant TASK-041, déjà présent avant).
 
 ## 8. Lot 5 — Paramètres
 

@@ -9,7 +9,7 @@
 
 **Budget Planner, c'est le template Excel de budget mensuel, rendu vivant.**
 
-L'utilisateur construit son budget prévisionnel en début de mois (famille par famille, semi-automatiquement grâce aux récurrences), puis le budget réel se construit tout seul au fil de ses saisies. L'écart prévu / réel est visible en permanence — au lieu d'être calculé à la main le 31 du mois.
+L'utilisateur construit son budget prévisionnel en début de mois (catégorie par catégorie, semi-automatiquement grâce aux récurrences), puis le budget réel se construit tout seul au fil de ses saisies. L'écart prévu / réel est visible en permanence — au lieu d'être calculé à la main le 31 du mois.
 
 ## 2. Le problème
 

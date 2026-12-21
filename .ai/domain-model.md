@@ -11,7 +11,7 @@ Le produit repose sur **deux objets distincts qui se comparent** :
 
 ```
 BUDGET PRÉVU                          BUDGET RÉEL
-BudgetLine (par famille)      <-->    Transaction (saisies utilisateur)
+BudgetLine (par catégorie)    <-->    Transaction (saisies utilisateur)
 alimenté semi-auto                    saisi manuellement, jamais généré
 par les RecurringRule
 ```
