@@ -33,6 +33,7 @@ Vocabulaire (décision du 2026-12-15) : la **Famille** (`Family`) est le niveau 
 
 ```ts
 type FamilyType = 'income' | 'expense' | 'saving';
+type CategoryRegularity = 'fixed' | 'everyday' | 'occasional';
 
 interface Family {
   id: string;
@@ -48,8 +49,18 @@ interface Category {
   familyId: string;
   label: string;
   archived?: boolean;
+  regularity?: CategoryRegularity;   // absent = 'everyday'
 }
 ```
+
+**Régularité** (décision du 2026-12-15) : chaque catégorie de dépense porte une régularité. Ses valeurs techniques sont
+indépendantes des libellés affichés.
+
+- Une valeur absente vaut `everyday`. Cette règle vit à un seul endroit, une fonction pure.
+- Elle n'a d'effet que si la famille est de type `expense` ; elle est ignorée pour `income` et `saving`. Si le type d'une
+  famille change, la valeur stockée est conservée.
+- Elle sert aux calculs (§ 3), jamais au rangement.
+- Elle est indépendante des `RecurringRule` : une récurrence pré-remplit le prévu, elle ne rend pas une catégorie fixe.
 
 **Décision** : on conserve deux entités distinctes plutôt que l'auto-référence `parent_id` du schéma v2. Plus explicite, plus simple à typer, et la v2 avait de toute façon les deux mécanismes en parallèle (redondance à ne pas reproduire).
 
@@ -196,7 +207,8 @@ montantNonAlloue  = revenusPrevus - depensesPrevues - epargnePrevue   // bandeau
 soldeClotureReel  = openingBalanceCents + revenusReels  - depensesReelles  - epargneReelle
 soldeCloturePrevu = openingBalanceCents + revenusPrevus - depensesPrevues - epargnePrevue
 
-resteADepenser    = depensesPrevues - depensesReelles   // « ce qu'il me reste dans mon budget » ; exclut l'épargne
+reserveChargesFixes(m) = Σ max(prévu − réel, 0) sur les catégories fixes des familles de dépense ; 0 si m est passé
+resteADepenser         = depensesPrevues − depensesReelles − reserveChargesFixes
 disponibleReel    = soldeClotureReel                    // « ce que j'ai réellement en poche »
 
 // Niveau catégorie (BudgetLine) — granularité de saisie
@@ -209,6 +221,10 @@ reelFamille(f)      = Σ Transaction où familyId = f.id
 ecartFamille(f)     = reelFamille(f) - prevuFamille(f)
 tauxFamille(f)      = reelFamille(f) / prevuFamille(f)
 ```
+
+**Engagé** d'une catégorie, d'une famille ou d'un mois = réel + réservé aux charges fixes.
+
+Dans le mois courant, une charge fixe payée moins cher que prévu garde son économie réservée jusqu'à la fin du mois.
 
 > **Décision** : la v1 appelait « reste à vivre » la formule `revenus - dépenses réelles`, ce qui mélangeait deux notions. On distingue désormais **reste à dépenser** (budget restant) et **disponible réel** (trésorerie).
 > **`resteADepenser` est le chiffre héros du Dashboard** — c'est le seul des deux sur lequel l'utilisateur peut encore agir. `disponibleReel` est affiché en indicateur secondaire.
