@@ -184,3 +184,12 @@ body {
 button {
   cursor: pointer;
 }
+
+/* ===== Mouvement réduit : aucune transition, quel que soit le composant (DESIGN_SYSTEM § 9) ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
