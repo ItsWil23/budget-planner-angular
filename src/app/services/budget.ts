@@ -1,7 +1,7 @@
 import { computed, Injectable, signal, inject } from '@angular/core';
 import { BudgetLine } from '../models/budget-line';
 import { BudgetMonth, OpenMonthResult } from '../models/budget-month';
-import { FamilyType } from '../models/category';
+import { FamilyType, getCategoryRegularity } from '../models/category';
 import { BudgetLineStatus, getBudgetLineStatus } from '../models/budget-status';
 import { RecurringRuleSuppression } from '../models/recurring-rule-suppression';
 import {
@@ -306,6 +306,8 @@ export class BudgetService {
       .transactions()
       .filter((transaction) => transaction.monthKey === monthKey);
     const categories = this.categoryService.categories();
+    // Un mois passé ne réserve plus rien : ses charges fixes ne sont plus à payer.
+    const isPastMonth = monthKey < this.monthContextService.systemMonthKey;
 
     const families = this.categoryService.families().map((family): BudgetFamilySummary => {
       const familyLines = monthLines.filter((line) => line.familyId === family.id);
@@ -324,22 +326,34 @@ export class BudgetService {
             familyTransactions.filter((transaction) => transaction.categoryId === category.id),
             (transaction) => transaction.amountCents,
           );
+          const isFixed = family.type === 'expense' && getCategoryRegularity(category) === 'fixed';
           return {
             familyId: family.id,
             categoryId: category.id,
             familyType: family.type,
             ...buildFigures(plannedAmountCents, actualAmountCents),
+            reservedFixedCents:
+              isFixed && !isPastMonth ? Math.max(plannedAmountCents - actualAmountCents, 0) : 0,
+            isFixed,
           };
         });
+
+      const plannedAmountCents = sumBy(familyLines, (line) => line.plannedAmountCents);
+      const actualAmountCents = sumBy(familyTransactions, (transaction) => transaction.amountCents);
+      const fixedCategories = categorySummaries.filter((category) => category.isFixed);
 
       return {
         familyId: family.id,
         familyType: family.type,
-        ...buildFigures(
-          sumBy(familyLines, (line) => line.plannedAmountCents),
-          sumBy(familyTransactions, (transaction) => transaction.amountCents),
-        ),
+        ...buildFigures(plannedAmountCents, actualAmountCents),
         categories: categorySummaries,
+        reservedFixedCents: sumBy(categorySummaries, (category) => category.reservedFixedCents),
+        nonFixedPlannedCents:
+          plannedAmountCents - sumBy(fixedCategories, (category) => category.plannedAmountCents),
+        nonFixedActualCents:
+          actualAmountCents - sumBy(fixedCategories, (category) => category.actualAmountCents),
+        isFullyFixed:
+          categorySummaries.length > 0 && fixedCategories.length === categorySummaries.length,
       };
     });
 
@@ -355,6 +369,8 @@ export class BudgetService {
     } = plannedByType;
 
     const openingBalanceCents = this.openingCentsFor(monthKey);
+    const expenseActualCents = this.actualTotalsByMonthKey().get(monthKey)?.expenseCents ?? 0;
+    const reservedFixedCents = sumBy(families, (family) => family.reservedFixedCents);
 
     return {
       monthKey,
@@ -362,6 +378,10 @@ export class BudgetService {
       incomePlannedCents,
       expensePlannedCents,
       savingPlannedCents,
+      expenseActualCents,
+      reservedFixedCents,
+      // Dans cet ordre : la réserve ne dépasse jamais le prévu, le résultat intermédiaire reste donc exact.
+      remainingToSpendCents: expensePlannedCents - reservedFixedCents - expenseActualCents,
       // Soustraction à trois termes en nombres, non bornée en BigInt contrairement à la clôture budgétée :
       // chaque total prévu est déjà borné à Number.MAX_SAFE_INTEGER, et le seuil théorique de perte de
       // précision de cette différence est hors de tout usage réel (décision PM, TASK-038a).

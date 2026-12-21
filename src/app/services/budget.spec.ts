@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetMonth } from '../models/budget-month';
+import { CategoryRegularity } from '../models/category';
 import { RecurringRule } from '../models/recurring-rule';
 import {
   BudgetFamilySummary,
@@ -16,7 +17,7 @@ import { CategoryService } from './category';
 import { MonthContextService } from './month-context';
 import { RecurringRuleService } from './recurring-rule';
 import { TransactionService } from './transaction';
-import { TransactionInput } from '../models/transactions';
+import { Transaction, TransactionInput } from '../models/transactions';
 
 describe('Budget Service', () => {
   let service: BudgetService;
@@ -845,6 +846,10 @@ describe('Budget Service', () => {
         consumptionRate: undefined,
         status: undefined,
         categories: [],
+        reservedFixedCents: 0,
+        nonFixedPlannedCents: 0,
+        nonFixedActualCents: 0,
+        isFullyFixed: false,
       });
     });
 
@@ -1572,6 +1577,192 @@ describe('Budget Service', () => {
         expect(summary.budgetedClosingBalanceCents).toBe(59999);
         expect(summary.actualClosingBalanceCents).toBe(184358);
       });
+    });
+  });
+});
+
+describe('Budget Service — régularité et reste à dépenser', () => {
+  const CURRENT = '2027-03';
+  const PAST = '2027-02';
+
+  let service: BudgetService;
+  let categoryService: CategoryService;
+  let transactionService: TransactionService;
+  let monthContext: MonthContextService;
+
+  beforeEach(() => {
+    // Date figée avant la première injection : MonthContextService la lit une seule fois, à sa construction.
+    // Aucun mock de transaction n'existe en 2027 : les réels sont ceux que chaque test ajoute.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 2, 15));
+    categoryService = TestBed.inject(CategoryService);
+    transactionService = TestBed.inject(TransactionService);
+    monthContext = TestBed.inject(MonthContextService);
+    service = TestBed.inject(BudgetService);
+    monthContext.setMonth(CURRENT);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const findCategory = (categoryId: string): BudgetCategorySummary => {
+    const category = service
+      .monthSummary()
+      .families.flatMap((family) => family.categories)
+      .find((item) => item.categoryId === categoryId);
+    if (!category) {
+      throw new Error(`Missing category ${categoryId}`);
+    }
+    return category;
+  };
+
+  const addCategory = (id: string, familyId: string, regularity?: CategoryRegularity): void => {
+    categoryService.addCategory({ id, name: id, familyId, icon: '', regularity });
+  };
+
+  const plan = (categoryId: string, amountCents: number, monthKey = CURRENT): void => {
+    service.setPlannedAmount(monthKey, categoryId, amountCents);
+  };
+
+  const pay = (categoryId: string, amountCents: number, monthKey = CURRENT): Transaction => {
+    const category = categoryService.categories().find((item) => item.id === categoryId);
+    if (!category) {
+      throw new Error(`Missing category ${categoryId}`);
+    }
+    return transactionService.add({
+      label: 'Test',
+      familyId: category.familyId,
+      categoryId,
+      date: `${monthKey}-10`,
+      amountCents,
+    });
+  };
+
+  it('contrôle le mois système, sans dépendre de la date d’exécution', () => {
+    expect(monthContext.systemMonthKey).toBe(CURRENT);
+  });
+
+  it('range Loyer, Internet et Électricité en charges fixes, pas Courses ni Carburant', () => {
+    expect(
+      ['cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6'].map((id) => findCategory(id).isFixed),
+    ).toEqual([true, true, true, false, false]);
+  });
+
+  describe('jeu de cas de référence : 1 400 € de dépenses prévues', () => {
+    const ALL_PAID = {
+      'cat-2': 75000,
+      'cat-4': 9500,
+      'cat-netflix': 1500,
+      'cat-5': 38000,
+      'cat-sorties': 12000,
+    };
+    const ELECTRICITY_60 = { ...ALL_PAID, 'cat-4': 6000 };
+    const NETFLIX_NEVER_ENTERED = {
+      'cat-2': 75000,
+      'cat-4': 9500,
+      'cat-5': 38000,
+      'cat-sorties': 12000,
+    };
+
+    const prepareMonth = (monthKey: string): void => {
+      service.openMonth(monthKey);
+      addCategory('cat-netflix', 'fam-2', 'fixed');
+      addCategory('cat-sorties', 'fam-3', 'everyday');
+      plan('cat-2', 75000, monthKey);
+      plan('cat-4', 8000, monthKey);
+      plan('cat-netflix', 1500, monthKey);
+      plan('cat-5', 40000, monthKey);
+      plan('cat-sorties', 15500, monthKey);
+    };
+
+    it.each<{
+      name: string;
+      monthKey: string;
+      payments: Record<string, number>;
+      actual: number;
+      reserved: number;
+      remaining: number;
+    }>([
+      {
+        name: '1. rien de saisi',
+        monthKey: CURRENT,
+        payments: {},
+        actual: 0,
+        reserved: 84500,
+        remaining: 55500,
+      },
+      {
+        name: '2. loyer payé',
+        monthKey: CURRENT,
+        payments: { 'cat-2': 75000 },
+        actual: 75000,
+        reserved: 9500,
+        remaining: 55500,
+      },
+      {
+        name: '3. loyer et courses',
+        monthKey: CURRENT,
+        payments: { 'cat-2': 75000, 'cat-5': 20000 },
+        actual: 95000,
+        reserved: 9500,
+        remaining: 35500,
+      },
+      {
+        name: '4. tout saisi, électricité 95 €',
+        monthKey: CURRENT,
+        payments: ALL_PAID,
+        actual: 136000,
+        reserved: 0,
+        remaining: 4000,
+      },
+      {
+        name: '5. tout saisi, électricité 60 €',
+        monthKey: CURRENT,
+        payments: ELECTRICITY_60,
+        actual: 132500,
+        reserved: 2000,
+        remaining: 5500,
+      },
+      {
+        name: '6. électricité 60 €, mois passé',
+        monthKey: PAST,
+        payments: ELECTRICITY_60,
+        actual: 132500,
+        reserved: 0,
+        remaining: 7500,
+      },
+      {
+        name: '7. Netflix jamais saisi',
+        monthKey: CURRENT,
+        payments: NETFLIX_NEVER_ENTERED,
+        actual: 134500,
+        reserved: 1500,
+        remaining: 4000,
+      },
+      {
+        name: '8. Netflix jamais saisi, mois passé',
+        monthKey: PAST,
+        payments: NETFLIX_NEVER_ENTERED,
+        actual: 134500,
+        reserved: 0,
+        remaining: 5500,
+      },
+    ])('$name', ({ monthKey, payments, actual, reserved, remaining }) => {
+      prepareMonth(monthKey);
+      for (const [categoryId, amountCents] of Object.entries(payments)) {
+        pay(categoryId, amountCents, monthKey);
+      }
+      monthContext.setMonth(monthKey);
+
+      expect(service.monthSummary()).toEqual(
+        expect.objectContaining({
+          expensePlannedCents: 140000,
+          expenseActualCents: actual,
+          reservedFixedCents: reserved,
+          remainingToSpendCents: remaining,
+        }),
+      );
     });
   });
 });
