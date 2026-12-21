@@ -1,7 +1,7 @@
 # Vision produit — Budget Planner v3
 
 > Source de vérité produit. Toute décision de design ou d'implémentation doit pouvoir se justifier par ce document.
-> Dernière mise à jour : 2026-12-08
+> Dernière mise à jour : 2026-12-21
 
 ---
 
@@ -9,7 +9,7 @@
 
 **Budget Planner, c'est le template Excel de budget mensuel, rendu vivant.**
 
-L'utilisateur construit son budget prévisionnel en début de mois (catégorie par catégorie, semi-automatiquement grâce aux récurrences), puis le budget réel se construit tout seul au fil de ses saisies. L'écart prévu / réel est visible en permanence — au lieu d'être calculé à la main le 31 du mois.
+L'utilisateur construit son budget prévisionnel en début de mois (famille par famille, semi-automatiquement grâce aux récurrences), puis le budget réel se construit tout seul au fil de ses saisies. L'écart prévu / réel est visible en permanence — au lieu d'être calculé à la main le 31 du mois.
 
 ## 2. Le problème
 
@@ -29,7 +29,7 @@ Les gens qui gèrent sérieusement leur budget le font dans un tableur. Ça marc
 | Écart prévu / réel en continu | ❌ fin de mois | ❌ | ✅ temps réel |
 | Maîtrise de l'utilisateur | ✅ totale | ❌ subie | ✅ totale |
 | Utilisable au quotidien / mobile | ❌ | ✅ | ✅ |
-| Catégories sur mesure | ✅ | ❌ imposées | ✅ |
+| Familles et catégories sur mesure | ✅ | ❌ imposées | ✅ |
 
 **Différenciateur central : la saisie manuelle est un choix produit, pas une limite technique.**
 Saisir soi-même ses dépenses crée l'assiduité et le contrôle. L'utilisateur doit être **maître de son budget, pas esclave d'une automatisation**. L'automatisation est réservée au prévisible (les récurrences) ; le réel reste toujours déclaré.
@@ -68,8 +68,8 @@ Saisir soi-même ses dépenses crée l'assiduité et le contrôle. L'utilisateur
 La v3 peut remplacer la v1 en production quand tout ceci fonctionne sur données réelles :
 
 - [ ] Authentification (email + mot de passe, OAuth Google en option)
-- [ ] Gestion des catégories et sous-catégories personnalisées
-- [ ] **Budget Mensuel** : construction du prévisionnel par catégorie, suivi de l'écart prévu / réel
+- [ ] Gestion des familles et des catégories personnalisées
+- [ ] **Budget Mensuel** : construction du prévisionnel par famille, suivi de l'écart prévu / réel
 - [ ] Saisie et gestion des transactions réelles
 - [ ] **Dépenses récurrentes** alimentant le prévisionnel
 - [ ] **Dashboard** : KPI du mois, graphiques (répartition, prévu vs réel), dernières transactions
@@ -93,9 +93,9 @@ Chaque écran a **un seul rôle**. Règle d'arbitrage : quand une information pe
 | Écran | Rôle unique | Contient | Ne contient pas |
 |---|---|---|---|
 | **Dashboard** | Comprendre son mois en 30 secondes | Chiffre héros, KPI, graphiques de synthèse, dernières transactions | Aucune saisie de budget |
-| **Budget Mensuel** | **Construire** le budget du mois | Tables catégorie → sous-catégories, saisie du prévu, réel agrégé en regard, récurrences, soldes d'ouverture et de clôture budgétée | Ni donut ni graphique |
+| **Budget Mensuel** | **Construire** le budget du mois | Tables famille → catégories, saisie du prévu, réel agrégé en regard, récurrences, soldes d'ouverture et de clôture budgétée | Ni donut ni graphique |
 | **Transactions** | Saisir et retrouver le réel | Liste filtrable, formulaire, pagination | Aucun KPI |
-| **Catégories** | Configurer sa structure | CRUD catégories / sous-catégories | — |
+| **Catégories** | Configurer sa structure | CRUD familles / catégories | — |
 | **Paramètres** | Préférences et compte | Thème, langue, devise, réinitialisation | — |
 
 **Budget Mensuel reste une page de tables**, fidèle à la métaphore du tableur. Mais « pas de graphiques » ne signifie pas « aucun retour visuel » : construire un budget exige un retour immédiat et une lecture synthétique de ses résultats mensuels. Ces éléments relèvent du **feedback d'action** et du résultat du budget, pas de la data-visualisation :
@@ -105,7 +105,7 @@ Chaque écran a **un seul rôle**. Règle d'arbitrage : quand une information pe
 - le **solde de clôture budgétée**, calculé comme solde d'ouverture + revenus prévus − dépenses prévues ; ce n'est pas une projection dynamique fondée sur le rythme des transactions ;
 - une **barre de progression prévu / réel par ligne** (le pattern des cartes de Sam's Budgets).
 
-Ces soldes sont des indicateurs de niveau mensuel ; aucun KPI agrégé supplémentaire par catégorie ou sous-catégorie n'est ajouté. Les donuts, comparaisons, historiques et indicateurs du réel à date appartiennent au Dashboard.
+Ces soldes sont des indicateurs de niveau mensuel ; aucun KPI agrégé supplémentaire par famille ou catégorie n'est ajouté. Les donuts, comparaisons, historiques et indicateurs du réel à date appartiennent au Dashboard.
 
 ## 10. Architecture produit — décisions structurantes
 
@@ -189,7 +189,7 @@ Règles non négociables :
 |---|---|---|
 | **Nature** | revenu / dépense | Revenu coloré en vert et signé « + » ; dépense en **couleur de texte par défaut** et signée « − ». Pas de token `expense` |
 | **Santé budgétaire** | sous le budget / proche / dépassé | C'est **ici seulement** que vivent le vert, l'ambre et le rouge |
-| **Identité de catégorie** | quelle catégorie | Palette catégorielle (`Category.color`), pour les pastilles et les graphiques |
+| **Identité de famille** | quelle famille | Palette catégorielle (`Family.color`), pour les pastilles et les graphiques |
 
 Une dépense n'est pas une mauvaise nouvelle : payer son loyer dans l'enveloppe prévue est une réussite. Si chaque dépense est rouge, l'application devient culpabilisante.
 Les signes `+` et `−` ne sont pas décoratifs : ils garantissent que l'information n'est **pas portée par la couleur seule** (WCAG 1.4.1).
@@ -290,12 +290,13 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-12-07 | Type de catégorie `saving` ajouté (pas de `loan`) ; l'épargne est exclue du reste à dépenser et ne compte jamais comme dépassement ; un retrait d'épargne se saisit comme un revenu |
 | 2026-12-07 | Aucun calcul ni affichage ne dépend du nom d'une catégorie |
 | 2026-12-07 | Revue de conception du Dashboard validée (en-tête en équation, dérapages en ligne, prévu/réel par catégorie, donut du réel, carte Revenus seule, graphiques sans bibliothèque) ; détail dans `roadmap.md` § 6 |
+| 2026-12-15 | Classement renommé **Famille → Catégorie** (auparavant catégorie → sous-catégorie), dans l'interface et dans le code (`Family` / `Category`). Les lignes antérieures de ce tableau gardent l'ancien vocabulaire. |
 
 ## 14. Évolutions envisagées (hors périmètre v3)
 
 ### Tableau de bord personnalisable
 
-Besoin exprimé dès le contexte de départ : « l'utilisateur pourra personnaliser ses calculs et ses tableaux de bord ». Idée avancée : un constructeur permettant de composer ses propres graphiques (comparaisons entre catégories, donuts, prévu vs réel d'une sous-catégorie…).
+Besoin exprimé dès le contexte de départ : « l'utilisateur pourra personnaliser ses calculs et ses tableaux de bord ». Idée avancée : un constructeur permettant de composer ses propres graphiques (comparaisons entre familles, donuts, prévu vs réel d'une catégorie…).
 
 **Verdict : besoin légitime, solution trop coûteuse en l'état.** Un constructeur de graphiques, c'est un constructeur de requêtes + une UI de configuration + une persistance + un moteur de rendu. C'est un produit dans le produit, et il contredit le principe « pas de mode avancé ».
 
@@ -311,7 +312,7 @@ L'en-tête reste fixe pour éviter qu'un utilisateur se fabrique un tableau de b
 **Chemin retenu, en trois temps :**
 
 1. **v3** — La grille existe, mais son contenu et son ordre sont figés dans le code. **Contrainte dès maintenant : chaque widget est un composant autonome, qui ne connaît ni sa position ni ses voisins.** On observe ce que les testeurs regardent réellement.
-2. **v3.1** — On pose par-dessus un **catalogue de widgets** (donut de répartition, prévu vs réel d'une catégorie, évolution sur 6 mois, KPI au choix) que l'utilisateur ajoute, retire et réordonne, plus la persistance de l'agencement. Pas de constructeur, juste un catalogue — environ 80 % du besoin pour 20 % du coût, et **aucun widget n'est réécrit**. *La v2 avait déjà amorcé cette intention (`DashboardGrid`, `DragHandle`).*
+2. **v3.1** — On pose par-dessus un **catalogue de widgets** (donut de répartition, prévu vs réel d'une famille, évolution sur 6 mois, KPI au choix) que l'utilisateur ajoute, retire et réordonne, plus la persistance de l'agencement. Pas de constructeur, juste un catalogue — environ 80 % du besoin pour 20 % du coût, et **aucun widget n'est réécrit**. *La v2 avait déjà amorcé cette intention (`DashboardGrid`, `DragHandle`).*
 3. **Plus tard** — un vrai constructeur, uniquement si les utilisateurs le réclament après avoir épuisé le catalogue.
 
 ### Page « Analyse » dédiée
@@ -336,5 +337,5 @@ Variante écartée mais séduisante : dériver la composition du fond du mois co
 
 - Monétisation : gratuit, freemium, payant ?
 - Notifications (dépassement de budget, échéance récurrente) : dans le périmètre v3 ou après ?
-- Onboarding d'un nouvel utilisateur : catégories par défaut proposées, ou table rase ?
+- Onboarding d'un nouvel utilisateur : familles par défaut proposées, ou table rase ?
 - **Nom et logo** : aucun choix arrêté à ce jour. Chantier à planifier — la couleur de marque est posée, l'identité visuelle reste à construire dessus.

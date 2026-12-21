@@ -8,7 +8,7 @@
 ## Product overview
 
 **Budget Planner** — le template Excel de budget mensuel, rendu vivant. L'utilisateur construit un budget
-prévisionnel par catégorie en début de mois, saisit ses transactions réelles au fil de l'eau, et voit l'écart
+prévisionnel par famille en début de mois, saisit ses transactions réelles au fil de l'eau, et voit l'écart
 prévu/réel en continu — au lieu de le calculer à la main en fin de mois.
 
 ## Problem
@@ -30,10 +30,10 @@ temps qu'ouvrir l'application.
 ## Core features (v3)
 
 - Authentification (email + mot de passe, OAuth Google en option)
-- Gestion des catégories et sous-catégories personnalisées
-- **Budget Mensuel** : construction du prévisionnel par catégorie, suivi de l'écart prévu/réel (écran cœur du
+- Gestion des familles et des catégories personnalisées
+- **Budget Mensuel** : construction du prévisionnel par famille, suivi de l'écart prévu/réel (écran cœur du
   produit, à construire en priorité)
-- Saisie et gestion des transactions réelles (catégorie + sous-catégorie obligatoires)
+- Saisie et gestion des transactions réelles (famille + catégorie obligatoires)
 - Dépenses récurrentes alimentant le prévisionnel (jamais le réel)
 - **Dashboard** : chiffre héros, KPI, graphiques, dernières transactions (page d'atterrissage après connexion)
 - Paramètres : thème (sombre par défaut), langue (FR/EN), palette, devise, réinitialisation des données
@@ -44,7 +44,7 @@ temps qu'ouvrir l'application.
 1. **Connexion → Dashboard** : vue d'ensemble du mois en cours.
 2. **Ouverture d'un mois → Budget Mensuel** : les lignes prévues des récurrences actives sont proposées ; l'utilisateur
    ajuste, ajoute, supprime.
-3. **Saisie d'une dépense → Transactions** : catégorie → sous-catégorie (obligatoire) → montant → le Budget Mensuel
+3. **Saisie d'une dépense → Transactions** : famille → catégorie (obligatoire) → montant → le Budget Mensuel
    et le Dashboard se mettent à jour automatiquement.
 4. **Changement de mois** : le solde d'ouverture est reporté automatiquement du mois précédent (ajustable à la main).
 

@@ -84,7 +84,7 @@ Lazy loading (`loadComponent`) à appliquer avant la fin de la phase A — pas e
 
 1. Un composant de page injecte un service (jamais un mock directement).
 2. Le service expose des `signal`/`computed` en lecture, et des méthodes de mutation (`add`, `update`, `remove`).
-3. Les agrégations (KPI, écarts prévu/réel, totaux par catégorie) sont des `computed()` dérivés des signals de
+3. Les agrégations (KPI, écarts prévu/réel, totaux par famille) sont des `computed()` dérivés des signals de
    données — jamais recalculées ni recopiées dans un état séparé.
 4. `MonthContextService` détient le `monthKey` courant (`'YYYY-MM'`) : c'est la source de vérité partagée par tous
    les écrans (équivalent du store Zustand de la v2).
