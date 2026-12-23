@@ -10,7 +10,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CategoryService } from '../../services/category';
 import { TopbarActionService } from '../../services/topbar-action';
-import { FamilyType, Category } from '../../models/category';
+import { FamilyType, Category, CategoryRegularity } from '../../models/category';
 import { FamilyCard } from '../../components/ui/family-card/family-card';
 
 @Component({
@@ -78,6 +78,10 @@ export class Categories {
 
   protected onDeleteCategory(id: string) {
     this.categoryService.deleteCategory(id);
+  }
+
+  protected onChangeRegularity(payload: { id: string; regularity: CategoryRegularity }): void {
+    this.categoryService.setCategoryRegularity(payload.id, payload.regularity);
   }
 
   // === UTILITAIRE ===
