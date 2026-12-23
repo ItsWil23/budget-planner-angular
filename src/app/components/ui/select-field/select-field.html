@@ -31,19 +31,31 @@
     (focusout)="onFocusOut($event)"
   >
     @for (option of options(); track option.value; let index = $index) {
+      <!-- Avec une aide, le nom reste le seul libellé : sans aria-labelledby, l'aide serait lue deux fois. -->
+      @let optionId = panelId() + '-' + index;
       <li
         role="option"
         tabindex="-1"
         class="select-option"
+        [class.has-description]="option.description"
         [class.is-selected]="option.value === selectedValue()"
         [class.is-active]="index === activeIndex()"
         [attr.aria-selected]="option.value === selectedValue()"
         [attr.aria-disabled]="option.disabled ? 'true' : null"
+        [attr.aria-labelledby]="option.description ? optionId + '-label' : null"
+        [attr.aria-describedby]="option.description ? optionId + '-description' : null"
         (click)="choose(index)"
         (keydown.enter)="chooseFromKeyboard($event, index)"
         (keydown.space)="chooseFromKeyboard($event, index)"
       >
-        {{ option.label }}
+        @if (option.description) {
+          <span class="select-option-label" [id]="optionId + '-label'">{{ option.label }}</span>
+          <span class="select-option-description" [id]="optionId + '-description'">{{
+            option.description
+          }}</span>
+        } @else {
+          {{ option.label }}
+        }
       </li>
     }
   </ul>

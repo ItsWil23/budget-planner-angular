@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MoneyPipe } from '../../components/ui/money-pipe/money-pipe';
-import { FamilyType } from '../../models/category';
+import { CategoryRegularity, FamilyType } from '../../models/category';
 import { RecurringRule } from '../../models/recurring-rule';
 import { BudgetService } from '../../services/budget';
 import { CategoryService } from '../../services/category';
@@ -23,6 +23,7 @@ const TEST_MONTH = '2026-07';
 const MINUS_SIGN = '\u2212';
 
 const FR_TRANSLATIONS = {
+  regularity: { values: { fixed: 'Fixe', everyday: 'Courante', occasional: 'Ponctuelle' } },
   budgetMensuel: {
     allocation: {
       income: 'Revenus prévus',
@@ -85,6 +86,7 @@ const FR_TRANSLATIONS = {
 };
 
 const EN_TRANSLATIONS = {
+  regularity: { values: { fixed: 'Fixed', everyday: 'Everyday', occasional: 'Occasional' } },
   budgetMensuel: {
     allocation: {
       income: 'Planned income',
@@ -1676,6 +1678,75 @@ describe('BudgetMensuel', () => {
         const name = categoryNameOf(categoryIdOf('expense'));
         expect(clearButton()?.getAttribute('aria-label')).toBe(`Clear planned amount for ${name}`);
       });
+    });
+  });
+
+  describe('regularity tag', () => {
+    function line(categoryId: string): HTMLElement {
+      const name = TestBed.inject(CategoryService)
+        .categories()
+        .find((category) => category.id === categoryId)?.name;
+      const lines = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('li.line');
+      const found = Array.from(lines).find(
+        (item) => item.querySelector('.line-name')?.textContent?.trim() === name,
+      );
+      if (!found) {
+        throw new Error(`No line for category ${categoryId}`);
+      }
+      return found;
+    }
+
+    function tagOf(categoryId: string): string | undefined {
+      return line(categoryId).querySelector('.regularity-tag')?.textContent?.trim();
+    }
+
+    function setRegularity(categoryId: string, regularity: CategoryRegularity): void {
+      TestBed.inject(CategoryService).setCategoryRegularity(categoryId, regularity);
+      fixture.detectChanges();
+    }
+
+    it('tags the fixed lines only', () => {
+      expect(['cat-2', 'cat-3', 'cat-4'].map(tagOf)).toEqual(['Fixe', 'Fixe', 'Fixe']);
+      expect(['cat-5', 'cat-6'].map(tagOf)).toEqual([undefined, undefined]);
+    });
+
+    it('follows a regularity change', () => {
+      setRegularity('cat-5', 'occasional');
+      setRegularity('cat-2', 'everyday');
+
+      expect(tagOf('cat-5')).toBe('Ponctuelle');
+      expect(tagOf('cat-2')).toBeUndefined();
+    });
+
+    it('tags no income or saving line', () => {
+      addSavingLine();
+      setRegularity(categoryIdOf('income'), 'fixed');
+      setRegularity(SAVING_CATEGORY_ID, 'fixed');
+
+      expect(tagOf(categoryIdOf('income'))).toBeUndefined();
+      expect(tagOf(SAVING_CATEGORY_ID)).toBeUndefined();
+    });
+
+    it('translates the tag', () => {
+      TestBed.inject(TranslocoService).setActiveLang('en');
+      fixture.detectChanges();
+
+      expect(tagOf('cat-2')).toBe('Fixed');
+    });
+
+    it('leaves an untagged line as before', () => {
+      const untagged = line('cat-5');
+
+      expect(untagged.querySelector('.line-title')).toBeNull();
+      expect(untagged.querySelector(':scope > .line-name')).not.toBeNull();
+    });
+
+    it('keeps the name and its tag together and never cuts the tag', () => {
+      const title = line('cat-2').querySelector(':scope > .line-title');
+      const tag = title?.querySelector<HTMLElement>(':scope > .regularity-tag');
+
+      expect(title?.querySelector(':scope > .line-name')).not.toBeNull();
+      expect(getComputedStyle(tag as HTMLElement).whiteSpace).toBe('nowrap');
     });
   });
 

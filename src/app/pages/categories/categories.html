@@ -33,6 +33,7 @@
         (addCategory)="onAddCategory($event)"
         (editCategory)="onEditCategory($event)"
         (deleteCategory)="onDeleteCategory($event)"
+        (changeRegularity)="onChangeRegularity($event)"
       />
     } @empty {
       <p class="empty-state">{{ 'categories.empty' | transloco }}</p>

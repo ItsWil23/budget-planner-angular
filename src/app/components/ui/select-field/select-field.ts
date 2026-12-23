@@ -17,6 +17,8 @@ export interface SelectFieldOption {
   readonly value: string;
   readonly label: string;
   readonly disabled?: boolean;
+  /** Aide affichée sous le libellé dans le panneau ; le déclencheur ne montre que le libellé. */
+  readonly description?: string;
 }
 
 const TYPEAHEAD_RESET_MS = 500;

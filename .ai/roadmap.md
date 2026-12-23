@@ -3,7 +3,7 @@
 > Plan de livraison. Chaque lot se découpe en tâches assez petites pour être relues en une revue : une tâche = un
 > composant, un service ou une correction ciblée, jamais un lot entier d'un coup.
 > Chaque tâche se termine par une Pull Request relue avant fusion.
-> Dernière mise à jour : 2026-12-21
+> Dernière mise à jour : 2026-12-23
 >
 > Vocabulaire (décision du 2026-12-15) : la **Famille** (`Family`) est le niveau haut, la **Catégorie**
 > (`Category`) le niveau fin. Avant cette date, ces niveaux s'appelaient catégorie et sous-catégorie.
@@ -183,7 +183,7 @@ Décisions de la revue de conception du 2026-12-07.
 Prérequis : TASK-038a (type `saving`, domaine et calculs), TASK-038b (type `saving`, interface), TASK-041 (vocabulaire
 Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges fixes, fait le 2026-12-21), TASK-039a
 (décisions UI dans `DESIGN_SYSTEM.md`, fait le 2026-12-21), TASK-039b (contrastes, police, mouvement réduit et
-petites largeurs, fait le 2026-12-21).
+petites largeurs, fait le 2026-12-21), TASK-043 (régularité dans l'interface, fait le 2026-12-23).
 
 - En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles − réservé aux charges fixes = reste à
   dépenser ; épargne sur sa ligne ; barre globale de l'engagé ; dérapages en une ligne cliquable ; disponible réel en
@@ -226,6 +226,13 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 - Suppression d'une catégorie : ses lignes de prévu restent comptées dans la famille (lignes orphelines). Depuis
   TASK-042, supprimer une catégorie fixe non soldée augmente à tort le reste à dépenser. À corriger avec
   l'archivage : aucune ligne orpheline, et une catégorie archivée garde sa régularité et sa réserve.
+- Liste déroulante partagée : dans le formulaire de transaction et les règles récurrentes, le nom accessible du
+  champ n'inclut pas la valeur choisie (constaté en TASK-043).
+- `budget-mensuel.scss` : 7,66 ko pour une limite bloquante de 8 ko. À alléger avant le remplacement de la barre de
+  progression, par exemple en partageant `.visually-hidden`, dupliquée dans `family-card.scss`. Ne pas relever la
+  limite.
+- Liste déroulante partagée : le seuil d'ouverture vers le haut (280px) ne tient pas compte de la barre du bas ; sur
+  mobile, le panneau de régularité peut passer dessous de 14px au plus (constaté en TASK-043).
 
 ## 8. Lot 5 — Paramètres
 

@@ -231,6 +231,23 @@ details[open] > summary.card-head .card-name::before {
   hyphens: auto;
 }
 
+/* Carte étroite : le conteneur s'efface et l'étiquette prend sa propre rangée, sous le nom et les montants. */
+.line-title {
+  display: contents;
+}
+
+.regularity-tag {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0 var(--space-xs);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  font: var(--text-caption);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .amount {
   display: flex;
   justify-content: flex-end;
@@ -375,6 +392,20 @@ details[open] > summary.card-head .card-name::before {
 
   .line-progress {
     grid-column: auto;
+  }
+
+  /* Carte large : l'étiquette suit le nom dans sa colonne et passe dessous si la place manque. */
+  .line-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  .line-title > .line-name {
+    min-width: 0;
+    max-width: 100%;
   }
 }
 

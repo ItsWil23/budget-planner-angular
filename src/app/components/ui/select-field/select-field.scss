@@ -130,4 +130,22 @@
     color: var(--text-muted);
     cursor: not-allowed;
   }
+
+  &.has-description {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: var(--space-xs);
+  }
+}
+
+/* Le raccourci font ramène la graisse à 400, y compris dans l'option choisie (600). */
+.select-option-description {
+  font: var(--text-caption);
+  color: var(--text-muted);
+}
+
+/* --text-muted sur --color-accent-soft ne donne que 4,03:1 en sombre (DESIGN_SYSTEM § 8). */
+.select-option.is-selected .select-option-description {
+  color: var(--text-primary);
 }

@@ -87,6 +87,19 @@
     "emptyCategories": "Aucune catégorie",
     "categoryPlaceholder": "Nouvelle catégorie"
   },
+  "regularity": {
+    "fieldLabel": "{{ name }}, régularité : {{ value }}",
+    "values": {
+      "fixed": "Fixe",
+      "everyday": "Courante",
+      "occasional": "Ponctuelle"
+    },
+    "help": {
+      "fixed": "Tombe toute seule à une date connue, même si le montant bouge un peu.",
+      "everyday": "Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre.",
+      "occasional": "Ne revient pas tous les mois."
+    }
+  },
   "transactions": {
     "title": "Transactions",
     "newButton": "Nouvelle transaction",
