@@ -156,4 +156,74 @@ describe('SelectField', () => {
 
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
+
+  it('leaves an option without description untouched', async () => {
+    await open();
+    const option = options()[0];
+
+    expect(option.children).toHaveLength(0);
+    expect(option.textContent?.trim()).toBe('Alimentation');
+    expect(option.hasAttribute('aria-labelledby')).toBe(false);
+    expect(option.hasAttribute('aria-describedby')).toBe(false);
+    expect(option.classList.contains('has-description')).toBe(false);
+  });
+
+  describe('with described options', () => {
+    const DESCRIBED: readonly SelectFieldOption[] = [
+      { value: 'a', label: 'Fixe', description: 'Aide A' },
+      { value: 'b', label: 'Ponctuelle', description: 'Aide B' },
+    ];
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('options', DESCRIBED);
+      fixture.detectChanges();
+    });
+
+    function descriptions(): HTMLElement[] {
+      return Array.from(fixture.nativeElement.querySelectorAll('.select-option-description'));
+    }
+
+    function referencedText(option: HTMLElement, attribute: string): string | undefined {
+      const id = option.getAttribute(attribute) ?? '';
+      return option.querySelector(`[id="${id}"]`)?.textContent?.trim();
+    }
+
+    it('shows each description under its label, and only the label on the trigger', async () => {
+      fixture.componentInstance.writeValue('a');
+      await open();
+
+      expect(descriptions().map((node) => node.textContent?.trim())).toEqual(['Aide A', 'Aide B']);
+      expect(trigger().textContent?.trim()).toBe('Fixe');
+    });
+
+    it('names each option by its label and describes it with its help', async () => {
+      await open();
+      const [first, second] = options();
+
+      expect(referencedText(first, 'aria-labelledby')).toBe('Fixe');
+      expect(referencedText(first, 'aria-describedby')).toBe('Aide A');
+      expect(referencedText(second, 'aria-describedby')).toBe('Aide B');
+      expect(first.getAttribute('aria-describedby')).not.toBe(
+        second.getAttribute('aria-describedby'),
+      );
+    });
+
+    it('ignores descriptions in the typeahead', async () => {
+      await open();
+
+      keydown(options()[0], 'a');
+
+      expect(document.activeElement).toBe(options()[0]);
+    });
+
+    it('keeps the help muted and regular, primary on the selected option', async () => {
+      fixture.componentInstance.writeValue('a');
+      await open();
+      const [selected, other] = descriptions();
+
+      expect(getComputedStyle(selected).color).toContain('--text-primary');
+      expect(getComputedStyle(other).color).toContain('--text-muted');
+      expect(getComputedStyle(selected).font).toBe('var(--text-caption)');
+    });
+  });
 });
