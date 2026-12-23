@@ -69,6 +69,11 @@ dd {
   }
 }
 
+// Seul sous la barre en dépassement : il reste à droite.
+.percent {
+  margin-inline-start: auto;
+}
+
 .percent,
 .savings,
 .amount {
