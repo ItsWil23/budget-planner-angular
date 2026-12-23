@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Family, Category } from '../models/category';
+import { Family, Category, CategoryRegularity } from '../models/category';
 import { MOCK_FAMILIES, MOCK_CATEGORIES } from '../mocks/mock-categories';
 
 @Injectable({
@@ -38,6 +38,12 @@ export class CategoryService {
   updateCategory(id: string, payload: { name: string; icon?: string }): void {
     this._categories.update((cats) =>
       cats.map((cat) => (cat.id === id ? { ...cat, ...payload } : cat)),
+    );
+  }
+
+  setCategoryRegularity(id: string, regularity: CategoryRegularity): void {
+    this._categories.update((cats) =>
+      cats.map((cat) => (cat.id === id ? { ...cat, regularity } : cat)),
     );
   }
 

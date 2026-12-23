@@ -87,6 +87,19 @@
     "emptyCategories": "Aucune catégorie",
     "categoryPlaceholder": "Nouvelle catégorie"
   },
+  "regularity": {
+    "fieldLabel": "Régularité de {{ name }} : {{ value }}",
+    "values": {
+      "fixed": "Fixe",
+      "everyday": "Au quotidien",
+      "occasional": "Ponctuelle"
+    },
+    "help": {
+      "fixed": "Tombe toute seule à une date connue, même si le montant bouge un peu.",
+      "everyday": "C'est vous qui décidez quand et combien.",
+      "occasional": "Ne revient pas tous les mois."
+    }
+  },
   "transactions": {
     "title": "Transactions",
     "newButton": "Nouvelle transaction",

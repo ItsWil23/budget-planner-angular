@@ -78,4 +78,35 @@ describe('CategoryService', () => {
       expect(service.categories().length).toBe(initialCount - 1);
     });
   });
+
+  describe('Category regularity', () => {
+    const electricity = (): Category | undefined =>
+      service.categories().find((category) => category.id === 'cat-4');
+
+    it('sets the regularity without touching name, icon or family', () => {
+      const before = electricity();
+
+      service.setCategoryRegularity('cat-4', 'occasional');
+
+      expect(electricity()).toEqual({ ...before, regularity: 'occasional' });
+    });
+
+    it('changes nothing for an unknown id', () => {
+      const before = service.categories();
+
+      service.setCategoryRegularity('unknown', 'fixed');
+
+      expect(service.categories()).toEqual(before);
+    });
+
+    it('keeps the regularity when the category is renamed', () => {
+      service.setCategoryRegularity('cat-4', 'occasional');
+
+      service.updateCategory('cat-4', { name: 'Énergie' });
+
+      expect(electricity()).toEqual(
+        expect.objectContaining({ name: 'Énergie', regularity: 'occasional' }),
+      );
+    });
+  });
 });

@@ -87,6 +87,19 @@
     "emptyCategories": "No category",
     "categoryPlaceholder": "New category"
   },
+  "regularity": {
+    "fieldLabel": "{{ name }} regularity: {{ value }}",
+    "values": {
+      "fixed": "Fixed",
+      "everyday": "Everyday",
+      "occasional": "Occasional"
+    },
+    "help": {
+      "fixed": "Goes out on its own on a known date, even if the amount varies a little.",
+      "everyday": "You decide when and how much.",
+      "occasional": "Doesn't come back every month."
+    }
+  },
   "transactions": {
     "title": "Transactions",
     "newButton": "New transaction",
