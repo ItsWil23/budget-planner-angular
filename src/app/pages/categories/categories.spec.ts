@@ -22,8 +22,8 @@ describe('Categories', () => {
             fr: {
               categories: { title: 'Catégories' },
               regularity: {
-                fieldLabel: 'Régularité de {{ name }} : {{ value }}',
-                values: { fixed: 'Fixe', everyday: 'Au quotidien', occasional: 'Ponctuelle' },
+                fieldLabel: '{{ name }}, régularité : {{ value }}',
+                values: { fixed: 'Fixe', everyday: 'Courante', occasional: 'Ponctuelle' },
                 help: { fixed: 'Aide fixe', everyday: 'Aide courante', occasional: 'Aide rare' },
               },
             },
@@ -165,11 +165,11 @@ describe('Categories', () => {
     it('updates the hidden label after a choice', async () => {
       const label = (): string | undefined =>
         fixture.nativeElement.querySelector('label[for="regularity-cat-5"]')?.textContent?.trim();
-      expect(label()).toBe('Régularité de Courses : Au quotidien');
+      expect(label()).toBe('Courses, régularité : Courante');
 
       await choose('cat-5', 'Fixe');
 
-      expect(label()).toBe('Régularité de Courses : Fixe');
+      expect(label()).toBe('Courses, régularité : Fixe');
     });
 
     it('updates the month summary as the regularity of Électricité changes', async () => {
@@ -177,7 +177,7 @@ describe('Categories', () => {
       expect(electricity()?.isFixed).toBe(true);
 
       for (const [label, reserved, isFixed] of [
-        ['Au quotidien', 0, false],
+        ['Courante', 0, false],
         ['Ponctuelle', 0, false],
         ['Fixe', 10000, true],
       ] as const) {
@@ -209,7 +209,7 @@ describe('Categories', () => {
       const added = categories.categories().find((category) => category.name === 'Assurance');
 
       expect(added?.regularity).toBeUndefined();
-      expect(shown(added?.id ?? '')).toBe('Au quotidien');
+      expect(shown(added?.id ?? '')).toBe('Courante');
 
       await choose(added?.id ?? '', 'Fixe');
 

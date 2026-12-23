@@ -226,6 +226,11 @@ posée dès la v3 pour permettre la grille réarrangeable de la v3.1 (`product-v
 - Suppression d'une catégorie : ses lignes de prévu restent comptées dans la famille (lignes orphelines). Depuis
   TASK-042, supprimer une catégorie fixe non soldée augmente à tort le reste à dépenser. À corriger avec
   l'archivage : aucune ligne orpheline, et une catégorie archivée garde sa régularité et sa réserve.
+- Liste déroulante partagée : dans le formulaire de transaction et les règles récurrentes, le nom accessible du
+  champ n'inclut pas la valeur choisie (constaté en TASK-043).
+- `budget-mensuel.scss` : 7,66 ko pour une limite bloquante de 8 ko. À alléger avant le remplacement de la barre de
+  progression, par exemple en partageant `.visually-hidden`, dupliquée dans `family-card.scss`. Ne pas relever la
+  limite.
 
 ## 8. Lot 5 — Paramètres
 

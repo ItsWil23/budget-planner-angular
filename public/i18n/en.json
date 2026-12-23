@@ -96,7 +96,7 @@
     },
     "help": {
       "fixed": "Goes out on its own on a known date, even if the amount varies a little.",
-      "everyday": "You decide when and how much.",
+      "everyday": "Day-to-day spending (groceries, fuel…), whether or not the amount changes from month to month.",
       "occasional": "Doesn't come back every month."
     }
   },

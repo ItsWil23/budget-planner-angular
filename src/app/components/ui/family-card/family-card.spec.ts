@@ -7,11 +7,12 @@ import { Category, CategoryRegularity, Family } from '../../../models/category';
 import { FamilyCard } from './family-card';
 
 const REGULARITY_FR = {
-  fieldLabel: 'Régularité de {{ name }} : {{ value }}',
-  values: { fixed: 'Fixe', everyday: 'Au quotidien', occasional: 'Ponctuelle' },
+  fieldLabel: '{{ name }}, régularité : {{ value }}',
+  values: { fixed: 'Fixe', everyday: 'Courante', occasional: 'Ponctuelle' },
   help: {
     fixed: 'Tombe toute seule à une date connue, même si le montant bouge un peu.',
-    everyday: "C'est vous qui décidez quand et combien.",
+    everyday:
+      "Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre.",
     occasional: 'Ne revient pas tous les mois.',
   },
 };
@@ -21,7 +22,8 @@ const REGULARITY_EN = {
   values: { fixed: 'Fixed', everyday: 'Everyday', occasional: 'Occasional' },
   help: {
     fixed: 'Goes out on its own on a known date, even if the amount varies a little.',
-    everyday: 'You decide when and how much.',
+    everyday:
+      'Day-to-day spending (groceries, fuel…), whether or not the amount changes from month to month.',
     occasional: "Doesn't come back every month.",
   },
 };
@@ -195,7 +197,7 @@ describe('FamilyCard', () => {
     }
 
     it.each([
-      { stored: undefined, shown: 'Au quotidien' },
+      { stored: undefined, shown: 'Courante' },
       { stored: 'fixed', shown: 'Fixe' },
       { stored: 'occasional', shown: 'Ponctuelle' },
     ] as const)('shows $shown when $stored is stored', async ({ stored, shown }) => {
@@ -207,20 +209,20 @@ describe('FamilyCard', () => {
       await render();
       await open();
 
-      expect(optionTexts('.select-option-label')).toEqual(['Fixe', 'Au quotidien', 'Ponctuelle']);
+      expect(optionTexts('.select-option-label')).toEqual(['Fixe', 'Courante', 'Ponctuelle']);
       expect(optionTexts('.select-option-description')).toEqual([
         'Tombe toute seule à une date connue, même si le montant bouge un peu.',
-        "C'est vous qui décidez quand et combien.",
+        "Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre.",
         'Ne revient pas tous les mois.',
       ]);
     });
 
     it('labels the field with the category name and its value, in the active language', async () => {
       await render();
-      expect(label()).toBe('Régularité de Courses : Au quotidien');
+      expect(label()).toBe('Courses, régularité : Courante');
 
       await render('fixed');
-      expect(label()).toBe('Régularité de Courses : Fixe');
+      expect(label()).toBe('Courses, régularité : Fixe');
 
       await useEnglish();
       expect(label()).toBe('Courses regularity: Fixed');

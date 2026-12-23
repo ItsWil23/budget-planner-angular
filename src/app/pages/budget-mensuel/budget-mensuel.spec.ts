@@ -23,7 +23,7 @@ const TEST_MONTH = '2026-07';
 const MINUS_SIGN = '\u2212';
 
 const FR_TRANSLATIONS = {
-  regularity: { values: { fixed: 'Fixe', everyday: 'Au quotidien', occasional: 'Ponctuelle' } },
+  regularity: { values: { fixed: 'Fixe', everyday: 'Courante', occasional: 'Ponctuelle' } },
   budgetMensuel: {
     allocation: {
       income: 'Revenus prévus',

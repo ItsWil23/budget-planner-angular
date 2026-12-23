@@ -295,7 +295,8 @@ Les données budgétaires sont sensibles. Les risques réels, par ordre de gravi
 | 2026-12-15 | Charge fixe engagée dès le 1er : reste à dépenser = prévu − réel − réservé aux charges fixes ; mois passé : prévu − réel |
 | 2026-12-15 | Statut « Réglée » d'une charge fixe : simple indication, sans effet sur les calculs |
 | 2026-12-21 | Conception du Dashboard close : en-tête en équation avec la réserve des charges fixes, dérapage = engagé > prévu, niveau familles / catégories automatique, statuts d'affichage, palette catégorielle de 10 teintes ; détail dans `DESIGN_SYSTEM.md` |
-| 2026-12-21 | Régularité réglée dans l'écran Catégories (liste déroulante avec une phrase d'aide par valeur) et affichée en étiquette dans le Budget Mensuel pour Fixe et Ponctuelle seulement ; libellés provisoires (« Au quotidien »), à ajuster après le test de compréhension. |
+| 2026-12-21 | Régularité réglée dans l'écran Catégories (liste déroulante avec une phrase d'aide par valeur) et affichée en étiquette dans le Budget Mensuel pour Fixe et Ponctuelle seulement ; libellés provisoires (« Courante »), à ajuster après le test de compréhension. |
+| 2026-12-23 | Libellé de la régularité courante : « Courante » (remplace « Courante variable » et « Au quotidien ») ; à vérifier par le test de compréhension. |
 
 ## 14. Évolutions envisagées (hors périmètre v3)
 

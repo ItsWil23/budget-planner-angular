@@ -70,7 +70,7 @@ La largeur de la carte ne change pas : la grille impose `minmax(20rem, 1fr)` et 
 | `select-field.spec.ts` | aide affichée, déclencheur au libellé seul ; nom et description accessibles ; option sans aide inchangée ; saisie au clavier sur le libellé seul ; couleur et graisse de l'aide, choisie ou non |
 | `category.spec.ts` | enregistre sans toucher nom, icône, famille ; identifiant inconnu ; le renommage garde la régularité |
 | `family-card.spec.ts` | une liste par catégorie de dépense, valeur effective ; trois options dans l'ordre avec aide ; label masqué avec nom **et valeur** ; émission ; Échap ; ni liste en revenu ni en épargne ; liste utilisable pendant l'édition du nom ; changement de langue |
-| `categories.spec.ts` | Électricité Fixe → Au quotidien → Ponctuelle → Fixe, avec `monthSummary()` ; le label suit le choix ; clavier ; catégorie ajoutée ; dépense → revenu → dépense |
+| `categories.spec.ts` | Électricité Fixe → Courante → Ponctuelle → Fixe, avec `monthSummary()` ; le label suit le choix ; clavier ; catégorie ajoutée ; dépense → revenu → dépense |
 | `budget-mensuel.spec.ts` | « Fixe » sur les mocks fixes, rien sur les courantes ; « Ponctuelle » et mise à jour ; ni revenu ni épargne ; anglais ; ligne sans étiquette inchangée ; étiquette sur une ligne |
 
 Au navigateur : largeurs à 320 / 375 / 1280px, FR et EN, deux thèmes, souris, clavier, toucher, focus visible,
@@ -83,7 +83,7 @@ placement de l'étiquette (Task 5).
 
 ### 4. Corrections de la revue PM
 
-**Valeur dans le nom accessible.** Le label masqué dit « Régularité de {{ name }} : {{ value }} », `value` étant le
+**Valeur dans le nom accessible.** Le label masqué dit « {{ name }}, régularité : {{ value }} », `value` étant le
 libellé traduit de la régularité effective. Il suit chaque changement de valeur et de langue. `app-select-field` ne
 change pas sur ce point.
 
@@ -107,12 +107,12 @@ ligne au-delà.
 
 | Clé `regularity.*` | FR | EN |
 |---|---|---|
-| `fieldLabel` | Régularité de {{ name }} : {{ value }} | {{ name }} regularity: {{ value }} |
+| `fieldLabel` | {{ name }}, régularité : {{ value }} | {{ name }} regularity: {{ value }} |
 | `values.fixed` | Fixe | Fixed |
-| `values.everyday` | Au quotidien | Everyday |
+| `values.everyday` | Courante | Everyday |
 | `values.occasional` | Ponctuelle | Occasional |
 | `help.fixed` | Tombe toute seule à une date connue, même si le montant bouge un peu. | Goes out on its own on a known date, even if the amount varies a little. |
-| `help.everyday` | C'est vous qui décidez quand et combien. | You decide when and how much. |
+| `help.everyday` | Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre. | Day-to-day spending (groceries, fuel…), whether or not the amount changes from month to month. |
 | `help.occasional` | Ne revient pas tous les mois. | Doesn't come back every month. |
 
 - Aucun texte dépendant des valeurs techniques, aucune valeur de design brute, aucune ombre, pas de `any`.
@@ -196,11 +196,11 @@ ligne au-delà.
 
 - [ ] Tests `family-card` (traductions `regularity` ajoutées au module de test, `await fixture.whenStable()` après
   chaque rendu car `ngModel` écrit en différé) :
-  - `shows the effective regularity under each expense category` : sans valeur → `Au quotidien` ; `fixed` → `Fixe`.
-  - `offers the three values in order with their help` : libellés `['Fixe', 'Au quotidien', 'Ponctuelle']` et les trois
+  - `shows the effective regularity under each expense category` : sans valeur → `Courante` ; `fixed` → `Fixe`.
+  - `offers the three values in order with their help` : libellés `['Fixe', 'Courante', 'Ponctuelle']` et les trois
     aides.
   - `labels the field with the category name and its value` : `label.visually-hidden[for="regularity-cat-1"]`, texte
-    `Régularité de Courses : Au quotidien` ; après `setInput` avec `regularity: 'fixed'`, `Régularité de Courses : Fixe` ;
+    `Courses, régularité : Courante` ; après `setInput` avec `regularity: 'fixed'`, `Courses, régularité : Fixe` ;
     en `en`, `Courses regularity: Fixed` (module de test en `reRenderOnLangChange: true`).
   - `emits the chosen regularity once` : `[{ id: 'cat-1', regularity: 'fixed' }]`.
   - `emits nothing on Escape` : panneau fermé, aucune émission.
@@ -208,12 +208,12 @@ ligne au-delà.
   - `keeps the list usable while the name is being edited`.
   - `translates the list when the language changes` : `en` → `Everyday`.
 - [ ] Tests `categories` (mois `'2099-01'` via `MonthContextService`, `setPlannedAmount` de 10000 sur `cat-4`) :
-  - `updates the hidden label after a choice` : sur `cat-5`, `Régularité de Courses : Au quotidien`, puis après le clic
-    sur `Fixe`, `Régularité de Courses : Fixe`.
+  - `updates the hidden label after a choice` : sur `cat-5`, `Courses, régularité : Courante`, puis après le clic
+    sur `Fixe`, `Courses, régularité : Fixe`.
   - `updates the month summary as the regularity of Électricité changes` : par clics, `reservedFixedCents`
-    10000 → 0 (Au quotidien) → 0 (Ponctuelle) → 10000 (Fixe), et `isFixed` de `cat-4` suit.
+    10000 → 0 (Courante) → 0 (Ponctuelle) → 10000 (Fixe), et `isFixed` de `cat-4` suit.
   - `changes the regularity from the keyboard` : `ArrowDown`, `ArrowUp`, `Enter`.
-  - `gives an added category no regularity and lets it become fixed` : déclencheur `Au quotidien`,
+  - `gives an added category no regularity and lets it become fixed` : déclencheur `Courante`,
     `regularity` `undefined`, puis `fixed`.
   - `restores the regularity when a family goes back to expense` : `updateFamily` en `income` (aucune liste dans la
     carte), puis `expense` (`Fixe` de nouveau).

@@ -46,7 +46,7 @@ interface LineProgress {
   readonly tone: BudgetLineStatus;
 }
 
-/** « Au quotidien », valeur par défaut, n'a pas d'étiquette. */
+/** « Courante », valeur par défaut, n'a pas d'étiquette. */
 type RegularityTag = Exclude<CategoryRegularity, 'everyday'>;
 
 interface LineView {

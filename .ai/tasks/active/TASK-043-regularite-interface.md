@@ -18,12 +18,12 @@ après le test de compréhension, mené sur l'application réelle après TASK-04
 
 | Clé | FR | EN |
 |---|---|---|
-| `regularity.fieldLabel` | Régularité de {{name}} : {{value}} | {{name}} regularity: {{value}} |
+| `regularity.fieldLabel` | {{name}}, régularité : {{value}} | {{name}} regularity: {{value}} |
 | `regularity.values.fixed` | Fixe | Fixed |
-| `regularity.values.everyday` | Au quotidien | Everyday |
+| `regularity.values.everyday` | Courante | Everyday |
 | `regularity.values.occasional` | Ponctuelle | Occasional |
 | `regularity.help.fixed` | Tombe toute seule à une date connue, même si le montant bouge un peu. | Goes out on its own on a known date, even if the amount varies a little. |
-| `regularity.help.everyday` | C'est vous qui décidez quand et combien. | You decide when and how much. |
+| `regularity.help.everyday` | Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre. | Day-to-day spending (groceries, fuel…), whether or not the amount changes from month to month. |
 | `regularity.help.occasional` | Ne revient pas tous les mois. | Doesn't come back every month. |
 
 Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ces clés.
@@ -40,9 +40,9 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
 **Page Catégories** (`FamilyCard`)
 
 4. Dans une famille de type `expense`, chaque catégorie affiche, **sous son nom**, une liste déroulante partagée : ses
-   trois options portent le libellé et l'aide ci-dessus, dans l'ordre Fixe, Au quotidien, Ponctuelle. Valeur affichée :
-   la régularité effective (`getCategoryRegularity`), donc « Au quotidien » quand rien n'est enregistré.
-5. Nom accessible du champ : `regularity.fieldLabel` (« Régularité de Loyer : Fixe »), porté par un label masqué
+   trois options portent le libellé et l'aide ci-dessus, dans l'ordre Fixe, Courante, Ponctuelle. Valeur affichée :
+   la régularité effective (`getCategoryRegularity`), donc « Courante » quand rien n'est enregistré.
+5. Nom accessible du champ : `regularity.fieldLabel` (« Loyer, régularité : Fixe »), porté par un label masqué
    visuellement ; `value` est le libellé traduit de la régularité effective, et le label suit chaque changement de
    valeur et de langue. Le nom de la catégorie, juste au-dessus, tient lieu de libellé visible. `app-select-field` ne
    change pas sur ce point.
@@ -50,7 +50,7 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
 7. Familles `income` et `saving` : ni liste déroulante, ni étiquette. La valeur enregistrée est conservée ; elle
    réapparaît si la famille repasse en `expense`.
 8. Pendant l'édition du nom d'une catégorie, la liste déroulante de cette catégorie reste affichée et utilisable.
-9. Une catégorie ajoutée n'enregistre aucune régularité (effective : « Au quotidien »). Pas de question à la création.
+9. Une catégorie ajoutée n'enregistre aucune régularité (effective : « Courante »). Pas de question à la création.
 
 **Service**
 
@@ -62,7 +62,7 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
 **Budget Mensuel**
 
 12. Sur une ligne d'une famille `expense`, une étiquette suit le nom de la catégorie, **seulement** pour Fixe et
-    Ponctuelle. Rien pour « Au quotidien », la valeur par défaut et la plus fréquente.
+    Ponctuelle. Rien pour « Courante », la valeur par défaut et la plus fréquente.
 13. Étiquette : texte `regularity.values.*`, `--text-caption`, `--text-muted`, bordure `--border`, `--radius-full`,
     sans couleur sémantique ni icône (ce n'est pas un statut). Elle tient toujours sur une seule ligne
     (`white-space: nowrap`, ni `overflow-wrap: anywhere` ni césure). Dans une carte de moins de 28,5rem (seuil
@@ -80,7 +80,7 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
     ajouter une ligne « Étiquette de régularité » (règles des points 12 et 13, et absence sur le Dashboard, § 2.1).
 17. `.ai/product-vision.md` § 13 : ajouter « 2026-12-21 | Régularité réglée dans l'écran Catégories (liste déroulante
     avec une phrase d'aide par valeur) et affichée en étiquette dans le Budget Mensuel pour Fixe et Ponctuelle
-    seulement ; libellés provisoires (« Au quotidien »), à ajuster après le test de compréhension. »
+    seulement ; libellés provisoires (« Courante »), à ajuster après le test de compréhension. »
 18. `.ai/roadmap.md` § 6 : ajouter TASK-043 aux prérequis de l'en-tête.
 
 ### Fichiers concernés
@@ -95,10 +95,10 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
 
 ### Critères d'acceptation
 
-- C'est fait quand on peut passer « Électricité » de Fixe à Au quotidien puis à Ponctuelle dans la page Catégories,
+- C'est fait quand on peut passer « Électricité » de Fixe à Courante puis à Ponctuelle dans la page Catégories,
   à la souris, au clavier et au toucher, et que `BudgetService.monthSummary()` en tient compte aussitôt
   (`reservedFixedCents`, `isFixed`), vérifié par un test.
-- C'est fait quand une catégorie ajoutée à une famille de dépense affiche « Au quotidien » et peut être passée en Fixe.
+- C'est fait quand une catégorie ajoutée à une famille de dépense affiche « Courante » et peut être passée en Fixe.
 - C'est fait quand les familles de revenus et d'épargne n'affichent ni liste déroulante ni étiquette, et qu'une
   famille passée de dépense à revenu puis revenue en dépense retrouve la régularité de ses catégories.
 - C'est fait quand chaque option du panneau montre son aide, lue aussi par un lecteur d'écran, et que les listes
@@ -109,7 +109,7 @@ Aucun texte de l'interface ne dépend des valeurs techniques : tout passe par ce
 - C'est fait quand rien ne déborde à 375px et en desktop, en FR et en EN, dans les deux thèmes, et que la largeur des
   cartes de la page Catégories à 320px n'augmente pas (défaut connu, corrigé au lot 4).
 - C'est fait quand le champ a sa cible de 44px sous 1024px et un focus visible.
-- C'est fait quand le nom accessible du champ donne la valeur (« Régularité de Courses : Au quotidien », puis
+- C'est fait quand le nom accessible du champ donne la valeur (« Courses, régularité : Courante », puis
   « … : Fixe » après le choix).
 - C'est fait quand « Ponctuelle » et « Occasional » restent sur une ligne à 320px, à 375px et dans une carte desktop de
   320px, y compris pendant l'édition du prévu et avec son message d'erreur.

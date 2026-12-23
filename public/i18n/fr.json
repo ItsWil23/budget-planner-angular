@@ -88,15 +88,15 @@
     "categoryPlaceholder": "Nouvelle catégorie"
   },
   "regularity": {
-    "fieldLabel": "Régularité de {{ name }} : {{ value }}",
+    "fieldLabel": "{{ name }}, régularité : {{ value }}",
     "values": {
       "fixed": "Fixe",
-      "everyday": "Au quotidien",
+      "everyday": "Courante",
       "occasional": "Ponctuelle"
     },
     "help": {
       "fixed": "Tombe toute seule à une date connue, même si le montant bouge un peu.",
-      "everyday": "C'est vous qui décidez quand et combien.",
+      "everyday": "Dépenses du quotidien (courses, essence…), que leur montant varie ou non d'un mois à l'autre.",
       "occasional": "Ne revient pas tous les mois."
     }
   },
