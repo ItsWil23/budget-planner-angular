@@ -39,6 +39,36 @@ Catégories).
 - Non fait : vérification au navigateur, car rien ne change à l'écran (le Dashboard reste vide jusqu'à 044b).
 - CI : non connue à la rédaction (elle s'exécute à l'ouverture de la PR).
 
+### Suivi de livraison 044b — 2026-12-23
+
+- Commits : `374bc77` (`.visually-hidden` globale, `--num-hero-compact`, textes FR / EN), `ac55f5a` (widget),
+  `891a870` (première ligne de l'équation alignée avec son montant), `961b3aa` (pourcentage aligné à droite en
+  dépassement), puis le commit `docs: archive TASK-044 spec`.
+- Corrections 1 à 3 de la revue PM du plan (mois non préparé, disponible réel, mois passé sans dépense) : faites.
+- Revue PM de la branche : validée avec une correction, faite dans `961b3aa`. En dépassement, le pourcentage, seul sous
+  la barre, passait à gauche ; il reste à droite.
+- Choix acceptés par le PM : libellé et montant du résultat tous deux en rouge en dépassement ; pilules à fond neutre
+  bordé, seul leur montant en rouge ; fonction partagée `pluralForm` pour les pluriels.
+- Points laissés en l'état, acceptés par le PM : à 1024px en français, « Reste à dépenser » passe sur deux lignes avec
+  99 999,99 € ; un pourcentage démesuré s'affiche sans séparateur de milliers.
+- Reporté à la tâche suivante, avec la mise en page du Dashboard : largeur de l'en-tête sur moyen et grand écran.
+- À prévoir pour la carte prévu / réel : le défilement vers l'ancre n'est pas activé dans `app.config.ts` ; dès 1024px,
+  c'est `.main-content` qui défile et non la fenêtre ; un second clic sur la même pilule est ignoré par le routeur.
+- Vérifications (sur `961b3aa`) :
+  - `npm run lint`, `npm run format:check` et `git diff --check` : passés.
+  - `npx ng test --no-watch` : 975 tests réussis, 43 fichiers.
+  - `npm run build` : réussi, avec six avertissements de budget (bundle initial 602,72 ko et cinq SCSS plus anciens).
+    Aucun SCSS du widget ne dépasse 4 ko.
+- Vérifications au navigateur :
+  - avant `961b3aa` : 160 rendus (8 cas, 5 largeurs de 320 à 1440px, 2 thèmes, FR et EN), sans débordement ni erreur
+    dans la console, cibles d'au moins 44px ; pilules et bouton au clavier, focus visible ; libellés masqués de Budget
+    Mensuel et Catégories contrôlés à 320 et 1440px ;
+  - avec la correction de `961b3aa` : `over`, `extremeOver` et `normal` aux mêmes largeurs, thèmes et langues ;
+    pourcentage au bord droit dans tous les cas.
+- Relecture finale de la branche faite par l'agent lui-même, sans relecteur indépendant.
+- Captures : à joindre à la PR par l'utilisateur.
+- CI : non connue à la rédaction (elle s'exécute à l'ouverture de la PR).
+
 ### Contexte
 
 Premier widget du Dashboard, aujourd'hui vide. Les calculs sont livrés (TASK-038a, TASK-042 : `remainingToSpendCents`,
