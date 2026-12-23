@@ -269,6 +269,8 @@ et pour la landing — pattern hero + aperçu produit (amélioration déjà not�
 - Vérification mobile-first sur tous les écrans (aucune fonction dépendante du survol seul).
 - Menu latéral (768 à 1023 px) : focus déplacé dans le menu à l'ouverture, rendu au bouton hamburger à la fermeture,
   fermeture par Échap (constaté en TASK-034).
+- Mois et jour système figés au démarrage de l'application : après minuit, « Jour N sur M », le mois courant et la
+  réserve des charges fixes ne changent qu'au rechargement (constaté en TASK-044).
 
 ## 11. Backlog de parité v2 → v3
 

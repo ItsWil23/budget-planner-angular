@@ -369,7 +369,8 @@ export class BudgetService {
     } = plannedByType;
 
     const openingBalanceCents = this.openingCentsFor(monthKey);
-    const expenseActualCents = this.actualTotalsByMonthKey().get(monthKey)?.expenseCents ?? 0;
+    const actualTotals = this.actualTotalsByMonthKey().get(monthKey);
+    const expenseActualCents = actualTotals?.expenseCents ?? 0;
     const reservedFixedCents = sumBy(families, (family) => family.reservedFixedCents);
 
     return {
@@ -379,6 +380,7 @@ export class BudgetService {
       expensePlannedCents,
       savingPlannedCents,
       expenseActualCents,
+      savingActualCents: actualTotals?.savingCents ?? 0,
       reservedFixedCents,
       // Dans cet ordre : la réserve ne dépasse jamais le prévu, le résultat intermédiaire reste donc exact.
       remainingToSpendCents: expensePlannedCents - reservedFixedCents - expenseActualCents,

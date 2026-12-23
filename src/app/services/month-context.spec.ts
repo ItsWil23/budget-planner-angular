@@ -112,6 +112,38 @@ describe('MonthContextService', () => {
     }
   });
 
+  it('exposes the system day and month length, independently of the selected month', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2028, 1, 10));
+
+    try {
+      const service = new MonthContextService();
+      service.setMonth('2035-01');
+
+      expect(service.systemMonthKey).toBe('2028-02');
+      expect(service.systemDay).toBe(10);
+      expect(service.systemMonthDayCount).toBe(29);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the system month and day of the same instant once created', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+
+    try {
+      const service = new MonthContextService();
+      vi.setSystemTime(new Date(2027, 0, 1));
+
+      expect(service.systemMonthKey).toBe('2026-12');
+      expect(service.systemDay).toBe(31);
+      expect(service.systemMonthDayCount).toBe(31);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('crosses the year boundary backward', () => {
     const service = new MonthContextService();
     service.setMonth('2026-01');

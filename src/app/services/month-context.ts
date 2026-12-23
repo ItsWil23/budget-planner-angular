@@ -4,7 +4,18 @@ import { Injectable, computed, signal } from '@angular/core';
   providedIn: 'root',
 })
 export class MonthContextService {
-  readonly systemMonthKey = this.getInitialMonth();
+  // Limite assumée : la date système est lue une seule fois et reste figée jusqu'au rechargement de l'application
+  // (roadmap, lot 7). Mois et jour viennent du même instant : ils ne peuvent pas se contredire à minuit.
+  private readonly startedAt = new Date();
+  readonly systemMonthKey = this.toMonthKey(this.startedAt);
+  /** Jour du mois système, à partir de 1. */
+  readonly systemDay = this.startedAt.getDate();
+  /** Nombre de jours du mois système. */
+  readonly systemMonthDayCount = new Date(
+    this.startedAt.getFullYear(),
+    this.startedAt.getMonth() + 1,
+    0,
+  ).getDate();
   readonly nextSystemMonthKey = this.shiftMonthKey(this.systemMonthKey, 1);
   private readonly _monthKey = signal<string>(this.systemMonthKey);
   readonly monthKey = this._monthKey.asReadonly();
@@ -17,10 +28,9 @@ export class MonthContextService {
     }
   }
 
-  private getInitialMonth(): string {
-    const now = new Date();
-    const year = now.getFullYear().toString();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
+  private toMonthKey(date: Date): string {
+    const year = date.getFullYear().toString();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     return `${year}-${month}`;
   }
 
