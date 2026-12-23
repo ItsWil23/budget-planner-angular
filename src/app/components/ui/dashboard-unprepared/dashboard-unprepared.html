@@ -1,0 +1,29 @@
+@let available = availableCents();
+<div class="invite">
+  @if (timing() === 'current') {
+    <p class="time">
+      {{ 'dashboard.header.time.day' | transloco: { day: day(), total: dayCount() } }}
+    </p>
+  } @else if (timing() === 'future') {
+    <p class="time">{{ 'dashboard.header.time.future' | transloco }}</p>
+  }
+  <h3>{{ 'dashboard.header.unprepared.title' | transloco: { month: monthLabel() } }}</h3>
+  <p>{{ 'dashboard.header.unprepared.text' | transloco }}</p>
+</div>
+<dl class="figures">
+  <div class="spent">
+    <dt>{{ 'dashboard.header.unprepared.spent' | transloco }}</dt>
+    <dd class="amount">{{ spentCents() | money: settings() }}</dd>
+    <dd class="hint">{{ transactionsKey() | transloco: { count: transactionCount() } }}</dd>
+  </div>
+  @if (available !== null) {
+    <div class="available">
+      <dt>{{ 'dashboard.header.available.label' | transloco }}</dt>
+      <dd class="amount">{{ available | money: settings() }}</dd>
+      <dd class="hint">{{ 'dashboard.header.available.hint' | transloco }}</dd>
+    </div>
+  }
+</dl>
+<a class="prepare" routerLink="/budget-mensuel">
+  {{ 'dashboard.header.unprepared.prepare' | transloco }}
+</a>

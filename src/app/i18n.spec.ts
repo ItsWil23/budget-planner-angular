@@ -12,6 +12,7 @@ const TEMPLATE_FILES = import.meta.glob(
     './pages/transactions/*.html',
     './components/ui/transaction-list/*.html',
     './components/ui/undo-toast/*.html',
+    './components/ui/dashboard-*/*.html',
   ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;

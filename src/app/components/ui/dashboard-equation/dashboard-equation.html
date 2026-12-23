@@ -1,0 +1,36 @@
+@let reserved = reservedCents();
+<dl class="equation">
+  <div class="equation-row">
+    <dt>
+      <span class="operator"></span>
+      <span>{{ 'dashboard.header.equation.planned' | transloco }}</span>
+    </dt>
+    <dd>{{ plannedCents() | money: settings() }}</dd>
+  </div>
+  <div class="equation-row">
+    <dt>
+      <span class="operator">−</span>&ngsp;<span>{{
+        'dashboard.header.equation.actual' | transloco
+      }}</span>
+    </dt>
+    <dd>{{ actualCents() | money: settings() }}</dd>
+  </div>
+  @if (reserved !== null) {
+    <div class="equation-row">
+      <dt>
+        <span class="operator">−</span>&ngsp;<span>{{
+          'dashboard.header.equation.reserved' | transloco
+        }}</span>
+      </dt>
+      <dd>{{ reserved | money: settings() }}</dd>
+    </div>
+  }
+  <div class="result" [class.over]="resultLabel() === 'over'">
+    <dt>
+      <span class="operator">=</span>&ngsp;<span>{{
+        'dashboard.header.result.' + resultLabel() | transloco
+      }}</span>
+    </dt>
+    <dd>{{ absoluteResultCents() | money: settings() }}</dd>
+  </div>
+</dl>
