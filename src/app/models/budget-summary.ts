@@ -44,6 +44,8 @@ export interface BudgetMonthSummary {
   savingPlannedCents: number;
   /** Transactions du mois de type `expense`. */
   expenseActualCents: number;
+  /** Transactions du mois de type `saving`. */
+  savingActualCents: number;
   /** Somme réservée aux charges fixes du mois. */
   reservedFixedCents: number;
   /** Prévu des dépenses, moins le réservé, moins le réel ; peut être négatif. */

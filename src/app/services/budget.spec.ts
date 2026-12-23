@@ -1411,6 +1411,16 @@ describe('Budget Service', () => {
     });
 
     describe('réel et cascade du solde d’ouverture', () => {
+      it('expose l’épargne réelle du mois affiché, sans les dépenses, les revenus ni les autres mois', () => {
+        expect(service.monthSummary().savingActualCents).toBe(0);
+
+        transactionService.add(savingInputOn('2026-07-05', 20000));
+        transactionService.add(savingInputOn('2026-07-25', 5000));
+        transactionService.add(savingInputOn('2026-08-01', 7000));
+
+        expect(service.monthSummary().savingActualCents).toBe(25000);
+      });
+
       it('réduit la clôture réelle et l’ouverture automatique du mois suivant', () => {
         service.openMonth('2026-07');
         service.openMonth('2026-08');
