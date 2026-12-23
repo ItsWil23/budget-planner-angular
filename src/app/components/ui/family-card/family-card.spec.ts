@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { NEVER } from 'rxjs';
+import { vi } from 'vitest';
 import { Category, CategoryRegularity, Family } from '../../../models/category';
 
 import { FamilyCard } from './family-card';
@@ -222,6 +224,21 @@ describe('FamilyCard', () => {
 
       await useEnglish();
       expect(label()).toBe('Courses regularity: Fixed');
+    });
+
+    // En application, le dictionnaire arrive par HTTP : traduire avant produit des « Missing translation ».
+    it('does not look up the option texts before the dictionary is loaded', async () => {
+      const transloco = TestBed.inject(TranslocoService);
+      vi.spyOn(transloco, 'selectTranslation').mockReturnValue(NEVER);
+      const translate = vi.spyOn(transloco, 'translate');
+      const pending = TestBed.createComponent(FamilyCard);
+      pending.componentRef.setInput('family', family);
+      pending.componentRef.setInput('categories', [courses]);
+      pending.detectChanges();
+      await pending.whenStable();
+
+      const keys = translate.mock.calls.map(([key]) => String(key));
+      expect(keys.filter((key) => key.startsWith('regularity.help.'))).toEqual([]);
     });
 
     it('translates the list when the language changes', async () => {

@@ -58,8 +58,9 @@ export class FamilyCard {
   private readonly translation = toSignal(this.transloco.selectTranslation());
 
   protected readonly regularityOptions = computed<SelectFieldOption[]>(() => {
-    // Dépendance au dictionnaire actif : les options sont retraduites au changement de langue.
-    this.translation();
+    // Dépendance au dictionnaire actif : les options sont retraduites au changement de langue,
+    // et rien n'est traduit avant son chargement.
+    if (!this.translation()) return [];
     return REGULARITIES.map((value) => ({
       value,
       label: this.transloco.translate(`regularity.values.${value}`),
