@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.equation {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.equation-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font: var(--text-body);
+}
+
+// baseline : l’opérateur vide de la première ligne décalerait sinon son libellé.
+dt {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+// Colonne des opérateurs : les libellés s'alignent, avec ou sans signe.
+.operator {
+  flex: none;
+  width: var(--space-xl);
+  color: var(--text-muted);
+}
+
+dd {
+  margin: 0;
+  font: var(--num-body);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+// Sous 768px, libellé au-dessus du montant ; à côté ensuite. Jamais selon le montant.
+.result {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-xs);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--border-width) solid var(--border);
+
+  dt {
+    font: var(--text-emphasis);
+  }
+
+  dd {
+    font: var(--num-hero-compact);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.over > * {
+    color: var(--color-over);
+  }
+
+  &.over .operator {
+    color: inherit;
+  }
+
+  @media (min-width: 360px) {
+    dd {
+      font: var(--num-hero);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @media (min-width: 768px) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}

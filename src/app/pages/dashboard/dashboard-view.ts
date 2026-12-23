@@ -189,3 +189,8 @@ export function getMonthStatus(
 export function dashboardLineAnchorId(level: DashboardLevel, lineId: string): string {
   return level === 'families' ? `dashboard-family-${lineId}` : `dashboard-category-${lineId}`;
 }
+
+/** Suffixe des clés de traduction qui s'accordent (`….one`, `….other`), selon la langue affichée. */
+export function pluralForm(count: number, lang: string): 'one' | 'other' {
+  return new Intl.PluralRules(lang).select(count) === 'one' ? 'one' : 'other';
+}

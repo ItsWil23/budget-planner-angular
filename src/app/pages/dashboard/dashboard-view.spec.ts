@@ -31,6 +31,7 @@ import {
   getMonthTiming,
   getOverruns,
   hasFixedExpenses,
+  pluralForm,
 } from './dashboard-view';
 
 interface CategoryFigures {
@@ -307,6 +308,20 @@ describe('charges fixes du mois', () => {
     expect(hasFixedExpenses([familySummary('courses', 'expense', [{ planned: 1000 }])])).toBe(
       false,
     );
+  });
+});
+
+describe('forme plurielle', () => {
+  it.each([
+    [0, 'fr', 'one'],
+    [1, 'fr', 'one'],
+    [2, 'fr', 'other'],
+    [1000000, 'fr', 'other'],
+    [0, 'en', 'other'],
+    [1, 'en', 'one'],
+    [2, 'en', 'other'],
+  ])('%i en %s : %s', (count, lang, form) => {
+    expect(pluralForm(count, lang)).toBe(form);
   });
 });
 

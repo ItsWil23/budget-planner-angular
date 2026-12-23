@@ -92,6 +92,7 @@ body {
   --num-body: 500 14px/1.4 var(--font-body);
   --num-emphasis: 500 19px/1.3 var(--font-body);
   --num-hero: 400 42px/1 var(--font-body);
+  --num-hero-compact: 400 38px/1 var(--font-body); /* sous 360px */
 
   /* ===== Pont temporaire — anciens noms de tokens encore utilisés dans les composants existants.
      À supprimer au fur et à mesure du restyle écran par écran (roadmap lots 2/4/6). ===== */
@@ -187,6 +188,20 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* ===== Texte lu par les lecteurs d'écran, sans affichage ===== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ===== Mouvement réduit : aucune transition, quel que soit le composant (DESIGN_SYSTEM § 9) ===== */

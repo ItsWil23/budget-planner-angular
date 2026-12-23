@@ -1,0 +1,122 @@
+@let month = summary();
+@let available = availableCents();
+<section class="header" aria-labelledby="dashboard-header-title">
+  <h2 class="visually-hidden" id="dashboard-header-title">
+    {{ 'dashboard.header.title' | transloco }}
+  </h2>
+  @if (opened()) {
+    <div class="columns">
+      <div class="column">
+        <app-dashboard-equation
+          [plannedCents]="month.expensePlannedCents"
+          [actualCents]="month.expenseActualCents"
+          [reservedCents]="reservedCents()"
+          [resultCents]="month.remainingToSpendCents"
+          [resultLabel]="resultLabel()"
+          [settings]="settings()"
+        />
+        <div class="progress">
+          <p class="time">
+            @switch (timing()) {
+              @case ('current') {
+                {{
+                  'dashboard.header.time.day'
+                    | transloco
+                      : { day: monthContext.systemDay, total: monthContext.systemMonthDayCount }
+                }}
+              }
+              @case ('future') {
+                {{ 'dashboard.header.time.future' | transloco }}
+              }
+              @case ('past') {
+                {{ 'dashboard.header.time.past' | transloco }}
+              }
+            }
+          </p>
+          @if (status(); as current) {
+            @let percent = percentKey() | transloco: { n: current.percent };
+            @let statusText =
+              current.kind === 'over'
+                ? ''
+                : ('dashboard.header.status.' + current.kind | transloco);
+            <app-plan-actual-bar
+              [plannedCents]="month.expensePlannedCents"
+              [actualCents]="month.expenseActualCents"
+              [reservedCents]="month.reservedFixedCents"
+              [tone]="current.tone"
+              [ariaLabel]="
+                statusText
+                  ? ('dashboard.header.barLabel' | transloco: { status: statusText, percent })
+                  : percent
+              "
+            />
+            <p class="caption">
+              @if (statusText) {
+                <span class="status" [class]="current.tone">{{ statusText }}</span>
+              }
+              <span class="percent">{{ percent }}</span>
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="column">
+        <app-dashboard-overruns
+          [overruns]="overruns()"
+          [level]="level()"
+          [hasSpending]="month.expenseActualCents > 0"
+          [phase]="timing()"
+          [lang]="lang()"
+          [settings]="settings()"
+        />
+        @if (showSavings()) {
+          @let extra = savingsExtraCents();
+          <div class="savings">
+            <p class="savings-amounts">
+              {{
+                'dashboard.header.savings.amounts'
+                  | transloco
+                    : {
+                        saved: month.savingActualCents | money: settings(),
+                        planned: month.savingPlannedCents | money: settings(),
+                      }
+              }}
+            </p>
+            @if (extra !== null) {
+              <p class="savings-goal">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+                <span
+                  >{{ 'dashboard.header.savings.goalReached' | transloco }}
+                  @if (extra > 0) {
+                    &ngsp;· +{{ extra | money: settings() }}
+                  }
+                </span>
+              </p>
+            }
+          </div>
+        }
+        @if (available !== null) {
+          <dl class="available">
+            <dt>{{ 'dashboard.header.available.label' | transloco }}</dt>
+            <dd class="amount">{{ available | money: settings() }}</dd>
+            <dd class="hint">{{ 'dashboard.header.available.hint' | transloco }}</dd>
+          </dl>
+        }
+      </div>
+    </div>
+  } @else {
+    <app-dashboard-unprepared
+      [monthLabel]="monthLabel()"
+      [timing]="timing()"
+      [day]="monthContext.systemDay"
+      [dayCount]="monthContext.systemMonthDayCount"
+      [spentCents]="month.expenseActualCents"
+      [transactionCount]="expenseCount()"
+      [availableCents]="available"
+      [lang]="lang()"
+      [settings]="settings()"
+    />
+  }
+</section>

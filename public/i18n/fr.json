@@ -184,7 +184,72 @@
     "settings": "Réglages"
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Dashboard",
+    "header": {
+      "title": "Synthèse du mois",
+      "equation": {
+        "planned": "Dépenses prévues",
+        "actual": "Dépenses réelles",
+        "reserved": "Réservé aux charges fixes"
+      },
+      "result": {
+        "left": "Reste à dépenser",
+        "over": "Dépassement",
+        "unspent": "Non dépensé"
+      },
+      "time": {
+        "day": "Jour {{day}} sur {{total}}",
+        "future": "Mois à venir",
+        "past": "Mois terminé · bilan"
+      },
+      "status": {
+        "underBudget": "Sous le budget",
+        "nearLimit": "Proche de la limite",
+        "planReached": "Prévu atteint",
+        "withinBudget": "Dans le budget"
+      },
+      "percent": {
+        "committed": "{{n}} % engagé",
+        "ofPlan": "{{n}} % du prévu"
+      },
+      "barLabel": "{{status}}, {{percent}}",
+      "overruns": {
+        "families": {
+          "one": "{{count}} famille dépassée :",
+          "other": "{{count}} familles dépassées :"
+        },
+        "categories": {
+          "one": "{{count}} catégorie dépassée :",
+          "other": "{{count}} catégories dépassées :"
+        }
+      },
+      "noOverrun": {
+        "families": "Aucune famille dépassée",
+        "categories": "Aucune catégorie dépassée"
+      },
+      "noSpend": {
+        "soFar": "Aucune dépense saisie pour l'instant.",
+        "month": "Aucune dépense saisie pour ce mois."
+      },
+      "savings": {
+        "amounts": "Épargné {{saved}} sur {{planned}}",
+        "goalReached": "Objectif atteint"
+      },
+      "available": {
+        "label": "Disponible réel",
+        "hint": "Trésorerie d'après vos saisies"
+      },
+      "unprepared": {
+        "title": "{{month}} n'est pas encore préparé",
+        "text": "Posez le budget prévu par catégorie pour suivre votre reste à dépenser et repérer les dérapages.",
+        "spent": "Déjà dépensé",
+        "transactions": {
+          "one": "{{count}} transaction saisie",
+          "other": "{{count}} transactions saisies"
+        },
+        "prepare": "Préparer le mois"
+      }
+    }
   },
   "budgetMensuel": {
     "title": "Budget Mensuel",

@@ -1,0 +1,30 @@
+@if (overruns().length > 0) {
+  <p class="overruns-title" id="dashboard-overruns-title">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 4 2.5 20h19L12 4Z" />
+      <path d="M12 10v4.5M12 17.2v.1" />
+    </svg>
+    <span>{{ titleKey() | transloco: { count: overruns().length } }}</span>
+  </p>
+  <ul class="pills" aria-labelledby="dashboard-overruns-title">
+    @for (line of overruns(); track line.id) {
+      <li>
+        <!-- Par le routeur : avec <base href="/">, un href="#…" quitterait le Dashboard. -->
+        <a class="pill" routerLink="/dashboard" [fragment]="anchorOf(line)">
+          <span class="name">{{ line.name }}</span>&ngsp;<span class="amount"
+            >+{{ line.overrunCents | money: settings() }}</span
+          >
+        </a>
+      </li>
+    }
+  </ul>
+} @else if (hasSpending()) {
+  <p class="no-overrun">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+    <span>{{ 'dashboard.header.noOverrun.' + level() | transloco }}</span>
+  </p>
+} @else {
+  <p class="no-spend">{{ noSpendKey() | transloco }}</p>
+}

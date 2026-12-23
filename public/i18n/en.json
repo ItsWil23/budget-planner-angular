@@ -184,7 +184,72 @@
     "settings": "Settings"
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Dashboard",
+    "header": {
+      "title": "Month summary",
+      "equation": {
+        "planned": "Planned",
+        "actual": "Spent",
+        "reserved": "Reserved for fixed costs"
+      },
+      "result": {
+        "left": "Left to spend",
+        "over": "Over budget",
+        "unspent": "Unspent"
+      },
+      "time": {
+        "day": "Day {{day}} of {{total}}",
+        "future": "Upcoming month",
+        "past": "Month closed · summary"
+      },
+      "status": {
+        "underBudget": "Under budget",
+        "nearLimit": "Close to the limit",
+        "planReached": "Plan reached",
+        "withinBudget": "Within budget"
+      },
+      "percent": {
+        "committed": "{{n}}% committed",
+        "ofPlan": "{{n}}% of plan"
+      },
+      "barLabel": "{{status}}, {{percent}}",
+      "overruns": {
+        "families": {
+          "one": "{{count}} group over budget:",
+          "other": "{{count}} groups over budget:"
+        },
+        "categories": {
+          "one": "{{count}} category over budget:",
+          "other": "{{count}} categories over budget:"
+        }
+      },
+      "noOverrun": {
+        "families": "No group over budget",
+        "categories": "No category over budget"
+      },
+      "noSpend": {
+        "soFar": "No spending entered yet.",
+        "month": "No spending entered for this month."
+      },
+      "savings": {
+        "amounts": "Saved {{saved}} of {{planned}}",
+        "goalReached": "Goal reached"
+      },
+      "available": {
+        "label": "Available",
+        "hint": "Cash based on your entries"
+      },
+      "unprepared": {
+        "title": "{{month}} is not planned yet",
+        "text": "Set a planned budget per category to track what is left to spend and spot overruns.",
+        "spent": "Already spent",
+        "transactions": {
+          "one": "{{count}} transaction",
+          "other": "{{count}} transactions"
+        },
+        "prepare": "Plan the month"
+      }
+    }
   },
   "budgetMensuel": {
     "title": "Monthly budget",

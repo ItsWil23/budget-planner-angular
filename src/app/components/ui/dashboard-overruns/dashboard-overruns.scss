@@ -1,0 +1,84 @@
+:host {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+p {
+  margin: 0;
+  font: var(--text-body);
+}
+
+.overruns-title,
+.no-overrun {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.no-spend {
+  color: var(--text-muted);
+}
+
+.icon {
+  flex: none;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  fill: none;
+  stroke: var(--color-over);
+  stroke-width: var(--size-bar-thickness);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .no-overrun & {
+    stroke: var(--color-ok);
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  min-width: 0;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch-min);
+  padding: var(--space-xs) var(--space-lg);
+  font: var(--text-body);
+  color: var(--text-primary);
+  text-decoration: none;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: var(--size-focus-ring) solid var(--color-accent);
+    outline-offset: var(--size-focus-offset);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  flex: none;
+  font: var(--num-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-over);
+  white-space: nowrap;
+}
