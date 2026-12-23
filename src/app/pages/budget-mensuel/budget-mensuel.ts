@@ -17,7 +17,12 @@ import { OpeningBalance } from '../../components/ui/opening-balance/opening-bala
 import { ProgressBar } from '../../components/ui/progress-bar/progress-bar';
 import { RecurringRuleManager } from '../../components/ui/recurring-rule-manager/recurring-rule-manager';
 import { BudgetLineStatus } from '../../models/budget-status';
-import { FamilyType } from '../../models/category';
+import {
+  Category,
+  CategoryRegularity,
+  FamilyType,
+  getCategoryRegularity,
+} from '../../models/category';
 import { BudgetService, PlannedAggregateOverflowError } from '../../services/budget';
 import { CategoryService } from '../../services/category';
 import { EurosInputResult, MoneyService } from '../../services/money';
@@ -41,10 +46,14 @@ interface LineProgress {
   readonly tone: BudgetLineStatus;
 }
 
+/** « Au quotidien », valeur par défaut, n'a pas d'étiquette. */
+type RegularityTag = Exclude<CategoryRegularity, 'everyday'>;
+
 interface LineView {
   readonly id: string;
   readonly name: string;
   readonly type: FamilyType;
+  readonly regularityTag: RegularityTag | undefined;
   readonly plannedCents: number;
   readonly actualCents: number;
   readonly progress: LineProgress | undefined;
@@ -231,6 +240,16 @@ function nameLookup(items: readonly { id: string; name: string }[]): (id: string
   return (id) => names.get(id) ?? '';
 }
 
+/** La régularité n'a d'effet que dans une famille de dépense. */
+function regularityTagOf(
+  category: Category | undefined,
+  type: FamilyType,
+): RegularityTag | undefined {
+  if (!category || type !== 'expense') return undefined;
+  const regularity = getCategoryRegularity(category);
+  return regularity === 'everyday' ? undefined : regularity;
+}
+
 @Component({
   selector: 'app-budget-mensuel',
   imports: [
@@ -312,6 +331,9 @@ export class BudgetMensuel {
   protected readonly families = computed<FamilyView[]>(() => {
     const familyName = nameLookup(this.categoryService.families());
     const categoryName = nameLookup(this.categoryService.categories());
+    const categoryById = new Map(
+      this.categoryService.categories().map((category) => [category.id, category]),
+    );
     return this.monthSummary().families.map((family) => ({
       id: family.familyId,
       name: familyName(family.familyId),
@@ -323,6 +345,7 @@ export class BudgetMensuel {
         id: line.categoryId,
         name: categoryName(line.categoryId),
         type: line.familyType,
+        regularityTag: regularityTagOf(categoryById.get(line.categoryId), line.familyType),
         plannedCents: line.plannedAmountCents,
         actualCents: line.actualAmountCents,
         progress: progressOf(
