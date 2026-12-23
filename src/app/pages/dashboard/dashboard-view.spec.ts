@@ -1,11 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Category, Family, FamilyType } from '../../models/category';
 import {
   BudgetCategorySummary,
   BudgetFamilySummary,
   BudgetMonthSummary,
 } from '../../models/budget-summary';
+import { BudgetService } from '../../services/budget';
+import { CategoryService } from '../../services/category';
+import { MonthContextService } from '../../services/month-context';
+import { TransactionService } from '../../services/transaction';
 import {
+  DASHBOARD_CASES,
+  DashboardCase,
+  DashboardCaseId,
+  DashboardCaseServices,
+  loadDashboardCase,
+  systemDateOf,
+} from './dashboard-cases.testing';
+import {
+  DashboardLevel,
   DashboardLine,
   MonthPhase,
   MonthStatus,
@@ -300,5 +314,348 @@ describe('ancre d’une ligne', () => {
   it('distingue les familles et les catégories', () => {
     expect(dashboardLineAnchorId('families', 'fam-1')).toBe('dashboard-family-fam-1');
     expect(dashboardLineAnchorId('categories', 'cat-1')).toBe('dashboard-category-cat-1');
+  });
+});
+
+describe('jeux de données de référence', () => {
+  interface ExpectedMonth {
+    phase: MonthPhase;
+    level: DashboardLevel;
+    planned: number;
+    actual: number;
+    reserved: number;
+    remaining: number;
+    status: MonthStatus | null;
+    hasFixed: boolean;
+    overruns: [name: string, overrunCents: number][];
+  }
+
+  const near = (percent: number): MonthStatus => ({ kind: 'nearLimit', tone: 'warn', percent });
+  const over = (percent: number): MonthStatus => ({ kind: 'over', tone: 'over', percent });
+  const under = (percent: number): MonthStatus => ({ kind: 'underBudget', tone: 'ok', percent });
+  const within = (percent: number): MonthStatus => ({ kind: 'withinBudget', tone: 'ok', percent });
+
+  // `Record` : un jeu de données sans résultat attendu ne compile pas.
+  const EXPECTED: Record<DashboardCaseId, ExpectedMonth> = {
+    normal: {
+      phase: 'current',
+      level: 'families',
+      planned: 193500,
+      actual: 92500,
+      reserved: 79000,
+      remaining: 22000,
+      status: near(89),
+      hasFixed: true,
+      overruns: [
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    normalElec: {
+      phase: 'current',
+      level: 'families',
+      planned: 191500,
+      actual: 105500,
+      reserved: 79000,
+      remaining: 7000,
+      status: near(96),
+      hasFixed: true,
+      overruns: [
+        ['Logement', 5000],
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    unprepared: {
+      phase: 'unprepared',
+      level: 'categories',
+      planned: 0,
+      actual: 14860,
+      reserved: 0,
+      remaining: -14860,
+      status: null,
+      hasFixed: false,
+      overruns: [],
+    },
+    over: {
+      phase: 'current',
+      level: 'families',
+      planned: 203500,
+      actual: 221000,
+      reserved: 0,
+      remaining: -17500,
+      status: over(109),
+      hasFixed: true,
+      overruns: [
+        ['Courses', 16500],
+        ['Loisirs', 7700],
+        ['Transports', 640],
+      ],
+    },
+    surplus: {
+      phase: 'past',
+      level: 'families',
+      planned: 203500,
+      actual: 190200,
+      reserved: 0,
+      remaining: 13300,
+      status: within(93),
+      hasFixed: false,
+      overruns: [],
+    },
+    deficit: {
+      phase: 'past',
+      level: 'families',
+      planned: 203500,
+      actual: 211800,
+      reserved: 0,
+      remaining: -8300,
+      status: over(104),
+      hasFixed: false,
+      overruns: [
+        ['Courses', 4840],
+        ['Loisirs', 3900],
+        ['Cadeaux', 1603],
+      ],
+    },
+    future: {
+      phase: 'future',
+      level: 'families',
+      planned: 203500,
+      actual: 0,
+      reserved: 117637,
+      remaining: 85863,
+      status: under(58),
+      hasFixed: true,
+      overruns: [],
+    },
+    empty: {
+      phase: 'current',
+      level: 'families',
+      planned: 203500,
+      actual: 0,
+      reserved: 117637,
+      remaining: 85863,
+      status: under(58),
+      hasFixed: true,
+      overruns: [],
+    },
+    savings: {
+      phase: 'current',
+      level: 'families',
+      planned: 203500,
+      actual: 187500,
+      reserved: 0,
+      remaining: 16000,
+      status: near(92),
+      hasFixed: false,
+      overruns: [
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    many: {
+      phase: 'current',
+      level: 'families',
+      planned: 242500,
+      actual: 215620,
+      reserved: 0,
+      remaining: 26880,
+      status: near(89),
+      hasFixed: false,
+      overruns: [
+        ['Courses', 4500],
+        ['Restaurants', 1480],
+        ['Loisirs', 1200],
+      ],
+    },
+    extremeLeft: {
+      phase: 'current',
+      level: 'categories',
+      planned: 12000000,
+      actual: 2000001,
+      reserved: 0,
+      remaining: 9999999,
+      status: under(17),
+      hasFixed: false,
+      overruns: [],
+    },
+    extremeOver: {
+      phase: 'current',
+      level: 'families',
+      planned: 203500,
+      actual: 1438067,
+      reserved: 0,
+      remaining: -1234567,
+      status: over(707),
+      hasFixed: false,
+      overruns: [
+        ['Logement', 1250567],
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    pastMixed: {
+      phase: 'past',
+      level: 'families',
+      planned: 193500,
+      actual: 171500,
+      reserved: 0,
+      remaining: 22000,
+      status: within(89),
+      hasFixed: true,
+      overruns: [
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    emptyCurrentPart: {
+      phase: 'current',
+      level: 'families',
+      planned: 163500,
+      actual: 78537,
+      reserved: 79000,
+      remaining: 5963,
+      status: near(96),
+      hasFixed: true,
+      overruns: [
+        ['Courses', 4500],
+        ['Loisirs', 1200],
+      ],
+    },
+    case12: {
+      phase: 'current',
+      level: 'categories',
+      planned: 140000,
+      actual: 113000,
+      reserved: 8000,
+      remaining: 19000,
+      status: near(86),
+      hasFixed: true,
+      overruns: [['Sorties', 1000]],
+    },
+    case12end: {
+      phase: 'current',
+      level: 'categories',
+      planned: 140000,
+      actual: 132500,
+      reserved: 2000,
+      remaining: 5500,
+      status: near(96),
+      hasFixed: true,
+      overruns: [['Sorties', 1000]],
+    },
+  };
+  const CASE_IDS = Object.keys(DASHBOARD_CASES) as DashboardCaseId[];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const load = (testCase: DashboardCase): DashboardCaseServices => {
+    // Date figée avant l'injection : MonthContextService la lit une seule fois, à sa construction.
+    vi.setSystemTime(systemDateOf(testCase));
+    const services: DashboardCaseServices = {
+      category: TestBed.inject(CategoryService),
+      transaction: TestBed.inject(TransactionService),
+      budget: TestBed.inject(BudgetService),
+      monthContext: TestBed.inject(MonthContextService),
+    };
+    loadDashboardCase(services, testCase);
+    return services;
+  };
+
+  const viewOf = ({ category, budget, monthContext }: DashboardCaseServices): ExpectedMonth => {
+    const summary = budget.monthSummary();
+    const opened = budget.isMonthOpened(summary.monthKey);
+    const phase = getMonthPhase(summary.monthKey, monthContext.systemMonthKey, opened);
+    const level = getDashboardLevel(summary.families);
+    const names = { families: category.families(), categories: category.categories() };
+    const lines = buildExpenseLines(summary, level, names, opened);
+    return {
+      phase,
+      level,
+      planned: summary.expensePlannedCents,
+      actual: summary.expenseActualCents,
+      reserved: summary.reservedFixedCents,
+      remaining: summary.remainingToSpendCents,
+      status: getMonthStatus(
+        summary.expenseActualCents + summary.reservedFixedCents,
+        summary.expensePlannedCents,
+        phase,
+      ),
+      hasFixed: hasFixedExpenses(summary.families),
+      overruns: getOverruns(lines, 'fr').map(({ name, overrunCents }) => [name, overrunCents]),
+    };
+  };
+
+  it('couvre les 16 cas', () => {
+    expect(CASE_IDS).toHaveLength(16);
+  });
+
+  it.each(CASE_IDS)('%s : donne les résultats attendus de l’en-tête', (id) => {
+    expect(viewOf(load(DASHBOARD_CASES[id]))).toEqual(EXPECTED[id]);
+  });
+
+  it.each(CASE_IDS)('%s : ne contient que ses propres lignes de budget et transactions', (id) => {
+    const testCase: DashboardCase = DASHBOARD_CASES[id];
+    const { budget, transaction } = load(testCase);
+    const figures = [
+      ...testCase.families
+        .flatMap(({ categories }) => categories)
+        .map(([, , planned, actual], index) => ({
+          categoryId: `case-cat-${index + 1}`,
+          planned,
+          actual,
+        })),
+      {
+        categoryId: 'case-cat-saving',
+        planned: testCase.saving.plannedCents,
+        actual: testCase.saving.actualCents,
+      },
+    ];
+
+    expect(
+      budget.lines().map((item) => [item.monthKey, item.categoryId, item.plannedAmountCents]),
+    ).toEqual(
+      figures
+        .filter(({ planned }) => planned > 0)
+        .map(({ categoryId, planned }) => [testCase.monthKey, categoryId, planned]),
+    );
+    expect(budget.lines().every((item) => item.sourceRuleId === undefined)).toBe(true);
+    expect(
+      transaction.transactions().map((item) => [item.monthKey, item.categoryId, item.amountCents]),
+    ).toEqual(
+      figures
+        .filter(({ actual }) => actual > 0)
+        .map(({ categoryId, actual }) => [testCase.monthKey, categoryId, actual]),
+    );
+  });
+
+  it.each(CASE_IDS)('%s : expose l’épargne prévue et réelle du cas', (id) => {
+    const { saving } = DASHBOARD_CASES[id];
+    const summary = load(DASHBOARD_CASES[id]).budget.monthSummary();
+
+    expect(summary.savingPlannedCents).toBe(saving.plannedCents);
+    expect(summary.savingActualCents).toBe(saving.actualCents);
+  });
+
+  it('dépenses prévues à 0 dans un mois préparé : ni statut ni pourcentage, tout le réel dépasse', () => {
+    const view = viewOf(
+      load({
+        monthKey: '2026-12',
+        prepared: true,
+        saving: { plannedCents: 0, actualCents: 0 },
+        families: [{ name: 'Courses', categories: [['Courses', 'everyday', 0, 5000]] }],
+      }),
+    );
+
+    expect(view.status).toBeNull();
+    expect(view.remaining).toBe(-5000);
+    expect(view.overruns).toEqual([['Courses', 5000]]);
   });
 });
