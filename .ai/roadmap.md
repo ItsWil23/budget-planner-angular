@@ -185,6 +185,8 @@ Famille → Catégorie, fait le 2026-12-21), TASK-042 (régularité et charges f
 (décisions UI dans `DESIGN_SYSTEM.md`, fait le 2026-12-21), TASK-039b (contrastes, police, mouvement réduit et
 petites largeurs, fait le 2026-12-21), TASK-043 (régularité dans l'interface, fait le 2026-12-23).
 
+TASK-044 (en-tête), en deux PR : 044a (domaine et fonctions partagées) livrée le 2026-12-23 ; 044b (widget) à faire.
+
 - En-tête fixe en forme d'équation : dépenses prévues − dépenses réelles − réservé aux charges fixes = reste à
   dépenser ; épargne sur sa ligne ; barre globale de l'engagé ; dérapages en une ligne cliquable ; disponible réel en
   secondaire. États : non préparé, en cours, terminé (bilan), futur.

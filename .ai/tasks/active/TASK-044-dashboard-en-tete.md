@@ -18,6 +18,27 @@ La spec, le plan et les jeux de données (`TASK-044-jeux-de-donnees.md`) restent
 Prérequis livrés sur `main` : TASK-040 (barre `app-plan-actual-bar`) et TASK-043 (régularité réglable dans l'écran
 Catégories).
 
+### Suivi de livraison 044a — 2026-12-23
+
+- Commits : `17317a0` (spec, jeux de données et plan), `a87ba53` (épargne réelle et jour système), `d4b3bf7`
+  (fonctions pures), `3681966` (16 jeux de données), puis le commit `docs: record TASK-044a delivery`.
+- Revue PM du plan : validé avec la coupe en deux PR et quatre corrections, reportées dans la spec et le plan. La
+  correction 4 (identifiants `case-fam-N` / `case-cat-N`, contrôle des lignes de budget de chaque cas) est faite en
+  044a ; les corrections 1 à 3 (mois non préparé, disponible réel, mois passé sans dépense) portent sur le widget et
+  restent à faire en 044b.
+- Revue PM de la branche : validée, sans correction. Validation de l'utilisateur le même jour.
+- Écarts avec la spec : aucun pour les parties A et B. Les jeux de données ne la contredisent pas : les 16 cas donnent
+  les résultats attendus.
+- Ajout prévu par le plan révisé : `getMonthTiming` (position du mois, préparé ou non), pour le repère de temps d'un
+  mois non préparé.
+- Vérifications (sur `3681966`) :
+  - `npm run lint`, `npm run format:check` et `git diff --check` : passés.
+  - `npx ng test --no-watch` : 924 tests réussis, 42 fichiers.
+  - `npm run build` : réussi, avec six avertissements de budget (bundle initial 579,03 ko et cinq SCSS que la tâche ne
+    modifie pas).
+- Non fait : vérification au navigateur, car rien ne change à l'écran (le Dashboard reste vide jusqu'à 044b).
+- CI : non connue à la rédaction (elle s'exécute à l'ouverture de la PR).
+
 ### Contexte
 
 Premier widget du Dashboard, aujourd'hui vide. Les calculs sont livrés (TASK-038a, TASK-042 : `remainingToSpendCents`,
